@@ -1,0 +1,17 @@
+[project]
+name = "eeg-foundation-model-workload-transfer"
+version = "0.1.0"
+description = "Cross-dataset EEG mental-workload transfer: EEG-FMs vs. MSDG-FT baseline"
+requires-python = ">=3.11"
+dependencies = [
+    "braindecode>=1.8.1",
+    "matplotlib>=3.11.2",
+    "mne>=1.13.2",
+    "pandas>=3.0.6",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "torch>=2.5.1",
+]
+
+[tool.uv]
+package = false
