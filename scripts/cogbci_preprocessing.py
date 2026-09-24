@@ -22,11 +22,16 @@ NBACK_LABELS = {"zeroBACK": 0, "oneBACK": 1, "twoBACK": 2}
 
 def get_and_segregate_filepaths(root):
     """root: path to the extracted CogBCI dataset (contains sub-XX/ dirs).
-    Returns {label: [filepaths]} for the three n-back conditions, across all subjects/sessions."""
-    files_by_label = {label: [] for label in NBACK_LABELS}
+    Returns {label: [filepaths]} for the three n-back conditions, across all subjects/sessions.
+
+    Nesting depth is inconsistent across the original per-subject zips: sub-01/sub-02 extract as
+    sub-XX/ses-*/eeg/*.set, but most others (verified: sub-03 onward) extract one level deeper as
+    sub-XX/sub-XX/ses-*/eeg/*.set (confirmed present in the zip's own path listing, not an artifact
+    of extraction). "**" makes discovery robust to that rather than assuming one fixed depth."""
+    files_by_label = {}
     for stem, label in NBACK_LABELS.items():
         files_by_label[label] = sorted(
-            glob(os.path.join(root, "sub-*", "ses-*", "eeg", f"{stem}.set"))
+            glob(os.path.join(root, "**", "ses-*", "eeg", f"{stem}.set"), recursive=True)
         )
     return files_by_label
 
