@@ -13,21 +13,22 @@ from mne_faster import (
 )
 
 
-def get_and_segregate_filepaths(path):
-    all_file_paths = glob(path)
+# MSDG-FT (per the MSDG-FT paper) only uses CogBCI's n-back task, 3 classes (low/med/high).
+# Rewritten for the actual Zenodo release layout: <root>/sub-XX/ses-{S1,S2,S3}/eeg/{zero,one,two}BACK.set
+# (MINDSCOPE's original get_and_segregate_filepaths() assumed a flattened, differently-named
+# dataset copy that doesn't match this layout — see PROGRESS.md).
+NBACK_LABELS = {"zeroBACK": 0, "oneBACK": 1, "twoBACK": 2}
 
-    rest_file_paths = [
-        file_path
-        for file_path in all_file_paths
-        if os.path.basename(file_path)[-9] == "-"
-    ]
-    twob_file_paths = [
-        file_path
-        for file_path in all_file_paths
-        if os.path.basename(file_path)[-9] == "2"
-    ]
 
-    return rest_file_paths, twob_file_paths
+def get_and_segregate_filepaths(root):
+    """root: path to the extracted CogBCI dataset (contains sub-XX/ dirs).
+    Returns {label: [filepaths]} for the three n-back conditions, across all subjects/sessions."""
+    files_by_label = {label: [] for label in NBACK_LABELS}
+    for stem, label in NBACK_LABELS.items():
+        files_by_label[label] = sorted(
+            glob(os.path.join(root, "sub-*", "ses-*", "eeg", f"{stem}.set"))
+        )
+    return files_by_label
 
 
 def read_filter(filepath):
@@ -212,18 +213,17 @@ def eeg_prepocessor(path, task):
 
 
 if __name__ == "__main__":
-    rest_file_paths, twob_file_paths = get_and_segregate_filepaths(
-        "../../BTP-files/final-dataset/*.set"
+    # Verified against real data: each {zero,one,two}BACK.set carries trial-level annotations
+    # '6{label}21'/'6{label}22' (~96/~48 per recording) matching MINDSCOPE's f"6{task}21" scheme
+    # exactly, so eeg_event_extractor/epoch_extractor need no changes beyond the task digit.
+    files_by_label = get_and_segregate_filepaths(
+        os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "raw")
     )
 
-    # list of length len(rest_files_path) with each object being an epoch.get_data().shape = [~144, 62, 500]
-    rest_epochs = [eeg_prepocessor(rest_file, "r") for rest_file in rest_file_paths]
+    out_dir = os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "preprocessed")
+    os.makedirs(out_dir, exist_ok=True)
 
-    with open("../preprocessed-data/rest_epochs.pkl", "wb") as f:
-        pkl.dump(rest_epochs, f)
-
-    # list of length len(two_files_path) with each object being an epoch.get_data().shape = [~144, 62, 501]
-    twob_epochs = [eeg_prepocessor(twob_file, 2) for twob_file in twob_file_paths]
-
-    with open("../preprocessed-data/twob_epochs.pkl", "wb") as f:
-        pkl.dump(twob_epochs, f)
+    for label, paths in files_by_label.items():
+        label_epochs = [eeg_prepocessor(p, task=str(label)) for p in paths]
+        with open(os.path.join(out_dir, f"nback_{label}_epochs.pkl"), "wb") as f:
+            pkl.dump(label_epochs, f)
