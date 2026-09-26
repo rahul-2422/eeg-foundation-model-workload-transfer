@@ -20,6 +20,13 @@ from mne_faster import (
 NBACK_LABELS = {"zeroBACK": 0, "oneBACK": 1, "twoBACK": 2}
 
 
+def get_task_filepaths(root, stem):
+    """Generic single-stem file discovery (e.g. stem='MATBeasy' or 'twoBACK'), for tasks outside
+    the n-back-only scope get_and_segregate_filepaths() below was originally built for (e.g. the
+    Wang et al. cross-task thread also needs MATB-II files). Same recursive-glob rationale."""
+    return sorted(glob(os.path.join(root, "**", "ses-*", "eeg", f"{stem}.set"), recursive=True))
+
+
 def get_and_segregate_filepaths(root):
     """root: path to the extracted CogBCI dataset (contains sub-XX/ dirs).
     Returns {label: [filepaths]} for the three n-back conditions, across all subjects/sessions.
