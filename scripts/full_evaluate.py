@@ -34,24 +34,30 @@ WANG_REFERENCE = {"within": (96.61, 4.35), "loso": (90.98, 9.36)}
 
 
 def load_all_features():
-    """{subject: {'nback': {0/1/2: feats}, 'matb': {'easy'/'med'/'diff': feats}}}."""
-    files = {
-        ("nback", 0): "nback_0_epochs_2s.pkl",
-        ("nback", 1): "nback_1_epochs_2s.pkl",
-        ("nback", 2): "nback_2_epochs_2s.pkl",
-        ("matb", "easy"): "matb_easy_epochs_2s.pkl",
-        ("matb", "med"): "matb_med_epochs_2s.pkl",
-        ("matb", "diff"): "matb_diff_epochs_2s.pkl",
+    """{subject: {'nback': {0/1/2: feats}, 'matb': {'easy'/'med'/'diff': feats}}}, pooling each
+    subject's 3 sessions together per task/level (each is stored as its own checkpoint file under
+    full_wang/<label>/ - see full_preprocess_wang.py)."""
+    labels = {
+        ("nback", 0): "nback_0", ("nback", 1): "nback_1", ("nback", 2): "nback_2",
+        ("matb", "easy"): "matb_easy", ("matb", "med"): "matb_med", ("matb", "diff"): "matb_diff",
     }
-    data = {}
-    for (task, level), fname in files.items():
-        with open(os.path.join(DATA_DIR, fname), "rb") as f:
-            for path, epochs in pkl.load(f):
-                subject = SUBJECT_RE.search(path).group()
-                arr = epochs.get_data()
-                feats = extract_psd_features(arr, sfreq=epochs.info["sfreq"])
-                data.setdefault(subject, {}).setdefault(task, {})[level] = feats
-    return data
+    raw = {}  # {subject: {task: {level: [feats_per_session, ...]}}}
+    for (task, level), label in labels.items():
+        label_dir = os.path.join(DATA_DIR, label)
+        for fname in os.listdir(label_dir):
+            with open(os.path.join(label_dir, fname), "rb") as f:
+                path, epochs = pkl.load(f)
+            subject = SUBJECT_RE.search(path).group()
+            feats = extract_psd_features(epochs.get_data(), sfreq=epochs.info["sfreq"])
+            raw.setdefault(subject, {}).setdefault(task, {}).setdefault(level, []).append(feats)
+
+    return {
+        subject: {
+            task: {level: np.vstack(sessions) for level, sessions in levels.items()}
+            for task, levels in tasks.items()
+        }
+        for subject, tasks in raw.items()
+    }
 
 
 def _two_class_view(data, task, lo_level, hi_level):
