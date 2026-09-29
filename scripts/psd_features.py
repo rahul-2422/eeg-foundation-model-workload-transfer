@@ -16,10 +16,20 @@ BANDS = {
 }
 
 
+VOLTS_TO_MICROVOLTS = 1e6
+
+
 def extract_psd_features(epochs, sfreq):
-    """epochs: (n_epochs, n_channels, n_times) at sfreq Hz, 2s per epoch per Wang et al.
+    """epochs: (n_epochs, n_channels, n_times) at sfreq Hz, 2s per epoch per Wang et al. MNE
+    stores EEG in volts internally, giving raw amplitudes ~1e-6 and PSD values ~1e-12 to 1e-16 -
+    astronomically smaller than any reasonable beta/delta regularizer scale (Wang et al. don't
+    state units or a standardization step, but no EEG paper reports power in volts^2; converting
+    to the standard microvolts before Welch is a units fix, not a methodology choice). Without
+    this, delta*I in scda_model.fit_projection completely dominates M/Q_Y/Q_c/L regardless of
+    delta's value, silently making beta/delta numerically inert - see PROGRESS.md 2026-09-29.
     Returns (n_epochs, n_channels * len(BANDS)) band-power feature matrix, bands-within-channel
     ordering (all 5 bands for channel 0, then all 5 for channel 1, ...)."""
+    epochs = epochs * VOLTS_TO_MICROVOLTS
     n_epochs, n_channels, _ = epochs.shape
     nperseg = int(round(1.0 * sfreq))  # Wang et al.: 1s Hann window
     noverlap = nperseg // 2  # 50% overlap
