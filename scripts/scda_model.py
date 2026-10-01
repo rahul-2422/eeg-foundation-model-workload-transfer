@@ -38,49 +38,81 @@ def _contracted_M(X_s, y_s, X_cal, y_cal, classes):
     return out
 
 
-def _within_class_scatter(X, y, classes):
+def _within_class_scatter(X, y, classes, normalize):
     """sum_c sum_{i in c} (x_i - mu_c)(x_i - mu_c).T - the standard LDA within-class scatter
     matrix, computed directly on centered per-class data (numerically preferable to the
-    S_c - n_c*mu_c@mu_c.T identity, same result)."""
+    S_c - n_c*mu_c@mu_c.T identity, same result). If normalize, each class's contribution is
+    divided by n_c (see _contracted_Qy's docstring for why)."""
     d = X.shape[1]
     out = np.zeros((d, d))
     for c in classes:
         Xc = X[y == c]
-        if len(Xc) == 0:
+        n_c = len(Xc)
+        if n_c == 0:
             continue
         centered = Xc - Xc.mean(axis=0)
-        out += centered.T @ centered
+        term = centered.T @ centered
+        out += term / n_c if normalize else term
     return out
 
 
 def _contracted_Qy(X_s, y_s, X_cal, y_cal, classes):
     """X.T @ Q_Y @ X: block-diagonal within-class scatter, source and calibration blocks summed
-    independently (no cross terms - see build docstring history in PROGRESS.md, Blocker B3)."""
-    return _within_class_scatter(X_s, y_s, classes) + _within_class_scatter(X_cal, y_cal, classes)
+    independently (no cross terms - see build docstring history in PROGRESS.md, Blocker B3).
+
+    Normalized by n_c per class/domain, same reasoning as _contracted_L: Du et al.'s own Eq. 6
+    (which Wang et al. borrow for Q_Y/Q_c, per B3) is a raw, unnormalized sum over samples - O(n_c)
+    - unlike Wang's own M, which is explicitly built to stay O(1) (PROGRESS.md, Blocker B4). Measured
+    directly: after fixing L alone, Q_Y became the new dominant term (~1.5e5 vs. M's ~30-60 at
+    n~1000), confirming B4's own resulting action anticipated exactly this ("if Q_Y/Q_c, also
+    unnormalized, still need their own correction"). Applying the same per-class 1/n_c
+    normalization extends that already-adopted principle consistently rather than introducing a
+    new one."""
+    return (
+        _within_class_scatter(X_s, y_s, classes, normalize=True)
+        + _within_class_scatter(X_cal, y_cal, classes, normalize=True)
+    )
 
 
 def _contracted_Qc(X_s, y_s, X_cal, y_cal, classes):
-    """X.T @ Q_c @ X: within each domain, n_c * (mu_c - mu_rest) @ (mu_c - mu_rest).T per class,
-    summed over classes and domains (block-diagonal, same no-cross-term scope as Q_Y)."""
+    """X.T @ Q_c @ X: within each domain, (mu_c - mu_rest) @ (mu_c - mu_rest).T per class, summed
+    over classes and domains (block-diagonal, same no-cross-term scope as Q_Y).
+
+    Du et al.'s Eq. 6 sums an identical per-sample term n_c times (once per sample in class c),
+    equivalent to the n_c* prefactor this function had before - itself already O(1) per term
+    (difference of means) but scaled up to O(n_c) by that summation, same asymmetry as Q_Y/L.
+    Dropping the prefactor (equivalently, dividing by n_c) applies the same normalization."""
     d = X_s.shape[1]
     out = np.zeros((d, d))
     for X, y in ((X_s, y_s), (X_cal, y_cal)):
         for c in classes:
             idx_c, idx_rest = y == c, y != c
-            n_c, n_rest = idx_c.sum(), idx_rest.sum()
-            if n_c == 0 or n_rest == 0:
+            if idx_c.sum() == 0 or idx_rest.sum() == 0:
                 continue
             v = X[idx_c].mean(axis=0) - X[idx_rest].mean(axis=0)
-            out += n_c * np.outer(v, v)
+            out += np.outer(v, v)
     return out
 
 
 def _contracted_L(X_s, y_s, X_cal, y_cal, classes):
-    """X.T @ L @ X where L = B - W is the Laplacian over the FULL combined [source; calibration]
-    label set (W_ij = 1{y_i=y_j} regardless of domain - this one DOES have cross terms, unlike
-    Q_Y/Q_c). Closed form: X.T @ L @ X = sum_c n_c * Sw_c, n_c-weighted within-class scatter over
-    the pooled domains (derived from X.T@D@X - X.T@W@X via the standard S_c - n_c*mu_c@mu_c.T
-    scatter identity)."""
+    """X.T @ L @ X where L = B - W, W_ij = 1/n_c^2 for same-class pairs i,j (regardless of domain -
+    this one DOES have cross terms, unlike Q_Y/Q_c), 0 otherwise.
+
+    Wang et al.'s own Eq. (6) literally states W_ij=1 (unnormalized), which makes L scale with
+    n_c^2 (raw same-class PAIR count) while their own Eq. (2) explicitly normalizes M by 1/n_c^2
+    so it stays an O(1), sample-count-independent quantity (a bounded squared mean-difference).
+    That asymmetry is the confirmed, primary-source-verified root cause of L structurally
+    dominating the objective at any realistic sample count, making beta/delta provably unable to
+    influence the fit (PROGRESS.md, Blocker B4). Renormalizing W by 1/n_c^2 - applying Wang's own
+    stated convention for M consistently to L, which their literal Eq. (6) omits to do - is the
+    project's adopted, documented deviation (B4's resulting action), preferred over an arbitrary
+    grid-searched eta coefficient since it's derived from the paper's own normalization logic
+    rather than an unexplained free parameter.
+
+    Closed form: with W_ij=1/n_c^2, X.T@D@X = sum_c (1/n_c)*S_c and X.T@W@X = sum_c mu_c@mu_c.T,
+    so X.T@L@X = sum_c (1/n_c)*(S_c - n_c*mu_c@mu_c.T) = sum_c (1/n_c)*Sw_c - the per-class
+    within-class scatter now normalized by n_c instead of multiplied by it, matching the
+    averaged/intensive (not raw-summed) scale of M."""
     X = np.vstack([X_s, X_cal])
     y = np.concatenate([y_s, y_cal])
     d = X.shape[1]
@@ -91,7 +123,7 @@ def _contracted_L(X_s, y_s, X_cal, y_cal, classes):
         if n_c == 0:
             continue
         centered = Xc - Xc.mean(axis=0)
-        out += n_c * (centered.T @ centered)
+        out += (centered.T @ centered) / n_c
     return out
 
 
@@ -121,43 +153,48 @@ def _dense_M(y_s, y_cal, classes):
 
 
 def _dense_Qy_Qc(y_s, y_cal, classes):
+    """Both normalized by 1/n_c per class (see _contracted_Qy/_contracted_Qc's docstrings)."""
     n_s, n_cal = len(y_s), len(y_cal)
     n = n_s + n_cal
-
-    def class_mean_projection(labels, offset, size):
-        # E[i,j] = 1/n_c for i,j both in class c (NOT the same as an outer product of a
-        # 1/n_c-normalized indicator, which would give 1/n_c^2 - unlike M, this needs a single
-        # power of 1/n_c: E = sum_c (1/n_c) * outer(1_c, 1_c) with 1_c UNNORMALIZED (0/1)).
-        out = np.zeros((n, n))
-        for c in classes:
-            idx = np.where(labels == c)[0]
-            if len(idx) == 0:
-                continue
-            indicator = np.zeros(n)
-            indicator[offset + idx] = 1.0
-            out += np.outer(indicator, indicator) / len(idx)
-        return out
-
     Qy = np.zeros((n, n))
-    Qy[:n_s, :n_s] = np.eye(n_s) - class_mean_projection(y_s, 0, n_s)[:n_s, :n_s]
-    Qy[n_s:, n_s:] = np.eye(n_cal) - class_mean_projection(y_cal, 0, n_cal)[:n_cal, :n_cal]
-
     Qc = np.zeros((n, n))
-    for c in classes:
-        for labels, off in ((y_s, 0), (y_cal, n_s)):
+
+    for labels, off in ((y_s, 0), (y_cal, n_s)):
+        for c in classes:
             idx_c, idx_rest = np.where(labels == c)[0], np.where(labels != c)[0]
-            if len(idx_c) == 0 or len(idx_rest) == 0:
+            n_c = len(idx_c)
+            if n_c == 0:
                 continue
+
+            # Qy: (1/n_c) * (I_c - E_c), E_c[i,j] = 1/n_c for i,j both in class c.
+            indicator = np.zeros(n)
+            indicator[off + idx_c] = 1.0
+            E_c = np.outer(indicator, indicator) / n_c
+            I_c = np.zeros((n, n))
+            I_c[np.ix_(off + idx_c, off + idx_c)] = np.eye(n_c)
+            Qy += (I_c - E_c) / n_c
+
+            if len(idx_rest) == 0:
+                continue
+            # Qc: outer(e, e), no n_c prefactor (dropped - see _contracted_Qc's docstring).
             e = np.zeros(n)
-            e[off + idx_c] = 1.0 / len(idx_c)
+            e[off + idx_c] = 1.0 / n_c
             e[off + idx_rest] = -1.0 / len(idx_rest)
-            Qc += len(idx_c) * np.outer(e, e)
+            Qc += np.outer(e, e)
     return Qy, Qc
 
 
-def _dense_L(y_s, y_cal):
+def _dense_L(y_s, y_cal, classes):
+    """W_ij = 1/n_c^2 for same-class pairs (renormalized - see _contracted_L's docstring), 0
+    otherwise. 0/0 can't occur: classes is always derived from the labels actually present."""
     y = np.concatenate([y_s, y_cal])
-    W = (y[:, None] == y[None, :]).astype(float)
+    n = len(y)
+    W = np.zeros((n, n))
+    for c in classes:
+        idx = np.where(y == c)[0]
+        if len(idx) == 0:
+            continue
+        W[np.ix_(idx, idx)] = 1.0 / (len(idx) ** 2)
     return np.diag(W.sum(axis=1)) - W
 
 
@@ -234,7 +271,7 @@ def _demo():
 
     M_dense = _dense_M(y_s_small, y_cal_small, classes)
     Qy_dense, Qc_dense = _dense_Qy_Qc(y_s_small, y_cal_small, classes)
-    L_dense = _dense_L(y_s_small, y_cal_small)
+    L_dense = _dense_L(y_s_small, y_cal_small, classes)
     H_dense = _dense_H(n_s_small + n_cal_small)
     X_small = np.vstack([X_s_small, X_cal_small])
 
