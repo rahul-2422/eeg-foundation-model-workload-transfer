@@ -202,10 +202,18 @@ def _dense_H(n):
     return np.eye(n) - np.ones((n, n)) / n
 
 
-def fit_projection(X, y_s, y_cal, beta, delta, k):
-    """X: (n_s+n_cal, d) feature matrix, source rows first. Returns P: (d, k), the SCDA projection
-    (Wang et al. Eq. 7, solved as the generalized eigenvalue problem: k eigenvectors for the k
-    smallest eigenvalues of (A, S) where A = X.T @ Omega @ X + delta*I, S = X.T @ H @ X)."""
+def fit_projection(X, y_s, y_cal, beta, delta):
+    """X: (n_s+n_cal, d) feature matrix, source rows first. Returns the FULL (d, d) generalized
+    eigenvector basis (Wang et al. Eq. 7's generalized eigenvalue problem (A, S), A = X.T @ Omega
+    @ X + delta*I, S = X.T @ H @ X), sorted ascending by eigenvalue (scipy.linalg.eigh's default).
+
+    Does NOT take k (the SCDA output dimensionality - see PROGRESS.md, Blocker B6, unspecified by
+    Wang et al. and now part of the grid search): the generalized eigendecomposition itself costs
+    the same regardless of how many eigenvectors get used afterward, so computing the full basis
+    once and letting the caller slice `P_full[:, :k]` for each candidate k avoids redundantly
+    re-solving the same eigenproblem once per k value in a k-sweep (same wasted-refit pattern
+    caught and fixed earlier for PCA in full_evaluate.py - see PROGRESS.md). k=d (using the full
+    basis) is proven degenerate for beta/delta sensitivity (B6); only k<d is meaningful."""
     n_s = len(y_s)
     X_s, X_cal = X[:n_s], X[n_s:]
     classes = np.unique(np.concatenate([y_s, y_cal]))
@@ -222,7 +230,7 @@ def fit_projection(X, y_s, y_cal, beta, delta, k):
     S = _contracted_H(X_s, X_cal) + 1e-4 * np.eye(d)
 
     eigvals, eigvecs = eigh(A, S)
-    return eigvecs[:, :k]
+    return eigvecs
 
 
 def _softmax_neg_dist(Z_query, centroids):
@@ -307,14 +315,28 @@ def _demo():
     X_train = np.vstack([X_s, X_cal])
     import time
     t0 = time.time()
-    P = fit_projection(X_train, y_s, y_cal, beta=0.1, delta=0.1, k=10)
+    P_full = fit_projection(X_train, y_s, y_cal, beta=0.1, delta=0.1)
     elapsed = time.time() - t0
-    assert P.shape == (d, 10)
+    assert P_full.shape == (d, d), f"expected full (d,d) basis, got {P_full.shape}"
     assert elapsed < 5.0, f"fit_projection too slow at LOSO scale (n={len(X_train)}): {elapsed:.2f}s"
 
-    preds = predict(P, X_s, y_s, X_cal, y_cal, X_test, classes)
+    # k=10: a true dimensionality reduction (k<d) should classify well above chance.
+    preds = predict(P_full[:, :10], X_s, y_s, X_cal, y_cal, X_test, classes)
     acc = (preds == y_test).mean()
     assert acc > 0.75, f"SCDA accuracy too low on separable synthetic data: {acc:.2f}"
+
+    # k=d (PROGRESS.md, Blocker B6): proven degenerate - P@P.T must equal S^-1 exactly regardless of
+    # beta/delta, since any complete basis satisfying the algorithm's own P^T S P = I constraint
+    # satisfies this identity. Verify both the identity itself and that it actually erases
+    # beta/delta sensitivity, so this proof-by-construction can't silently bitrot if the math
+    # underneath ever changes.
+    S = _contracted_H(X_s, X_cal) + 1e-4 * np.eye(d)
+    S_inv = np.linalg.inv(S)
+    assert np.allclose(P_full @ P_full.T, S_inv, atol=1e-6), "k=d basis should satisfy P@P.T == S^-1"
+    P_full_other_beta = fit_projection(X_train, y_s, y_cal, beta=10, delta=10)
+    assert np.allclose(P_full_other_beta @ P_full_other_beta.T, S_inv, atol=1e-6), (
+        "P@P.T == S^-1 should hold regardless of beta/delta at k=d"
+    )
     print(f"scda_model self-check passed (contracted==dense verified, "
           f"n={len(X_train)} fit in {elapsed:.2f}s, acc={acc:.2f})")
 

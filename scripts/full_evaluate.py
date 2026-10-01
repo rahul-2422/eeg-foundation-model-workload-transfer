@@ -1,13 +1,18 @@
 # Full ablation grid for the Wang et al. (SCDA) reproduction: 3 n-back pairings x 3 MATB pairings
-# (PROGRESS.md, Blocker B2's addendum - which 2 of 3 real levels per task Wang et al. meant) x a
-# beta/delta grid (B3 - no stated values in the source paper), both cross-task directions. Reports
-# every combination's accuracy against Wang et al.'s 96.61%/90.98% and highlights the closest
-# match, transparently labeled as grid/ablation-resolved rather than author-confirmed, per both
-# open questions' resulting actions.
+# (PROGRESS.md, Blocker B2) x a beta/delta grid (B3) x an SCDA output-dimension k grid (B6 - k=d=20,
+# used throughout this project until now, is PROVEN degenerate: any complete generalized-
+# eigenvector basis satisfies P@P.T = S^-1 regardless of beta/delta, so k<d is required for them to
+# have any effect at all - see scda_model.py's self-check and PROGRESS.md, Blocker B6), both cross-task
+# directions. Reports every combination's accuracy against Wang et al.'s 96.61%/90.98% and
+# highlights the closest match, transparently labeled as grid/ablation-resolved rather than
+# author-confirmed, per all three open questions' resulting actions.
 #
-# PCA is fit once per (pairing, direction, subject-split) and reused across the whole beta/delta
-# sweep, since PCA doesn't depend on either - refitting it inside the grid loop (an earlier version
-# of this script did) wasted ~25x the PCA cost for no reason.
+# PCA is fixed at Wang et al.'s stated d=20 (not part of the k grid - k is the SEPARATE SCDA output
+# dimension that gets sliced from the d=20-dimensional generalized eigenvector basis) and fit once
+# per (pairing, direction, subject-split), reused across the whole beta/delta sweep. Similarly,
+# fit_projection's generalized eigendecomposition is solved once per (split, beta, delta) and
+# reused across the whole k sweep (slicing eigenvectors is free; re-solving eigh per k would not
+# be) - per B6's resulting action point 2, k is swept jointly with beta/delta, not independently.
 import itertools
 import json
 import os
@@ -28,7 +33,8 @@ NBACK_PAIRS = list(itertools.combinations(NBACK_LEVELS, 2))
 MATB_PAIRS = list(itertools.combinations(MATB_LEVELS, 2))
 BETA_GRID = [0.001, 0.01, 0.1, 1, 10]
 DELTA_GRID = [0.001, 0.01, 0.1, 1, 10]
-K = 20
+PCA_DIM = 20  # Wang et al.'s stated d - fixed, not swept
+K_GRID = [1, 2, 3, 5, 7, 10, 13, 15, 18]  # B6's CDEM-anchored range + k=C-1=1 candidate
 
 WANG_REFERENCE = {"within": (96.61, 4.35), "loso": (90.98, 9.36)}
 
@@ -79,22 +85,29 @@ def _sample_calibration(target_feats, n_per_class=10):
     return (np.vstack(cal_X), np.concatenate(cal_y), np.vstack(rest_X), np.concatenate(rest_y))
 
 
-def _prepare_split(X_s, y_s, X_cal, y_cal, X_test, y_test, k=K):
-    """PCA-fit-once (on source+calibration only, per Wang et al.'s no-leakage protocol) and
-    transform all three sets - the beta/delta-independent part of SCDA, cached for reuse."""
-    pca = fit_pca(np.vstack([X_s, X_cal]), n_components=min(k, X_s.shape[1]))
+def _prepare_split(X_s, y_s, X_cal, y_cal, X_test, y_test):
+    """PCA-fit-once (on source+calibration only, per Wang et al.'s no-leakage protocol) to the
+    fixed d=20, and transform all three sets - the beta/delta/k-independent part of SCDA, cached
+    for reuse."""
+    pca = fit_pca(np.vstack([X_s, X_cal]), n_components=min(PCA_DIM, X_s.shape[1]))
     return pca.transform(X_s), y_s, pca.transform(X_cal), y_cal, pca.transform(X_test), y_test
 
 
-def _eval_prepared(splits, beta, delta, k=K):
-    """splits: list of (Xs_p, y_s, Xcal_p, y_cal, Xt_p, y_test) tuples, PCA already applied."""
-    accs = []
+def _eval_prepared(splits, beta, delta, k_grid=K_GRID):
+    """splits: list of (Xs_p, y_s, Xcal_p, y_cal, Xt_p, y_test) tuples, PCA already applied.
+    Returns {k: accuracy_array} - one generalized eigendecomposition per split, sliced for every k
+    in k_grid rather than re-solved per k (see module docstring)."""
+    accs_by_k = {k: [] for k in k_grid}
     for Xs_p, y_s, Xcal_p, y_cal, Xt_p, y_test in splits:
         X_train = np.vstack([Xs_p, Xcal_p])
-        P = fit_projection(X_train, y_s, y_cal, beta=beta, delta=delta, k=min(k, Xs_p.shape[1]))
-        preds = predict(P, Xs_p, y_s, Xcal_p, y_cal, Xt_p, classes=np.unique(np.concatenate([y_s, y_cal])))
-        accs.append((preds == y_test).mean())
-    return np.array(accs)
+        P_full = fit_projection(X_train, y_s, y_cal, beta=beta, delta=delta)
+        classes = np.unique(np.concatenate([y_s, y_cal]))
+        d = P_full.shape[1]
+        for k in k_grid:
+            k_eff = min(k, d)
+            preds = predict(P_full[:, :k_eff], Xs_p, y_s, Xcal_p, y_cal, Xt_p, classes=classes)
+            accs_by_k[k].append((preds == y_test).mean())
+    return {k: np.array(v) for k, v in accs_by_k.items()}
 
 
 def prepare_within_subject_splits(source_view, target_view):
@@ -140,16 +153,18 @@ if __name__ == "__main__":
 
                 for beta in BETA_GRID:
                     for delta in DELTA_GRID:
-                        within = _eval_prepared(within_splits, beta, delta)
-                        loso = _eval_prepared(loso_splits, beta, delta)
-                        row = {
-                            "nback_pair": f"{nb_lo}v{nb_hi}", "matb_pair": f"{mb_lo}-{mb_hi}",
-                            "direction": direction, "beta": beta, "delta": delta,
-                            "within_mean": within.mean(), "within_std": within.std(),
-                            "loso_mean": loso.mean(), "loso_std": loso.std(),
-                        }
-                        results.append(row)
-                        print(row)
+                        within_by_k = _eval_prepared(within_splits, beta, delta)
+                        loso_by_k = _eval_prepared(loso_splits, beta, delta)
+                        for k in K_GRID:
+                            within, loso = within_by_k[k], loso_by_k[k]
+                            row = {
+                                "nback_pair": f"{nb_lo}v{nb_hi}", "matb_pair": f"{mb_lo}-{mb_hi}",
+                                "direction": direction, "beta": beta, "delta": delta, "k": k,
+                                "within_mean": within.mean(), "within_std": within.std(),
+                                "loso_mean": loso.mean(), "loso_std": loso.std(),
+                            }
+                            results.append(row)
+                            print(row)
 
     out_path = os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "full_ablation_results.json")
     with open(out_path, "w") as f:
