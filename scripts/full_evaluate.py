@@ -134,20 +134,45 @@ def prepare_loso_splits(source_view, target_view):
     return splits
 
 
+OUT_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "full_ablation_results.json")
+
+
+def _save(results):
+    with open(OUT_PATH, "w") as f:
+        json.dump(results, f, indent=2)
+
+
 if __name__ == "__main__":
+    # Checkpoints after every (pairing, direction) block (18 total) rather than once at the end -
+    # a background run was killed mid-grid once already and lost ~2900 computed rows that were
+    # only ever held in memory (same mistake full_preprocess_wang.py already fixed once this
+    # session - applying the same lesson here). Resumable: skips (pairing, direction) combos
+    # already present in an existing results file instead of redoing them.
+    results = []
+    done_combos = set()
+    if os.path.exists(OUT_PATH):
+        with open(OUT_PATH) as f:
+            results = json.load(f)
+        done_combos = {(r["nback_pair"], r["matb_pair"], r["direction"]) for r in results}
+        print(f"Resuming: {len(results)} rows already saved, {len(done_combos)} pairing/direction combos done.")
+
     print("Loading and extracting PSD features for all subjects/tasks...")
     data = load_all_features()
     print(f"Loaded {len(data)} subjects.")
 
-    results = []
     for nb_lo, nb_hi in NBACK_PAIRS:
         for mb_lo, mb_hi in MATB_PAIRS:
+            nback_pair, matb_pair = f"{nb_lo}v{nb_hi}", f"{mb_lo}-{mb_hi}"
             nback_view = _two_class_view(data, "nback", nb_lo, nb_hi)
             matb_view = _two_class_view(data, "matb", mb_lo, mb_hi)
 
             for src_view, tgt_view, direction in [
                 (nback_view, matb_view, "N->M"), (matb_view, nback_view, "M->N"),
             ]:
+                if (nback_pair, matb_pair, direction) in done_combos:
+                    print(f"Skipping (already done): {nback_pair}, {matb_pair}, {direction}")
+                    continue
+
                 within_splits = prepare_within_subject_splits(src_view, tgt_view)
                 loso_splits = prepare_loso_splits(src_view, tgt_view)
 
@@ -158,7 +183,7 @@ if __name__ == "__main__":
                         for k in K_GRID:
                             within, loso = within_by_k[k], loso_by_k[k]
                             row = {
-                                "nback_pair": f"{nb_lo}v{nb_hi}", "matb_pair": f"{mb_lo}-{mb_hi}",
+                                "nback_pair": nback_pair, "matb_pair": matb_pair,
                                 "direction": direction, "beta": beta, "delta": delta, "k": k,
                                 "within_mean": within.mean(), "within_std": within.std(),
                                 "loso_mean": loso.mean(), "loso_std": loso.std(),
@@ -166,9 +191,8 @@ if __name__ == "__main__":
                             results.append(row)
                             print(row)
 
-    out_path = os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "full_ablation_results.json")
-    with open(out_path, "w") as f:
-        json.dump(results, f, indent=2)
+                _save(results)
+                print(f"Checkpointed {len(results)} rows after {nback_pair}, {matb_pair}, {direction}.")
 
     best_within = min(results, key=lambda r: abs(r["within_mean"] * 100 - WANG_REFERENCE["within"][0]))
     best_loso = min(results, key=lambda r: abs(r["loso_mean"] * 100 - WANG_REFERENCE["loso"][0]))
