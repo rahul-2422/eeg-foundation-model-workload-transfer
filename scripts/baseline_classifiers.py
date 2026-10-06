@@ -19,7 +19,7 @@ import json
 
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.naive_bayes import GaussianNB
-from sklearn.neighbors import KNeighborsClassifier
+from sklearn.neighbors import KNeighborsClassifier, NearestCentroid
 from sklearn.svm import LinearSVC
 
 from full_evaluate import (
@@ -60,6 +60,22 @@ def eval_baselines(splits):
     return {name: np.array(v) for name, v in accs_by_clf.items()}
 
 
+def eval_calibration_only(splits):
+    """Fits ONLY on the 20 calibration samples (no source data at all) - isolates whether SCDA's
+    above-chance edge over the pooled baselines (which dilute 20 calibration samples into
+    thousands of source samples) comes specifically from using calibration-domain class centroids
+    directly, the same mechanism SCDA's calibration prototype classifier uses. See
+    PROGRESS.md, Blocker B7's 2026-10-06 addendum."""
+    import numpy as np
+    accs = []
+    for Xs_p, y_s, Xcal_p, y_cal, Xt_p, y_test in splits:
+        clf = NearestCentroid()
+        clf.fit(Xcal_p, y_cal)
+        preds = clf.predict(Xt_p)
+        accs.append((preds == y_test).mean())
+    return np.array(accs)
+
+
 if __name__ == "__main__":
     import numpy as np
 
@@ -94,14 +110,33 @@ if __name__ == "__main__":
                     results.append(row)
                     print(row)
 
+                # B7 2026-10-06 addendum: calibration-only nearest-centroid, isolates whether
+                # SCDA's edge over the pooled baselines above comes from its calibration-centroid
+                # mechanism rather than anything upstream.
+                within_cal = eval_calibration_only(within_splits)
+                loso_cal = eval_calibration_only(loso_splits)
+                cal_row = {
+                    "nback_pair": nback_pair, "matb_pair": matb_pair, "direction": direction,
+                    "classifier": "CalibrationOnlyNearestCentroid",
+                    "within_mean": within_cal.mean(), "within_std": within_cal.std(),
+                    "loso_mean": loso_cal.mean(), "loso_std": loso_cal.std(),
+                    "wang_table_ii_target": None,
+                }
+                results.append(cal_row)
+                print(cal_row)
+
     out_path = OUT_PATH.replace("full_ablation_results.json", "baseline_classifier_results.json")
     with open(out_path, "w") as f:
         json.dump(results, f, indent=2)
 
     print("\n--- Summary by classifier (mean across all 18 pairing/direction combos) ---")
-    for name in CLASSIFIERS:
+    for name in list(CLASSIFIERS) + ["CalibrationOnlyNearestCentroid"]:
         rows = [r for r in results if r["classifier"] == name]
         within_mean = np.mean([r["within_mean"] for r in rows])
         loso_mean = np.mean([r["loso_mean"] for r in rows])
+        if name == "CalibrationOnlyNearestCentroid":
+            print(f"{name}: within={within_mean:.3f} loso={loso_mean:.3f} (no Wang et al. target - "
+                  f"this project's own diagnostic, see PROGRESS.md, Blocker B7's 2026-10-06 addendum)")
+            continue
         print(f"{name}: within={within_mean:.3f} loso={loso_mean:.3f} "
               f"(Wang et al. Table II target: {WANG_TABLE_II[name]:.2f}%)")
