@@ -20,7 +20,7 @@ import json
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.svm import SVC
+from sklearn.svm import LinearSVC
 
 from full_evaluate import (
     MATB_PAIRS, NBACK_PAIRS, OUT_PATH,
@@ -31,7 +31,12 @@ WANG_TABLE_II = {"LDA": 74.45, "SVM": 74.04, "kNN": 72.91, "NaiveBayes": 69.41}
 
 CLASSIFIERS = {
     "LDA": lambda: LinearDiscriminantAnalysis(),
-    "SVM": lambda: SVC(kernel="linear"),
+    # LinearSVC (liblinear coordinate descent), not SVC(kernel="linear") (libsvm/SMO): the latter
+    # scales ~O(n^2)-O(n^3) in sample count and hung for 16+ hours at 100% CPU on a single LOSO
+    # fold (~25-30k pooled source samples, 29 folds) before being killed - a real bug, not a slow
+    # dataset. LinearSVC solves the identical linear-SVM objective in ~O(n*d), same classifier
+    # Wang et al.'s Table II baseline is (a linear SVM), just a tractable solver for this n.
+    "SVM": lambda: LinearSVC(dual="auto", max_iter=5000),
     "kNN": lambda: KNeighborsClassifier(n_neighbors=5),
     "NaiveBayes": lambda: GaussianNB(),
 }
