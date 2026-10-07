@@ -53,7 +53,6 @@ if __name__ == "__main__":
                    "compared numerically).\n")
 
     all_pvals = []
-    all_labels = []
     rows = []
 
     matb_comparisons = [("matb_med", "matb_easy", "MATB medium minus easy"),
@@ -62,25 +61,31 @@ if __name__ == "__main__":
                           ("nback_2", "nback_1", "n-back 2-back minus 1-back"),
                           ("nback_2", "nback_0", "n-back 2-back minus 0-back")]
 
+    # Pass 1: compute every comparison's p-value first - FDR correction needs the full set before
+    # any of it can be written out grouped by band/cluster.
     for band_name, band in HINSS_BANDS.items():
-        report.append(f"\n## Band: {band_name} ({band[0]}-{band[1]} Hz)\n")
         for cluster_name, cluster_channels in CLUSTERS.items():
-            report.append(f"\n### Cluster: {cluster_name}\n")
             for high, low, desc in matb_comparisons + nback_comparisons:
                 high_scalar, available, missing = cluster_scalar_per_subject(high, band, cluster_channels)
                 low_scalar, _, _ = cluster_scalar_per_subject(low, band, cluster_channels)
                 mean_diff, p_raw, n_subj = paired_scalar_contrast(high_scalar, low_scalar)
                 all_pvals.append(p_raw)
-                all_labels.append((band_name, cluster_name, desc))
                 rows.append((band_name, cluster_name, desc, mean_diff, p_raw, n_subj, available, missing))
 
     rejected, p_fdr, _, _ = multipletests(all_pvals, alpha=0.05, method="fdr_bh")
 
-    for i, (band_name, cluster_name, desc, mean_diff, p_raw, n_subj, available, missing) in enumerate(rows):
-        sig = "***" if rejected[i] else ""
-        missing_note = f" (missing from montage: {', '.join(missing)})" if missing else ""
-        report.append(f"- [{band_name}/{cluster_name}] {desc} (n={n_subj}): diff={mean_diff:+.4g}, "
-                       f"p_raw={p_raw:.4f}, p_fdr={p_fdr[i]:.4f} {sig}{missing_note}\n")
+    # Pass 2: write the report grouped by band/cluster, using the globally-FDR-corrected p-values.
+    for band_name, band in HINSS_BANDS.items():
+        report.append(f"\n## Band: {band_name} ({band[0]}-{band[1]} Hz)\n")
+        for cluster_name, cluster_channels in CLUSTERS.items():
+            report.append(f"\n### Cluster: {cluster_name}\n")
+            for i, (b, c, desc, mean_diff, p_raw, n_subj, available, missing) in enumerate(rows):
+                if b != band_name or c != cluster_name:
+                    continue
+                sig = "***" if rejected[i] else ""
+                missing_note = f" (missing from montage: {', '.join(missing)})" if missing else ""
+                report.append(f"- {desc} (n={n_subj}): diff={mean_diff:+.4g}, "
+                               f"p_raw={p_raw:.4f}, p_fdr={p_fdr[i]:.4f} {sig}{missing_note}\n")
 
     report.append("\n## Comparison against Hinss et al.'s reported results\n")
     report.append("\nHinss et al. report (their exact comparisons, GLM t(256)):\n")
