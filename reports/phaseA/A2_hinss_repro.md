@@ -38,7 +38,30 @@ evaluation may be a harder generalization test (e.g., across sessions or subject
 within-recording blocked split doesn't capture, since even "blocked" folds here are still
 chronologically close within one short (~5-7 minute) continuous recording.
 
-## Arm 2 (Hinss-matched: average reference, extended-infomax ICA + ICLabel) — preprocessing in progress
+## Arm 2 (Hinss-matched: average reference, extended-infomax ICA + ICLabel) — n-back complete, MATB preprocessing in progress
 
-Not yet available - background job still running (`data/cogbci/a2_arm2_preprocess.log`). Will be
-added here once complete, along with the Gate 2 determination.
+| Task | Band | Split | Mean accuracy | SD | Target | Gap |
+|---|---|---|---:|---:|---:|---:|
+| n-back | theta | shuffled | 96.19% | 8.16 | 64.97% | +31.22 |
+| n-back | theta | blocked | 95.74% | 9.20 | 64.97% | +30.77 |
+| n-back | alpha | shuffled | 95.59% | 9.16 | 64.97% | +30.62 |
+| n-back | alpha | blocked | 95.33% | 9.62 | 64.97% | +30.36 |
+| MATB | - | - | - | - | 69.40% | *(preprocessing in progress)* |
+
+**Gate 2 FAILS for n-back, decisively.** Gate 2's tolerance is +/-5 percentage points; the actual
+gap is 30-31 points, six times the tolerance. This is Arm 2 - the arm Gate 2 actually judges, using
+Hinss et al.'s own stated cleaning approach (average reference, extended-infomax ICA, ICLabel
+component rejection at >90% confidence). **Arm 2 scores even higher than Arm 1** (~96% vs. ~83%),
+which argues against a cleaning-quality explanation for the gap: the more faithfully-matched
+cleaning arm doing even better than the already-too-high Arm 1 suggests cleaning isn't the lever.
+Shuffled-vs-blocked gap stays tiny here too (0.26-0.46 points) - not epoch-shuffling leakage.
+
+Logged as **Blocker B10** (`PROGRESS.md`), now with a definitive Gate 2 result, not just contextual
+evidence. Per `PLAN.md`'s own rules (PLAN.md rule 4; the plan's kickoff instruction to
+log a failed acceptance check and stop), **not deciding unilaterally which A3 row/action applies**
+- the closest literal match ("Arm 1 and Arm 2 both fail" -> "broader front-end problem... do not
+start Phase B") sits awkwardly against Gate 1 (physiology) having passed cleanly and against the
+failure direction (far above target, not at/below chance) not resembling the kind of defect that
+row anticipates. Stopping for my input before proceeding past A2's n-back result.
+
+MATB data for Arm 2 is still preprocessing - will be added here once available.
