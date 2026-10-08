@@ -19,6 +19,7 @@
 import hashlib
 import os
 import pickle as pkl
+import sys
 
 import mne
 import numpy as np
@@ -83,24 +84,39 @@ def preprocess_arm2(path):
 
 
 if __name__ == "__main__":
+    # Optional sharding for running several workers in parallel across free CPU cores: `python
+    # a2_preprocess_arm2.py <shard_idx> <num_shards>` has this worker handle only the files whose
+    # flat global index (across all labels, in a fixed order) is `== shard_idx (mod num_shards)`.
+    # Disjoint by construction - no two shards ever touch the same file, no checkpoint race.
+    # Already-done files are skipped near-instantly by every shard regardless of partitioning.
+    shard_idx = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+    num_shards = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+
     root = os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "raw")
     out_root = os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "a2_arm2_5s")
 
+    global_idx = 0
     for label, stem in TASK_STEMS.items():
         label_dir = os.path.join(out_root, label)
         os.makedirs(label_dir, exist_ok=True)
 
         paths = get_task_filepaths(root, stem)
-        print(f"{label} ({stem}): {len(paths)} files (expect 87 = 29 subjects x 3 sessions)")
+        if shard_idx == 0:
+            print(f"{label} ({stem}): {len(paths)} files (expect 87 = 29 subjects x 3 sessions)")
 
         for i, p in enumerate(paths):
+            this_idx = global_idx
+            global_idx += 1
+            if this_idx % num_shards != shard_idx:
+                continue
+
             ckpt_path = os.path.join(label_dir, _checkpoint_name(p))
             if os.path.exists(ckpt_path):
-                print(f"  [{i+1}/{len(paths)}] already done, skipping: {p}")
+                print(f"  [shard {shard_idx}] [{i+1}/{len(paths)}] already done, skipping: {p}")
                 continue
 
             epochs, bad_channels, ica_labels, excluded = preprocess_arm2(p)
             with open(ckpt_path, "wb") as f:
                 pkl.dump((p, epochs, bad_channels, excluded), f)
-            print(f"  [{i+1}/{len(paths)}] done: {p} "
+            print(f"  [shard {shard_idx}] [{i+1}/{len(paths)}] done: {p} "
                   f"(bad channels: {bad_channels}, ICA excluded: {len(excluded)}/{len(ica_labels['labels'])})")
