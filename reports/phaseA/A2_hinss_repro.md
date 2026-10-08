@@ -38,7 +38,7 @@ evaluation may be a harder generalization test (e.g., across sessions or subject
 within-recording blocked split doesn't capture, since even "blocked" folds here are still
 chronologically close within one short (~5-7 minute) continuous recording.
 
-## Arm 2 (Hinss-matched: average reference, extended-infomax ICA + ICLabel) — n-back complete, MATB preprocessing in progress
+## Arm 2 (Hinss-matched: average reference, extended-infomax ICA + ICLabel) — complete, n=87 subject-sessions per cell
 
 | Task | Band | Split | Mean accuracy | SD | Target | Gap |
 |---|---|---|---:|---:|---:|---:|
@@ -46,22 +46,42 @@ chronologically close within one short (~5-7 minute) continuous recording.
 | n-back | theta | blocked | 95.74% | 9.20 | 64.97% | +30.77 |
 | n-back | alpha | shuffled | 95.59% | 9.16 | 64.97% | +30.62 |
 | n-back | alpha | blocked | 95.33% | 9.62 | 64.97% | +30.36 |
-| MATB | - | - | - | - | 69.40% | *(preprocessing in progress)* |
+| MATB | theta | shuffled | 99.69% | 1.60 | 69.40% | +30.29 |
+| MATB | theta | blocked | 99.68% | 1.64 | 69.40% | +30.28 |
+| MATB | alpha | shuffled | 99.65% | 1.56 | 69.40% | +30.25 |
+| MATB | alpha | blocked | 99.64% | 1.60 | 69.40% | +30.24 |
 
-**Gate 2 FAILS for n-back, decisively.** Gate 2's tolerance is +/-5 percentage points; the actual
-gap is 30-31 points, six times the tolerance. This is Arm 2 - the arm Gate 2 actually judges, using
-Hinss et al.'s own stated cleaning approach (average reference, extended-infomax ICA, ICLabel
-component rejection at >90% confidence). **Arm 2 scores even higher than Arm 1** (~96% vs. ~83%),
-which argues against a cleaning-quality explanation for the gap: the more faithfully-matched
-cleaning arm doing even better than the already-too-high Arm 1 suggests cleaning isn't the lever.
-Shuffled-vs-blocked gap stays tiny here too (0.26-0.46 points) - not epoch-shuffling leakage.
+**Gate 2 FAILS decisively, for both tasks.** Gate 2's tolerance is +/-5 percentage points; the
+actual gap is 30.2 to 31.2 points, six times the tolerance, in every one of the 8 cells. This is
+Arm 2 - the arm Gate 2 actually judges, using Hinss et al.'s own stated cleaning approach (average
+reference, extended-infomax ICA, ICLabel component rejection at >90% confidence).
 
-Logged as **Blocker B10** (`PROGRESS.md`), now with a definitive Gate 2 result, not just contextual
-evidence. Per `PLAN.md`'s own rules (PLAN.md rule 4; the plan's kickoff instruction to
-log a failed acceptance check and stop), **not deciding unilaterally which A3 row/action applies**
-- the closest literal match ("Arm 1 and Arm 2 both fail" -> "broader front-end problem... do not
-start Phase B") sits awkwardly against Gate 1 (physiology) having passed cleanly and against the
-failure direction (far above target, not at/below chance) not resembling the kind of defect that
-row anticipates. Stopping for my input before proceeding past A2's n-back result.
+**MATB is at ceiling**: 99.6-99.7% accuracy with SD of only 1.6 points - far tighter than n-back's
+8-10 point SD, and essentially every one of the 87 subject-sessions near-perfectly classified.
+That's a different character of result than "a somewhat-too-easy classification problem" - it
+looks like near-total separability regardless of subject, which fits a CV-design explanation
+(the comparison is always within one short, already-highly-structured recording) better than a
+front-end defect, which would be expected to produce more variable failure across subjects.
 
-MATB data for Arm 2 is still preprocessing - will be added here once available.
+**The gap is remarkably uniform**: +30.2 to +31.2 points across two very different tasks (n-back,
+MATB), both bands, and both split types - a 1-point range across 8 cells that differ in task
+design, number of trials, and signal characteristics. A front-end defect (wrong channels, wrong
+units, mislabeled events) would plausibly produce inconsistent, task-dependent errors; a single
+systematic evaluation-design factor applying equally to every cell - exactly what a CV-granularity
+mismatch (B10's leading hypothesis) would produce - fits this uniformity better.
+
+**Arm 2 scores even higher than Arm 1 on every comparable cell** (e.g., MATB ~99.7% vs. Arm 1's
+~86%; n-back ~96% vs. Arm 1's ~83%), which argues against a cleaning-quality explanation: the more
+faithfully Hinss-matched cleaning arm doing *better*, not worse, than the less-matched one is the
+opposite of what a "this project's cleaning introduces excess information" story would predict.
+Shuffled-vs-blocked gap stays tiny throughout (0.01-0.46 points) - not epoch-shuffling leakage at
+any point in this table.
+
+Logged as **Blocker B10** (`PROGRESS.md`), now complete across both arms and both tasks - a
+definitive Gate 2 result, not contextual evidence. Per `PLAN.md`'s own rules (PLAN.md
+rule 4; the plan's kickoff instruction to log a failed acceptance check and stop), **not deciding
+unilaterally which A3 row/action applies** - the closest literal match ("Arm 1 and Arm 2 both
+fail" -> "broader front-end problem... do not start Phase B") sits awkwardly against Gate 1
+(physiology) having passed cleanly and against the failure direction (uniformly far above target,
+not at/below chance, in both arms and both tasks) not resembling the kind of defect that row
+anticipates. Stopping for my input.
