@@ -89,7 +89,9 @@ before applying the amendment or starting Phase B:
   all 8 cells, similar magnitudes. One change in precision: arm2/matb/theta is now the weakest of
   the six "positive" cells (bootstrap CI touches chance, z=1.89, below conventional significance) -
   reported as the most fragile finding, not dropped.
-- **(b) Near-raw pipeline check** (no FASTER, no ICA - neither cleaning arm - on 10 subjects):
-  tests whether the fingerprint survives with essentially no cleaning at all, directly addressing
-  whether "both arms show it" can be trusted as evidence against a shared-upstream cause. Result:
-  *(filled in once run - see `PROGRESS.md`)*.
+- **(b) Near-raw pipeline check** (no FASTER, no ICA - neither cleaning arm - on 10 subjects,
+  full detail `precheck_b_near_raw.md`): same-class-different-session accuracy is 98.5-99.8% with
+  *zero* cleaning applied - matching or exceeding both fully-cleaned arms. **The fingerprint is
+  not introduced or amplified by either cleaning pipeline** - it is present in, or extremely
+  close to, the raw per-recording signal itself. Narrows, without resolving, what produces it;
+  rules out "an artifact of this project's specific cleaning choices" as the explanation.

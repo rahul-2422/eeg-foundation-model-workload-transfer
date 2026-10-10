@@ -36,10 +36,15 @@ amendments in A1/A3):
 > unidentified, and both arms share the same load/filter/epoch steps upstream of their different
 > cleaning (FASTER vs. Hinss-matched ICA). "Both arms show it" rules out an error specific to one
 > cleaning method, but is equally consistent with a shared cause anywhere in that common upstream
-> code - it is not, by itself, evidence the shared steps are clean.** (Phase A closeout pre-check
-> (b) tests this directly: whether the fingerprint appears even with neither cleaning pipeline
-> applied - see `PROGRESS.md` for the result once run.) Gate 2 is not re-run or re-defined
-> retroactively; it is marked **FAIL (premise invalidated)** rather than **FAIL (cause unknown)**.
+> code - it is not, by itself, evidence the shared steps are clean.** Pre-check (b) (near-raw, no
+> FASTER/no ICA at all, 10 subjects, `reports/phaseA/precheck_b_near_raw.md`) tested this directly:
+> same-class-different-session accuracy with *zero* cleaning applied is 98.5-99.8% - matching or
+> exceeding both cleaned arms. **The fingerprint is not introduced or amplified by either cleaning
+> pipeline** - whatever produces it is present in, or extremely close to, the raw per-recording
+> signal itself, upstream of both FASTER and ICA+ICLabel. This narrows the open question (what
+> produces it) without resolving it; it is not evidence of a defect anywhere in this project's
+> code, cleaned or not. Gate 2 is not re-run or re-defined retroactively; it is marked
+> **FAIL (premise invalidated)** rather than **FAIL (cause unknown)**.
 
 ---
 
