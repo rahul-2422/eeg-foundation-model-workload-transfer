@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 data/
+/data
 checkpoints/
 results/*.png
 results/*.csv
