@@ -26,14 +26,20 @@ amendments in A1/A3):
 > (A2b Step 2: shape, not scale, drives decoding; A2b Step 3: cross-session/LOSO collapse 30-69
 > points; A2c Part 2: same-class-different-session is as discriminable as same-session-different-
 > class; A2c Part 1: order is pseudorandomized, ruling out a position confound) - present in both
-> arms, uniformly across tasks/bands/split-types, and not explained by a front-end defect (Gate 1
-> passed cleanly). **The recorded result stays FAIL** - Arm 2's measured accuracy genuinely misses
-> the +/-5-point target, and that measurement is not disputed. What changes is the
-> interpretation: a FAIL under within-session CV is no longer read as evidence against this
-> project's front end or classifier implementation; it is evidence that within-session CV is not
-> a valid proxy for Hinss et al.'s reported number, whatever split they actually used (unstated in
-> the paper - still `UNVERIFIED`). Gate 2 is not re-run or re-defined retroactively; it is marked
-> **FAIL (premise invalidated)** rather than **FAIL (cause unknown)**.
+> arms, uniformly across tasks/bands/split-types. **The recorded result stays FAIL** - Arm 2's
+> measured accuracy genuinely misses the +/-5-point target, and that measurement is not disputed.
+> What changes is the interpretation: a FAIL under within-session CV is no longer read as evidence
+> specifically against this project's classifier implementation; it is evidence that within-session
+> CV is not a valid proxy for Hinss et al.'s reported number, whatever split they actually used
+> (unstated in the paper - still `UNVERIFIED`). **This is not confirmation the front end is
+> defect-free - there is no evidence of a defect, the fingerprint mechanism itself remains
+> unidentified, and both arms share the same load/filter/epoch steps upstream of their different
+> cleaning (FASTER vs. Hinss-matched ICA). "Both arms show it" rules out an error specific to one
+> cleaning method, but is equally consistent with a shared cause anywhere in that common upstream
+> code - it is not, by itself, evidence the shared steps are clean.** (Phase A closeout pre-check
+> (b) tests this directly: whether the fingerprint appears even with neither cleaning pipeline
+> applied - see `PROGRESS.md` for the result once run.) Gate 2 is not re-run or re-defined
+> retroactively; it is marked **FAIL (premise invalidated)** rather than **FAIL (cause unknown)**.
 
 ---
 

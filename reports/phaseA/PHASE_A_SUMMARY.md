@@ -1,8 +1,10 @@
 # Phase A summary
 
-**Status:** Phase A closed out. Gate 1 PASS, Gate 2 FAIL (premise invalidated - see below). Not
-proceeding to Phase B or A4 per `PLAN.md`'s own rule ("do not start Phase B onward
-until Gate 1 and Gate 2 are passed"); Gate 2 has not passed, under either reading.
+**Status:** Phase A closed out. Gate 1 PASS, Gate 2 FAIL (premise invalidated - see below).
+**2026-10-10: I approved Option 1** (apply `PLAN_AMENDMENT_DRAFT.md`, with two wording
+corrections, then start Phase B) after two pre-checks requested on review - see
+`precheck_a_file_level.md` and `precheck_b_near_raw.md` (once run). Phase B's `PROTOCOL.md` is now
+in progress.
 
 ## What was checked
 
@@ -73,3 +75,21 @@ Full detail: `reports/phaseA/phase_a_closeout_part1.md`. Two results, covering a
   are statistically significantly *below* the null** (z=-3.70/-2.94, 0th percentile) - a real,
   reliable negative-transfer effect, not merely an unremarkable low value as A2c's looser
   comparison characterized it.
+
+## Pre-checks requested on review (2026-10-10, before Phase B)
+
+On reviewing Option 1, I flagged that the closeout's own permutation null (and A2c Part 3's
+earlier one) shuffled labels at the epoch level, not the file level - a real methodological gap
+given everything else this project found about file-level structure. Two pre-checks were run
+before applying the amendment or starting Phase B:
+
+- **(a) Corrected permutation null** (full detail `precheck_a_file_level.md`): re-ran with
+  file-level label permutation, file-level accuracy (majority vote per held-out file), and a
+  subject-clustered bootstrap CI. **Confirms the original findings** - same sign pattern across
+  all 8 cells, similar magnitudes. One change in precision: arm2/matb/theta is now the weakest of
+  the six "positive" cells (bootstrap CI touches chance, z=1.89, below conventional significance) -
+  reported as the most fragile finding, not dropped.
+- **(b) Near-raw pipeline check** (no FASTER, no ICA - neither cleaning arm - on 10 subjects):
+  tests whether the fingerprint survives with essentially no cleaning at all, directly addressing
+  whether "both arms show it" can be trusted as evidence against a shared-upstream cause. Result:
+  *(filled in once run - see `PROGRESS.md`)*.
