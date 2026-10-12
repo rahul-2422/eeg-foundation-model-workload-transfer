@@ -1,0 +1,104 @@
+# Stage 1 pre-registration — Gate 2P, cross-subject front-end anchor
+
+**Written before running any Stage 1 computation**, per my standing rule ("write predictions
+and thresholds BEFORE computing"). Nothing below is adjusted after seeing a result; the results
+(when computed) go in a separate section appended to this file, clearly marked, or in a companion
+results file - never edited into this section.
+
+**Goal:** Gate 2 (execution plan v2 (`PLAN.md`) A2, within-session reproduction of Hinss et al. 2023) was
+invalidated by the recording-identity confound (2026-10-10 amendment) - it tested the wrong
+regime (within-session). Gate 2P tests the right one: does this project's front end, under a
+genuinely cross-subject (LOSO) evaluation, reproduce a *published cross-subject* result on the
+same dataset? Source: Mubaroq et al. 2026 (IASC 41), Table 1.
+
+---
+
+## 1. Preprocessing spec, and every choice not stated in the paper
+
+| Item | Spec | Status |
+|---|---|---|
+| Channels | 14 Emotiv-headset names: AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4 | Stated. All 14 confirmed present in COG-BCI's montage under these exact names (`channel_audit.md`) |
+| Epoch length | 2 s | Stated |
+| Target sample rate | 128 Hz | Stated. Raw COG-BCI is 500 Hz (verified this session) - resample after filtering, so the 45 Hz low-pass is comfortably below the 64 Hz post-resample Nyquist |
+| Filtering | Notch + 0.5-45 Hz band-pass | Stated. FIR, MNE defaults (consistent with this project's existing filter calls elsewhere, none of which override `method`) |
+| Reference | Average | Stated |
+| Cleaning | ICA with ICLabel | Stated. Exact exclusion labels/threshold: reusing Arm 2's own choice (`eye blink`, `muscle artifact`, `heart beat`, probability > 0.90) - **not from Mubaroq's paper** (unstated there), but a existing, already-logged project choice (`PROGRESS.md`, `a2_preprocess_arm2.py`), reused rather than inventing a second placeholder. Logged as `Interpretation`, not Mubaroq's stated criterion. |
+| ICA channel count | Fit on the 14 channels directly (not a larger montage then subset) | `Interpretation`. Mubaroq's actual acquisition device (Emotiv EPOC) only has 14 channels - picking COG-BCI's 14 matching channels *before* ICA reproduces that constraint, rather than running ICA on COG-BCI's full ~62-channel montage and subsetting after (which Arm 2 does, but Arm 2 is reproducing Hinss et al., who used a full research-grade cap, not Emotiv). `n_components = 13` (14 - 1, full-rank average reference, same pattern as Arm 2). |
+| ICA vs. ICLabel's own documented prerequisite | **Flagged tension, not resolved, not deviated from.** ICLabel's documentation recommends fitting ICA on 1-100 Hz bandpassed data (this project's Arm 2 already follows that). Mubaroq's own stated spec here is 0.5-45 Hz **before** ICA - narrower than ICLabel's training-matched range. Following Mubaroq's literal stated spec (reproducing *their* pipeline, not optimizing ICLabel) - this may make ICLabel's component labeling less reliable than in Arm 2, which is a property of what's being reproduced, not a bug in this project's implementation. |
+| Order: average reference vs. ICA | Average reference applied **before** ICA fit, regardless of the order the two phrases appear in Mubaroq's sentence - ICLabel requires the data already be average-referenced when ICA is fit (same requirement Arm 2 already encodes). `Interpretation` on ordering, not a deviation from any explicit instruction. |
+| Bad-channel interpolation | **Not applied.** Not part of Mubaroq's stated spec (unlike Arm 2's Hinss-specific 2SD placeholder) - adding it would be an uninstructed addition, not a reproduction choice. |
+| 100-epoch cap | Unstated whether Table 1 used it. **Run both**: capped (100 epochs per *training* subject, stratified across classes, 3 independent subsamples, averaged) and full-data (sensitivity). Held-out test subject's epochs are never capped (matches `PROTOCOL.md` Section 8's existing rule, already frozen, applied here rather than re-litigated). |
+
+## 2. The three views, and the binary "extreme" check
+
+All three primary views operate on the full 0.5-45 Hz broadband signal (not re-filtered per band at
+view time) - Mubaroq's Table 1 reports **one number per task per view**, not per-band numbers, so
+there is no separate theta/alpha split the way Hinss et al.'s reproduction needed.
+
+| View | Features | Classifier | Unstated choices (`Interpretation`/`UNVERIFIED`) |
+|---|---|---|---|
+| (i) Spectral | 70 relative log band-power features: 5 classic bands (delta 0.5-4, theta 4-8, alpha 8-13, beta 13-30, gamma 30-45 Hz - standard clinical edges, **UNVERIFIED** against Mubaroq's own unstated edges) x 14 channels. "Relative" = each band's Welch power divided by the total power summed over all 5 bands for that channel-epoch, then natural log (+1e-12 floor to avoid log(0)). | RBF-SVM, `probability=True` for AUC. `C=1.0`, `gamma='scale'` (sklearn defaults - C/gamma not stated in the paper) | Band edges, Welch window (reusing this project's existing 1 s Hann / 50% overlap convention from `psd_features.py`, not Mubaroq-specific), SVM C/gamma |
+| (ii) Riemannian | OAS covariance (14x14, broadband epoch) -> tangent space (at the Riemannian mean) | Logistic regression, sklearn defaults (`C=1.0`, L2, `max_iter=2000` for convergence - iteration cap is a robustness choice, not a tuning choice) | Regularization strength |
+| (iii) CSP | `mne.decoding.CSP`, `n_components=6` (`Interpretation` - not stated; 14 channels, kept well under full rank), `log=True` | LDA, sklearn default solver (`svd`, no shrinkage) | Number of CSP components |
+| Binary "extreme" (secondary target) | Same 70-feature spectral view as (i), on **rest (label 0) vs. pooled MATB-difficult + n-back 2-back (label 1)** - Mubaroq's own "extreme" construct (`PLAN.md` D2: "low = rest, high = MATB difficult plus 2-back"). Rest condition: `RS_Beg_EO` (eyes-open, start of session). **`Interpretation`, flagged UNVERIFIED**: the paper doesn't state which resting condition is "low" - eyes-open is chosen specifically *to avoid* the posterior-alpha eyes-closed/eyes-open effect (this project's own Gate 1 positive control) inflating the binary separation for a reason unrelated to workload. Using eyes-closed instead would be expected to make this *easier*, not harder - so this choice is conservative, not one that helps hit the target. | Logistic regression, `class_weight='balanced'` (rest has far fewer natural epochs than the pooled high-workload class - roughly 90 vs. ~1000 per subject, a measured ~1:11 imbalance, confirmed from raw recording durations before running anything) | Which resting condition; class-balancing |
+
+**MOABB-style LOSO**: implemented via this project's own existing hand-rolled LOSO harness (train
+pooled on 28 subjects, test the held-out subject - same mechanism as `a2b_harder_splits.py` /
+`phase_b_baseline_loso.py`), not the `moabb` package itself. Functionally equivalent to standard
+LOSO; not adding `moabb` as a new dependency for what the existing harness already does (per
+PLAN.md's hardware/environment pragmatism and this project's general preference against
+unneeded dependencies).
+
+## 3. Targets and pre-registered tolerance
+
+| Task | View | Target AUC (Mubaroq Table 1) |
+|---|---|---|
+| n-back (3-class) | Spectral | 0.651 |
+| n-back (3-class) | Riemannian | 0.633 |
+| n-back (3-class) | CSP | 0.634 |
+| MATB (3-class) | Spectral | 0.702 |
+| MATB (3-class) | Riemannian | 0.761 |
+| MATB (3-class) | CSP | 0.733 |
+| Extreme (binary) | Spectral + LR | macro-F1 0.770 |
+
+**Tolerance (`Interpretation`, written before running):**
+- **Primary gate:** Spectral and Riemannian views, both tasks (4 cells) - AUC within **0.045** of
+  target.
+- **CSP is secondary/advisory** - reported, not gating, since it has the most unstated
+  hyperparameters (component count) of the three views.
+- **Extreme binary:** macro-F1 within **0.07** of 0.770.
+- Capped and full-data variants are **both** reported; the pre-registered reading below applies
+  per-variant, not only to whichever lands closer to target.
+
+## 4. Pre-registered readings (decided now, not after seeing results)
+
+- **Within tolerance (spectral + Riemannian, both tasks):** front end validated in the
+  cross-subject regime. Gate 2P: **PASS**.
+- **Below tolerance:** inspect label construct, class balance, epoch sampling, and preprocessing
+  differences vs. Mubaroq (band edges, ICA-before-narrowband tension, resting-condition choice)
+  before concluding anything about the front end itself. Compare Arm 1, Arm 2, and the near-raw
+  pipeline (already-computed LOSO/negative-control numbers from `phase_b_baseline_loso_raw.pkl`
+  are a useful reference point, not a substitute - those used 10 Hinss channels/5 s epochs/250 Hz,
+  not this spec). **Do not tune preprocessing or hyperparameters to close the gap** - a below-
+  tolerance result is reported as found, not iterated against.
+- **Above tolerance (AUC higher than target + 0.045):** suspect leakage first, not a better
+  pipeline. Re-check subject-disjointness end to end, including any inner CV used for
+  convergence/early-stopping (none is used in the three views above, but checked explicitly if this
+  reading is reached). Re-run the recording-level negative control (Section 5 mechanism,
+  `PROTOCOL.md`) on this exact Gate2P pipeline before accepting the number.
+- **Mixed (some cells pass, some fail):** report per cell plainly - no averaging across cells to
+  manufacture an overall pass, no selective emphasis on the cells that happen to land closer.
+
+## 5. Escalation conditions (not elapsed time)
+
+Per my standing instruction: escalate immediately on any gate result, a negative control
+clearly above chance, anything requiring a change to frozen text (`PROTOCOL.md`), unobtainable or
+unusable data, a result contradicting a pre-registered reading above, or any choice between
+options that changes the claim. Stage 1 exits with a results table, the reading, and a
+`PROGRESS.md` entry - then **stops for my decision**, since the gate outcome is my call per the task
+instructions.
+
+---
+
+*(Results appended below once computed - see "Stage 1 results" section, added in a later commit,
+never edited into the sections above.)*
