@@ -102,3 +102,81 @@ instructions.
 
 *(Results appended below once computed - see "Stage 1 results" section, added in a later commit,
 never edited into the sections above.)*
+
+---
+
+## Stage 1 results (computed 2026-10-12)
+
+LOSO over 29 subjects, both capped (100 epochs/training-subject, 3 subsamples -> n=87 rows) and
+full-data (n=29 rows) variants. All numbers below are the actual output of
+`scripts/stage1_classify_gate2p.py` against `data/cogbci/stage1_gate2p_2s/` - no hyperparameter or
+preprocessing change was made after seeing them.
+
+### Primary gate: spectral + Riemannian, both tasks
+
+| Task | View | Variant | Mean AUC (±SD) | Target | Diff | Within 0.045? |
+|---|---|---|---|---|---|---|
+| n-back | Spectral | full | 0.5715 (±0.0897) | 0.651 | -0.0795 | **NO** |
+| n-back | Spectral | capped | 0.5774 (±0.0678) | 0.651 | -0.0736 | **NO** |
+| n-back | Riemannian | full | 0.5465 (±0.1195) | 0.633 | -0.0865 | **NO** |
+| n-back | Riemannian | capped | 0.5437 (±0.1193) | 0.633 | -0.0893 | **NO** |
+| MATB | Spectral | full | 0.6873 (±0.0675) | 0.702 | -0.0147 | **YES** |
+| MATB | Spectral | capped | 0.6839 (±0.0591) | 0.702 | -0.0181 | **YES** |
+| MATB | Riemannian | full | 0.6544 (±0.0902) | 0.761 | -0.1066 | **NO** |
+| MATB | Riemannian | capped | 0.6465 (±0.0886) | 0.761 | -0.1145 | **NO** |
+
+6 of 8 primary cells miss tolerance (all below target, none above); 2 of 8 (MATB spectral, both
+variants) land within tolerance.
+
+### Secondary/advisory: CSP
+
+| Task | Variant | Mean AUC (±SD) | Target | Diff | Within 0.045? |
+|---|---|---|---|---|---|
+| n-back | full | 0.5165 (±0.0573) | 0.634 | -0.1175 | NO |
+| n-back | capped | 0.5186 (±0.0779) | 0.634 | -0.1154 | NO |
+| MATB | full | 0.7009 (±0.0625) | 0.733 | -0.0321 | YES |
+| MATB | capped | 0.7012 (±0.0531) | 0.733 | -0.0318 | YES |
+
+CSP tracks the same pattern as the primary views (MATB closer to target, n-back further) -
+advisory only, not gating, per the prereg.
+
+### Binary "extreme" check (rest_eo vs. pooled MATB-difficult + n-back 2-back)
+
+| Variant | Mean macro-F1 (±SD) | Target | Diff | Within 0.07? |
+|---|---|---|---|---|
+| full | 0.5251 (±0.0654) | 0.770 | -0.2449 | **NO** |
+| capped | 0.5225 (±0.0648) | 0.770 | -0.2475 | **NO** |
+
+Both variants miss by a wide margin (~0.245), far outside the 0.07 tolerance - the largest gap of
+any cell in this gate.
+
+### Reading applied
+
+No cell lands above target + 0.045 (or +0.07 for the binary check) - the "above tolerance"
+(leakage-suspect) reading does not apply to any cell; no re-check of subject-disjointness or
+negative-control rerun is triggered by this result.
+
+Not every cell lands within tolerance either (MATB spectral does; n-back spectral/Riemannian,
+MATB Riemannian, CSP n-back, and the binary check do not). Per the pre-registered **mixed**
+reading: **report per cell, no averaging across cells to manufacture an overall pass, no
+selective emphasis on the cells that happen to land closer.** That is what the two tables above
+do. Taken cell-by-cell against the pre-registered individual readings:
+- MATB spectral (full + capped): **within tolerance** -> front end validated in the cross-subject
+  regime, for this one cell.
+- n-back spectral, n-back Riemannian, MATB Riemannian (all variants), CSP n-back, and the binary
+  extreme check: **below tolerance** -> per the pre-registered "below" reading, this is reported
+  as found. **No preprocessing or hyperparameter change was made, or will be made, to close this
+  gap** - the below-reading's own next step (inspecting label construct, class balance, epoch
+  sampling, and preprocessing differences vs. Mubaroq, and comparing against Arm 1/Arm 2/near-raw
+  as a reference point) is logged here as a candidate next step, not performed in this pass,
+  since Stage 1's own exit instruction is to report the table and reading and stop for my
+  decision on gate outcome.
+
+**Gate 2P: MIXED.** Overall assessment is my call per the task instructions, not decided
+here.
+
+### Escalation
+
+Per the standing escalation rule ("ESCALATE immediately on: any gate result..."), this result is
+being escalated now via this document plus the `PROGRESS.md` entry and direct report to me -
+not iterated on further.
