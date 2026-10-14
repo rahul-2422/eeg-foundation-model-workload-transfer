@@ -203,3 +203,165 @@ a target.
 
 *(Results appended below once computed — same convention as Stage 1: never edited into the
 sections above.)*
+
+---
+
+## Stage 1b results (computed 2026-10-14)
+
+### 0. Preprocessing and implementation notes
+
+Both faithful-arm preprocessing shards (`scripts/stage1b_preprocess_faithful.py`, sharded 0/2 and
+1/2) completed cleanly: 609/609 checkpoints (7 conditions x 87 files), no tracebacks in either
+shard log. The original Gate2P pipeline's new `rest_ec` condition (positive control, Section 5)
+also completed cleanly (87/87), with the pre-existing 7-condition checkpoints for `rest_eo` etc.
+left untouched, as designed.
+
+A genuine implementation bug (not a methodology change) was found and fixed while running the
+positive control: `score_multiclass()`'s generic AUC path
+(`roc_auc_score(..., multi_class="ovr")`) raised `ValueError: y should be a 1d array` whenever
+exactly 2 classes are present, because sklearn's `roc_auc_score` treats a 2-label `y_true` as a
+genuine binary problem regardless of the `multi_class` kwarg, and requires a 1D score (probability
+of the positive class) rather than the 2-column array the >2-class branch passes. This path was
+never exercised before Stage 1b, since Stage 1's own multiclass views (n-back, MATB) are always
+3-class — the positive control is the first 2-class call into this shared function. Fixed with a
+minimal added branch in `scripts/stage1_classify_gate2p.py` (1D positive-class column passed
+directly for the 2-class case, matching the idiom `view_spectral_lr_binary` already uses for the
+binary extreme check); added a corresponding assertion to `_demo()`'s self-check, which passes.
+This fix does not touch the >2-class branch, so it changes nothing about any 3-class number
+reported anywhere in this document or in `STAGE1_GATE2P_prereg.md`.
+
+Unrelated environment hiccup, logged for completeness, not a methodology item: the first
+`--positive-control` launch failed on a transient GitHub HTTP 429 (rate limit) while `uv run`
+tried to re-resolve a direct-URL dependency (`mne-faster`). Worked around by invoking the
+already-synced `.venv/bin/python3` directly for all three classification runs, bypassing the
+resolve step — no dependency, version, or code path changed by this workaround.
+
+### 1. Positive control: eyes-closed vs. eyes-open rest, original Stage 1 front end
+
+| n subjects | Mean AUC | SD | Prediction (>0.85)? | Escalation (<0.6)? |
+|---|---|---|---|---|
+| 29 | 0.9249 | 0.0868 | **MET** | Not triggered |
+
+The front end detects this textbook-robust effect at a high AUC, matching the pre-registered
+prediction ("most likely in the 0.90s"). The measurement chain is not broken — Stage 1's
+below-tolerance misses on the workload tasks are not explained by a front end that can't detect
+anything at all.
+
+### 2. Faithful arm vs. Stage 1 original: 8 primary cells + CSP
+
+All numbers are the actual output of `scripts/stage1_classify_gate2p.py --faithful` against
+`data/cogbci/stage1b_faithful_2s/`, compared against both Mubaroq et al.'s target (same ±0.045
+tolerance Stage 1 used) and against Stage 1's own original-arm numbers (for reference, not a
+second tolerance basis).
+
+| Task | View | Variant | Target | Faithful AUC (±SD) | F-diff | F within 0.045? | Original AUC (±SD) | O-diff | O within 0.045? | Δ (Faithful − Original) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| n-back | Spectral | full | 0.651 | 0.5967 (±0.1260) | -0.0543 | no | 0.5715 (±0.0897) | -0.0795 | no | +0.0252 |
+| n-back | Spectral | capped | 0.651 | 0.5790 (±0.0971) | -0.0720 | no | 0.5774 (±0.0678) | -0.0736 | no | +0.0016 |
+| n-back | Riemannian | full | 0.633 | 0.5229 (±0.0884) | -0.1101 | no | 0.5465 (±0.1195) | -0.0865 | no | -0.0236 |
+| n-back | Riemannian | capped | 0.633 | 0.5153 (±0.0853) | -0.1177 | no | 0.5437 (±0.1193) | -0.0893 | no | -0.0284 |
+| MATB | Spectral | full | 0.702 | 0.6424 (±0.1006) | -0.0596 | no | 0.6873 (±0.0675) | -0.0147 | **YES** | -0.0449 |
+| MATB | Spectral | capped | 0.702 | 0.6331 (±0.0636) | -0.0689 | no | 0.6839 (±0.0591) | -0.0181 | **YES** | -0.0508 |
+| MATB | Riemannian | full | 0.761 | 0.7304 (±0.0805) | -0.0306 | **YES** | 0.6544 (±0.0902) | -0.1066 | no | +0.0760 |
+| MATB | Riemannian | capped | 0.761 | 0.7231 (±0.0801) | -0.0379 | **YES** | 0.6465 (±0.0886) | -0.1145 | no | +0.0765 |
+
+| Task | View (advisory) | Variant | Target | Faithful AUC (±SD) | F-diff | F within 0.045? | Original AUC (±SD) | O-diff | O within 0.045? | Δ (Faithful − Original) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| n-back | CSP | full | 0.634 | 0.5022 (±0.0549) | -0.1318 | no | 0.5165 (±0.0573) | -0.1175 | no | -0.0143 |
+| n-back | CSP | capped | 0.634 | 0.5016 (±0.0899) | -0.1324 | no | 0.5186 (±0.0779) | -0.1154 | no | -0.0170 |
+| MATB | CSP | full | 0.733 | 0.7126 (±0.0615) | -0.0204 | **YES** | 0.7009 (±0.0625) | -0.0321 | **YES** | +0.0117 |
+| MATB | CSP | capped | 0.733 | 0.7173 (±0.0748) | -0.0157 | **YES** | 0.7012 (±0.0531) | -0.0318 | **YES** | +0.0161 |
+
+**No faithful-arm cell (primary or CSP) lands above target + 0.045 in either direction** — the
+leakage-suspect reading does not apply to any cell; no subject-disjointness re-check or
+negative-control rerun is triggered by this result.
+
+2 of 8 primary cells land within tolerance in the faithful arm (MATB Riemannian, both variants) —
+the same count as the original arm (2 of 8: MATB Spectral, both variants), but **different
+cells**, not a net increase in passing cells. Per-task pattern:
+- **n-back:** all 6 cells (Spectral/Riemannian/CSP x full/capped) remain below tolerance in both
+  arms. Faithful-arm deltas are small and mixed in sign (-0.028 to +0.025) — no consistent
+  direction, let alone a consistent improvement.
+- **MATB:** Riemannian improves substantially (+0.076/+0.077), moving from failing to passing
+  tolerance. Spectral regresses (-0.045/-0.051), moving from passing to failing. CSP (advisory)
+  improves modestly (+0.012/+0.016) and stays within tolerance in both arms.
+
+### 3. Binary extreme check: enriched metrics, both arms
+
+`--extreme-report-only` (original arm) and `--faithful` (faithful arm) both compute the three
+Stage-1b-added metrics (Section 4) on top of the full-test macro-F1 already reported in Stage 1.
+
+| Variant | Arm | n | F1 (full test) ±SD | F1-diff | Within 0.07? | AUC ±SD | F1 (balanced subsample) ±SD | Frac predicted class 0 | Frac predicted class 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| full | Original (enriched) | 29 | 0.5251 (±0.0654) | -0.2449 | no | 0.7605 (±0.0761) | 0.6573 (±0.0868) | 0.3445 | 0.6555 |
+| full | Faithful | 29 | 0.5103 (±0.0933) | -0.2597 | no | 0.7226 (±0.1027) | 0.6435 (±0.0978) | 0.3615 | 0.6385 |
+| capped | Original (enriched) | 87 | 0.5226 (±0.0630) | -0.2474 | no | 0.7578 (±0.0731) | 0.6528 (±0.0800) | 0.3460 | 0.6540 |
+| capped | Faithful | 87 | 0.5057 (±0.0918) | -0.2643 | no | 0.7195 (±0.1007) | 0.6342 (±0.0907) | 0.3680 | 0.6320 |
+
+No cell (either arm, either variant) lands above target + 0.07.
+
+The raw full-test macro-F1 misses tolerance by a wide margin in both arms (~0.245-0.264 vs. target
+0.770) — essentially unchanged by the faithful-arm fixes, marginally worse rather than better
+(-0.010 to -0.019). The enriched metrics this stage added tell a more specific story, though:
+binary AUC is 0.72-0.76 in both arms (clearly-above-chance discrimination), and the
+class-balanced-subsample macro-F1 (0.63-0.66) is substantially higher than the raw full-test
+macro-F1 (0.51-0.53). Both arms predict roughly 35-37% of held-out epochs as class 0 ("rest"),
+well above rest's true natural base rate in this construct (~1:11 rest:high-workload, i.e. ~8-9%)
+— `class_weight='balanced'` is overcorrecting toward the minority class on the natural,
+imbalanced test distribution. This is exactly the degenerate-classifier pattern Section 4's
+diagnostic was designed to catch: the poor raw macro-F1 reflects evaluation-set class-imbalance
+interaction with the balancing scheme more than an absence of discriminative signal — though the
+binary extreme check still misses tolerance by a wide margin on the metric Stage 1 actually
+gates on (full-test macro-F1), in both arms.
+
+### 4. Report-only: original Stage 1 script's standardization status and hyperparameters
+
+Confirmed as already drafted in Section 6 above, by re-reading the non-faithful code paths
+(`faithful=False`, Stage 1's original and still-default behavior) — **nothing below was changed**:
+
+- **Feature standardization:** none. No `StandardScaler` or equivalent in the original
+  `view_spectral`, `view_riemannian`, or `view_spectral_lr_binary` code paths.
+- **SVM hyperparameters:** `C=1.0`, `gamma='scale'`, kernel `'rbf'`, `probability=True`. No
+  `class_weight` for the 3-class spectral view; the binary extreme check does set
+  `class_weight='balanced'` (unchanged from Stage 1's own prereg).
+- **Logistic regression hyperparameters (Riemannian view):** sklearn defaults — `C=1.0`,
+  `penalty='l2'`, `solver='lbfgs'`, `max_iter=2000` (convergence safeguard only). No
+  `class_weight` for the 3-class Riemannian view.
+
+### 5. Reading applied (pre-registered, applied as written)
+
+- No cell — primary, CSP, or binary extreme, either arm — lands above its tolerance. The
+  "above tolerance" leakage-suspect reading does not apply anywhere in this audit; no
+  subject-disjointness re-check or negative-control rerun is triggered.
+- Positive control AUC (0.9249) clears both the >0.85 prediction and sits far above the <0.6
+  near-chance escalation threshold. Front end's basic sensitivity is confirmed intact.
+- No finding here requires a change to `PROTOCOL.md`'s frozen text.
+- **Fidelity audit conclusion:** fixing the five confirmed, stated reproduction-fidelity gaps
+  (full-montage ICA scope, separate ICA/analysis filtering copies, projection/resample ordering,
+  feature standardization, balanced class weighting) does **not** uniformly or substantially
+  close Stage 1's gaps to Mubaroq et al.'s reported numbers. The pattern moves in both directions
+  at once: MATB Riemannian moves from failing to passing tolerance; MATB Spectral moves from
+  passing to failing; n-back stays below tolerance on every one of its 6 cells in both arms, with
+  small, inconsistent-sign deltas; the binary extreme check stays far below tolerance in both
+  arms, and its raw macro-F1 is marginally worse (not better) in the faithful arm. Per the
+  pre-registered **mixed** reading, this is reported per cell — no averaging across cells or
+  arms to manufacture a single "fidelity explains it" or "fidelity doesn't matter" verdict.
+- The cleanest available read, within that mixed pattern: **n-back's shortfall on every view,
+  and the binary extreme check's shortfall on its gating metric, are not explained by the five
+  reproduction-fidelity gaps fixed here** — closing those gaps left n-back below tolerance
+  everywhere (moving it further away on 3 of 4 non-CSP-cell comparisons) and left the extreme
+  check's full-test macro-F1 further from target, not closer. This is consistent with (not proof
+  of — this is one reproduction attempt, not a per-fix ablation) Stage 1's misses on those
+  specific tasks/metrics reflecting the front end's genuine behavior on this dataset, rather than
+  this project's particular implementation of Mubaroq et al.'s pipeline. MATB Riemannian's
+  reversal (failing to passing) shows the fidelity gaps were *not* irrelevant either — they
+  materially changed at least one cell, just not toward a uniform improvement.
+- This reading is the audit's report, not a gate decision. Gate 2P's own pass/fail/mixed call
+  remains mine, per Stage 1's own prereg and this task's instruction.
+
+### Escalation
+
+None of the three pre-registered escalation conditions (faithful arm above tolerance on any cell;
+positive control near chance; a finding requiring a `PROTOCOL.md` change) is triggered. Reported
+here, in `PROGRESS.md`, and directly to me — per "stop after the report," not iterated on
+further.

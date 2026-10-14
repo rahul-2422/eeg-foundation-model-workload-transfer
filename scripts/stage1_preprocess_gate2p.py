@@ -32,6 +32,10 @@ TASK_STEMS = {
     "nback_0": "zeroBACK", "nback_1": "oneBACK", "nback_2": "twoBACK",
     "matb_easy": "MATBeasy", "matb_med": "MATBmed", "matb_diff": "MATBdiff",
     "rest_eo": "RS_Beg_EO",
+    # Stage 1b positive control (reports/phaseB/STAGE1B_FIDELITY_AUDIT_prereg.md Section 5):
+    # eyes-closed rest, run through this exact (unchanged) front end. Appended at the end so
+    # existing shard assignments/checkpoints for the 7 original conditions are untouched.
+    "rest_ec": "RS_Beg_EC",
 }
 
 

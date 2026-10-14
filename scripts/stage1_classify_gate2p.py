@@ -17,12 +17,15 @@ from scipy.signal import welch
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, roc_auc_score
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 sys.path.insert(0, os.path.dirname(__file__))
 from a2b_harder_splits import load_by_subject_then_session
 
 GATE2P_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "stage1_gate2p_2s")
+FAITHFUL_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "cogbci", "stage1b_faithful_2s")
 
 TASKS = {
     "nback": ["nback_0", "nback_1", "nback_2"],
@@ -81,6 +84,12 @@ def score_multiclass(y_te, pred, scores, n_classes):
     y_te_present = np.unique(y_te)
     if len(y_te_present) < 2:
         auc = float("nan")
+    elif len(y_te_present) == 2:
+        # sklearn's roc_auc_score treats a 2-label y_true as binary regardless of multi_class,
+        # and requires a 1D score (probability of the higher-valued class) - not the 2-column
+        # array the >2-class branch below passes.
+        col_idx = [list(range(n_classes)).index(c) for c in y_te_present]
+        auc = float(roc_auc_score(y_te, scores[:, col_idx[1]]))
     else:
         col_idx = [list(range(n_classes)).index(c) for c in y_te_present]
         auc = float(roc_auc_score(y_te, scores[:, col_idx], multi_class="ovr", average="macro",
@@ -88,35 +97,55 @@ def score_multiclass(y_te, pred, scores, n_classes):
     return acc, auc
 
 
-def view_spectral(data_tr, y_tr, data_te, y_te, sfreq, n_classes):
+def view_spectral(data_tr, y_tr, data_te, y_te, sfreq, n_classes, faithful=False):
     """RBF-SVM. probability=True for predict_proba (needed: sklearn's multiclass roc_auc_score
     requires genuine per-row probabilities, not raw decision_function scores - verified this
     session). Benchmarked on structured synthetic data at realistic scale (50k samples, 70
     features): ~4s/fit - the slow case found earlier was unseparable pure-noise data, not
-    realistic for EEG."""
+    realistic for EEG.
+
+    faithful=True (Stage 1b, STAGE1B_FIDELITY_AUDIT_prereg.md Section 3): adds StandardScaler
+    (fit on this training fold only, via Pipeline) and class_weight='balanced', matching Mubaroq
+    et al.'s stated spectral-specialist config (Appendix A Table A1) - not used in Stage 1's
+    original run, which this flag leaves unchanged when False."""
     X_tr = spectral_features(data_tr, sfreq)
     X_te = spectral_features(data_te, sfreq)
-    clf = SVC(kernel="rbf", probability=True, C=1.0, gamma="scale")
+    if faithful:
+        clf = Pipeline([("scale", StandardScaler()),
+                         ("svm", SVC(kernel="rbf", probability=True, C=1.0, gamma="scale",
+                                      class_weight="balanced"))])
+    else:
+        clf = SVC(kernel="rbf", probability=True, C=1.0, gamma="scale")
     clf.fit(X_tr, y_tr)
     pred = clf.predict(X_te)
     proba = clf.predict_proba(X_te)
     return score_multiclass(y_te, pred, proba, n_classes)
 
 
-def view_riemannian(data_tr, y_tr, data_te, y_te, sfreq, n_classes):
+def view_riemannian(data_tr, y_tr, data_te, y_te, sfreq, n_classes, faithful=False):
+    """faithful=True: StandardScaler (train-fold only) + class_weight='balanced' on the tangent-
+    space features, matching Mubaroq et al.'s stated Riemannian-specialist config."""
     cov_tr = Covariances(estimator="oas").transform(data_tr)
     cov_te = Covariances(estimator="oas").transform(data_te)
     ts = TangentSpace()
     X_tr = ts.fit_transform(cov_tr)
     X_te = ts.transform(cov_te)
-    clf = LogisticRegression(max_iter=2000)
+    if faithful:
+        clf = Pipeline([("scale", StandardScaler()),
+                         ("lr", LogisticRegression(max_iter=2000, class_weight="balanced"))])
+    else:
+        clf = LogisticRegression(max_iter=2000)
     clf.fit(X_tr, y_tr)
     pred = clf.predict(X_te)
     proba = clf.predict_proba(X_te)
     return score_multiclass(y_te, pred, proba, n_classes)
 
 
-def view_csp(data_tr, y_tr, data_te, y_te, sfreq, n_classes):
+def view_csp(data_tr, y_tr, data_te, y_te, sfreq, n_classes, faithful=False):
+    """faithful has no effect here: Mubaroq et al.'s Appendix A Table A1 states no standardization
+    or class-weighting for the CSP specialist (unlike spectral/Riemannian) - this view already
+    matches their stated config (6 components, log-variance, LDA-svd) exactly. Kept as a no-op
+    parameter so run_task's dispatch loop can call all three views uniformly."""
     csp = CSP(n_components=min(CSP_N_COMPONENTS, data_tr.shape[1] - 1), log=True)
     X_tr = csp.fit_transform(data_tr, y_tr)
     X_te = csp.transform(data_te)
@@ -127,18 +156,47 @@ def view_csp(data_tr, y_tr, data_te, y_te, sfreq, n_classes):
     return score_multiclass(y_te, pred, proba, n_classes)
 
 
-def view_spectral_lr_binary(data_tr, y_tr, data_te, y_te, sfreq):
+def view_spectral_lr_binary(data_tr, y_tr, data_te, y_te, sfreq, faithful=False, rng=None):
     """Extreme binary check: spectral features + logistic regression (not SVM - matches Mubaroq's
     stated 'PSD plus logistic regression' for this specific check). class_weight='balanced' for
     the ~1:11 rest-vs-high-workload imbalance (measured from raw recording durations before
-    running anything, not chosen after seeing a result)."""
+    running anything, not chosen after seeing a result). faithful=True additionally standardizes
+    features (train-fold only), per STAGE1B_FIDELITY_AUDIT_prereg.md Section 3.
+
+    Returns (f1_full, auc, f1_balanced, frac_per_class) - the three extra metrics beyond Stage 1's
+    original macro-F1-only report are from STAGE1B_FIDELITY_AUDIT_prereg.md Section 4: AUC, macro-F1
+    on a class-balanced subsample of the held-out subject's own test epochs (drawn via `rng`, which
+    the caller must pass for this to be computed - otherwise nan), and the fraction of held-out
+    epochs predicted as each class (catches a degenerate majority-class-only classifier that a bare
+    macro-F1 can mask)."""
     X_tr = spectral_features(data_tr, sfreq)
     X_te = spectral_features(data_te, sfreq)
-    clf = LogisticRegression(max_iter=2000, class_weight="balanced")
+    if faithful:
+        clf = Pipeline([("scale", StandardScaler()),
+                         ("lr", LogisticRegression(max_iter=2000, class_weight="balanced"))])
+    else:
+        clf = LogisticRegression(max_iter=2000, class_weight="balanced")
     clf.fit(X_tr, y_tr)
     pred = clf.predict(X_te)
-    f1 = float(f1_score(y_te, pred, average="macro"))
-    return f1
+    proba = clf.predict_proba(X_te)
+
+    f1_full = float(f1_score(y_te, pred, average="macro"))
+
+    classes = np.unique(y_te)
+    auc = float(roc_auc_score(y_te, proba[:, 1])) if len(classes) == 2 else float("nan")
+
+    if rng is not None and len(classes) == 2:
+        n_min = min(int(np.sum(y_te == c)) for c in classes)
+        idx_bal = np.concatenate([
+            rng.choice(np.where(y_te == c)[0], size=n_min, replace=False) for c in classes
+        ])
+        f1_balanced = float(f1_score(y_te[idx_bal], pred[idx_bal], average="macro"))
+    else:
+        f1_balanced = float("nan")
+
+    frac_per_class = {int(c): float(np.mean(pred == c)) for c in classes}
+
+    return f1_full, auc, f1_balanced, frac_per_class
 
 
 def get_subject_data(by_subject, label_to_class):
@@ -161,7 +219,7 @@ def get_subject_data(by_subject, label_to_class):
     return out, sfreq
 
 
-def loso_multiclass(subject_data, view_fn, sfreq, n_classes, cap, n_subsamples, seed):
+def loso_multiclass(subject_data, view_fn, sfreq, n_classes, cap, n_subsamples, seed, faithful=False):
     """LOSO per subject. Without a cap, 1 rep (there's nothing to subsample). With a cap, run
     n_subsamples independent stratified subsamples of the pooled training subjects and average."""
     subjects = list(subject_data.keys())
@@ -183,15 +241,15 @@ def loso_multiclass(subject_data, view_fn, sfreq, n_classes, cap, n_subsamples, 
             y_tr = np.concatenate(parts_y, axis=0)
             if len(np.unique(y_tr)) < n_classes:
                 continue
-            acc, auc = view_fn(data_tr, y_tr, data_te, y_te, sfreq, n_classes)
+            acc, auc = view_fn(data_tr, y_tr, data_te, y_te, sfreq, n_classes, faithful=faithful)
             rows.append((held_out, rep, acc, auc))
     return rows
 
 
-def loso_binary_f1(subject_data, sfreq, cap, n_subsamples, seed):
+def loso_binary_f1(subject_data, sfreq, cap, n_subsamples, seed, faithful=False):
     subjects = list(subject_data.keys())
     rng = np.random.default_rng(seed)
-    rows = []  # (subject, rep, f1)
+    rows = []  # (subject, rep, f1_full, auc, f1_balanced, frac_per_class)
     for held_out in subjects:
         data_te, y_te = subject_data[held_out]
         if len(np.unique(y_te)) < 2:
@@ -210,8 +268,9 @@ def loso_binary_f1(subject_data, sfreq, cap, n_subsamples, seed):
             y_tr = np.concatenate(parts_y, axis=0)
             if len(np.unique(y_tr)) < 2:
                 continue
-            f1 = view_spectral_lr_binary(data_tr, y_tr, data_te, y_te, sfreq)
-            rows.append((held_out, rep, f1))
+            f1_full, auc, f1_balanced, frac = view_spectral_lr_binary(
+                data_tr, y_tr, data_te, y_te, sfreq, faithful=faithful, rng=rng)
+            rows.append((held_out, rep, f1_full, auc, f1_balanced, frac))
     return rows
 
 
@@ -250,11 +309,22 @@ def _demo():
 
     for view_name, view_fn in [("spectral", view_spectral), ("riemannian", view_riemannian),
                                 ("csp", view_csp)]:
-        rows = loso_multiclass(subject_data, view_fn, sfreq, n_classes=3, cap=None,
-                                n_subsamples=1, seed=0)
-        aucs = [auc for _, _, _, auc in rows if not np.isnan(auc)]
-        mean_auc = np.mean(aucs)
-        assert mean_auc > 0.8, f"{view_name}: expected near-perfect separation, got AUC={mean_auc:.3f}"
+        for faithful in (False, True):
+            rows = loso_multiclass(subject_data, view_fn, sfreq, n_classes=3, cap=None,
+                                    n_subsamples=1, seed=0, faithful=faithful)
+            aucs = [auc for _, _, _, auc in rows if not np.isnan(auc)]
+            mean_auc = np.mean(aucs)
+            assert mean_auc > 0.8, (f"{view_name} (faithful={faithful}): expected near-perfect "
+                                     f"separation, got AUC={mean_auc:.3f}")
+
+    # 2-class case (positive control's shape): score_multiclass must take the sklearn binary
+    # path, not the >2-class multi_class='ovr' path, or roc_auc_score raises on a 2-column score.
+    binary_subject_data = {s: (d[y < 2], y[y < 2]) for s, (d, y) in subject_data.items()}
+    rows = loso_multiclass(binary_subject_data, view_spectral, sfreq, n_classes=2, cap=None,
+                            n_subsamples=1, seed=0, faithful=False)
+    aucs = [auc for _, _, _, auc in rows if not np.isnan(auc)]
+    mean_auc = np.mean(aucs)
+    assert mean_auc > 0.8, f"2-class positive-control shape: expected near-perfect separation, got AUC={mean_auc:.3f}"
 
     # capping: check stratification and total count
     data, y = make_subject(60)
@@ -270,17 +340,25 @@ def _demo():
         return np.concatenate([rest, high]), np.array([0] * 20 + [1] * 20)
 
     extreme_subjects = {f"sub-{i:02d}": make_extreme_subject() for i in range(6)}
-    rows = loso_binary_f1(extreme_subjects, sfreq, cap=None, n_subsamples=1, seed=0)
-    mean_f1 = np.mean([f1 for _, _, f1 in rows])
-    assert mean_f1 > 0.8, f"extreme binary: expected near-perfect separation, got F1={mean_f1:.3f}"
+    for faithful in (False, True):
+        rows = loso_binary_f1(extreme_subjects, sfreq, cap=None, n_subsamples=1, seed=0,
+                               faithful=faithful)
+        mean_f1 = np.mean([f1_full for _, _, f1_full, _, _, _ in rows])
+        mean_auc = np.mean([auc for _, _, _, auc, _, _ in rows])
+        assert mean_f1 > 0.8, (f"extreme binary (faithful={faithful}): expected near-perfect "
+                                f"separation, got F1={mean_f1:.3f}")
+        assert mean_auc > 0.8, (f"extreme binary (faithful={faithful}): expected near-perfect "
+                                 f"separation, got AUC={mean_auc:.3f}")
+        frac = rows[0][5]
+        assert isinstance(frac, dict) and set(frac) == {0, 1}, f"unexpected frac_per_class: {frac}"
 
     print("stage1_classify_gate2p self-check passed")
 
 
-def run_task(task, labels):
+def run_task(task, labels, data_dir=GATE2P_DIR, faithful=False):
     warnings.filterwarnings("ignore")
     mne.set_log_level("ERROR")
-    by_subject = load_by_subject_then_session(GATE2P_DIR, labels)
+    by_subject = load_by_subject_then_session(data_dir, labels)
     label_to_class = {label: i for i, label in enumerate(sorted(labels))}
     subject_data, sfreq = get_subject_data(by_subject, label_to_class)
     n_classes = len(labels)
@@ -291,23 +369,39 @@ def run_task(task, labels):
             ("spectral", view_spectral), ("riemannian", view_riemannian), ("csp", view_csp),
         ]:
             rows = loso_multiclass(subject_data, view_fn, sfreq, n_classes, cap, N_SUBSAMPLES,
-                                    seed=hash((task, variant, view_name)) % (2**32))
+                                    seed=hash((task, variant, view_name, faithful)) % (2**32),
+                                    faithful=faithful)
             out[(variant, view_name)] = rows
     return task, out
 
 
-def run_extreme():
+def run_extreme(data_dir=GATE2P_DIR, faithful=False):
     warnings.filterwarnings("ignore")
     mne.set_log_level("ERROR")
-    by_subject = load_by_subject_then_session(GATE2P_DIR, list(EXTREME_LABEL_TO_CLASS))
+    by_subject = load_by_subject_then_session(data_dir, list(EXTREME_LABEL_TO_CLASS))
     subject_data, sfreq = get_subject_data(by_subject, EXTREME_LABEL_TO_CLASS)
 
     out = {}
     for variant, cap in [("full", None), ("capped", EPOCH_CAP)]:
         rows = loso_binary_f1(subject_data, sfreq, cap, N_SUBSAMPLES,
-                               seed=hash(("extreme", variant)) % (2**32))
+                               seed=hash(("extreme", variant, faithful)) % (2**32),
+                               faithful=faithful)
         out[variant] = rows
     return "extreme", out
+
+
+def run_positive_control():
+    """Stage 1b positive control (STAGE1B_FIDELITY_AUDIT_prereg.md Section 5): eyes-closed vs.
+    eyes-open rest, through the unmodified Stage 1 (Gate2P) front end - spectral view, full data
+    (no cap needed for a sanity check this large), binary LOSO."""
+    warnings.filterwarnings("ignore")
+    mne.set_log_level("ERROR")
+    label_to_class = {"rest_ec": 0, "rest_eo": 1}
+    by_subject = load_by_subject_then_session(GATE2P_DIR, list(label_to_class))
+    subject_data, sfreq = get_subject_data(by_subject, label_to_class)
+    rows = loso_multiclass(subject_data, view_spectral, sfreq, n_classes=2, cap=None,
+                            n_subsamples=1, seed=0, faithful=False)
+    return rows
 
 
 if __name__ == "__main__":
@@ -315,20 +409,50 @@ if __name__ == "__main__":
         _demo()
         sys.exit(0)
 
+    if "--positive-control" in sys.argv:
+        rows = run_positive_control()
+        aucs = [auc for _, _, _, auc in rows if not np.isnan(auc)]
+        print(f"positive control (eyes-closed vs eyes-open rest, spectral view, n={len(aucs)} subjects): "
+              f"mean AUC = {np.mean(aucs):.4f} (SD {np.std(aucs):.4f})", flush=True)
+        out_path = os.path.join(os.path.dirname(__file__), "..", "reports", "phaseB",
+                                 "stage1b_positive_control_raw.pkl")
+        with open(out_path, "wb") as f:
+            pkl.dump(rows, f)
+        print(f"Wrote results to {out_path}", flush=True)
+        sys.exit(0)
+
+    if "--extreme-report-only" in sys.argv:
+        # Re-runs ONLY the binary extreme check on the ORIGINAL (non-faithful) Gate2P data, to
+        # compute the Stage 1b-only extra metrics (AUC, balanced-subsample F1, per-class predicted
+        # fraction) that Stage 1's own run didn't compute. Writes to a new file - never touches
+        # reports/phaseB/stage1_gate2p_raw.pkl, which stays exactly as Stage 1 reported it.
+        _, out = run_extreme(data_dir=GATE2P_DIR, faithful=False)
+        out_path = os.path.join(os.path.dirname(__file__), "..", "reports", "phaseB",
+                                 "stage1b_extreme_original_enriched_raw.pkl")
+        with open(out_path, "wb") as f:
+            pkl.dump(out, f)
+        print(f"Wrote results to {out_path}", flush=True)
+        sys.exit(0)
+
+    faithful = "--faithful" in sys.argv
+    data_dir = FAITHFUL_DIR if faithful else GATE2P_DIR
+    out_name = "stage1b_faithful_raw.pkl" if faithful else "stage1_gate2p_raw.pkl"
+
     jobs = [(task, labels) for task, labels in TASKS.items()]
-    print(f"Running {len(jobs)} task combos + 1 extreme-binary job, 2 at a time (memory-bound ceiling)...",
-          flush=True)
+    print(f"Running {len(jobs)} task combos + 1 extreme-binary job, 2 at a time (memory-bound "
+          f"ceiling), faithful={faithful}...", flush=True)
     all_results = {}
     with ProcessPoolExecutor(max_workers=2) as executor:
-        futures = {executor.submit(run_task, task, labels): task for task, labels in jobs}
-        futures[executor.submit(run_extreme)] = "extreme"
+        futures = {executor.submit(run_task, task, labels, data_dir, faithful): task
+                   for task, labels in jobs}
+        futures[executor.submit(run_extreme, data_dir, faithful)] = "extreme"
         for future in as_completed(futures):
             name = futures[future]
             result_name, out = future.result()
             all_results[result_name] = out
             print(f"done: {result_name}", flush=True)
 
-    out_path = os.path.join(os.path.dirname(__file__), "..", "reports", "phaseB", "stage1_gate2p_raw.pkl")
+    out_path = os.path.join(os.path.dirname(__file__), "..", "reports", "phaseB", out_name)
     with open(out_path, "wb") as f:
         pkl.dump(all_results, f)
     print(f"Wrote results to {out_path}", flush=True)
