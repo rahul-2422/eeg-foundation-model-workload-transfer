@@ -67,3 +67,53 @@ retention excluded (paper: 10 of 96 excluded; median retention 77%).
 
 Any gate result (pass or miss), any negative control above chance, any change needed to frozen
 text, or rest condition found to be eyes-closed.
+
+---
+
+## Results (computed 2026-10-15; pipeline, tolerances and views exactly as frozen above, nothing tuned)
+
+Scripts: `scripts/stew_anchor_preprocess.py`, `scripts/stew_anchor_classify.py`; raw results
+`reports/phaseC/stew_anchor_raw.pkl`. Per-subject AUC (mean of the 3 subsamples for the capped variant), LOSO.
+
+### Survivors (data facts)
+- 96 recordings, 48 subjects, one `lo` and one `hi` file each (19200 samples x 14 columns = 150 s at the inferred
+  128 Hz, matching Lim et al.'s 2.5 min). **17 recordings fall under 30% epoch retention and are excluded; 79
+  recordings survive** (paper: 86 of 96). **34 subjects keep both classes** and form the LOSO set (2012 lo / 1754 hi
+  epochs). Per-class median retention: lo 0.80, hi 0.57; overall median 0.66 (paper: 0.77).
+- Retention fidelity miss, not tuned toward: the paper does not state its per-epoch rejection rule, so the frozen
+  choice (200 uV peak-to-peak) plus the frozen MAD rule (54 of 96 recordings flagged at least one bad channel)
+  rejects more than theirs. Their implied LOSO N is about 47 (B11), mine is 34.
+- Released files contain no channel with peak-to-peak above 9000 uV (0 of 96), unlike the paper's example of T7
+  saturating. Not explained; logged, not chased.
+- Rest condition is eyes-open (Lim et al. 2018, B11 answer). My own file probe agrees weakly (occipital alpha share
+  larger in `lo` for only 27 of 48 subjects, i.e. no eyes-closed signature), but is not the evidence used.
+
+### Primary gate: per-subject LOSO AUC vs Table 1 (tolerance +/-0.045)
+| View | Target | Full (n=34) | vs target | Capped (n=34) | vs target | Reading |
+|---|---|---|---|---|---|---|
+| Spectral (RBF-SVM) | 0.808 | 0.8693 (SD 0.113) | +0.061 | 0.8726 (SD 0.108) | +0.065 | **above tolerance** |
+| Riemannian | 0.766 | 0.7992 (SD 0.187) | +0.033 | 0.7971 (SD 0.189) | +0.031 | within |
+| CSP | 0.840 | 0.8462 (SD 0.137) | +0.006 | 0.8383 (SD 0.138) | -0.002 | within |
+
+### Secondary: PSD + logistic regression macro-F1 vs Table 4 (tolerance +/-0.07)
+Full 0.7668 (SD 0.131), capped 0.7657 (SD 0.127), target 0.690: +0.077 / +0.076, **marginally above tolerance** in
+both variants. AUC for this classifier 0.866; class-balanced-subsample macro-F1 0.772 (the STEW LOSO set is
+near-balanced, so the natural-vs-balanced gap is about 0.005, unlike COG-BCI's extreme construct).
+
+### Negative control (recording-level label swap per subject, PSD+LR, 10 reps)
+Mean AUC 0.501 (SD 0.054 across reps; range 0.43 to 0.59). Near chance, **not above chance**.
+
+### Pre-registered reading, applied as written
+Mixed: Riemannian and CSP within tolerance, spectral above target + 0.045, macro-F1 above target + 0.07. The
+"above tolerance" rule says suspect leakage first. Checked: LOSO folds are subject-disjoint by construction
+(`loso_multiclass` trains on `subjects != held_out`; no inner CV is used), and the recording-level negative control
+is at chance. No leakage found. The result is therefore reported as found: **this implementation reproduces or
+exceeds Mubaroq's STEW numbers, it does not fall short.** A plausible contributor, **not tested here**, is the
+design confound recorded in B11: STEW's class equals the recording, rest always comes first, and the high class is
+the last 3 minutes of an 18-minute fixed-order task, so rest-vs-SIMKAP can be separated by time-on-task and
+recording identity as well as workload. That would raise any pipeline's score, Mubaroq's included, and is a reason
+not to read an above-target anchor as "better pipeline". No preprocessing or hyperparameter was changed.
+
+### Escalation
+Gate result reported (mixed, above rather than below target). No negative control above chance. No change to frozen
+text needed. Retention/survivor-count deviation from the paper noted above.
