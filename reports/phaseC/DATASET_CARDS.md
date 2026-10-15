@@ -21,7 +21,7 @@ directly this session.
 | Channels | 64 raw (63 for subjects 1-9, missing `Cz` — Hinss et al.'s documented inconsistency); 62 after this project's standard `ECG1`/`Cz` drop, identical name/order across all 29 subjects | VERIFIED (data) + `reports/phaseA/channel_audit.md` |
 | 14-channel Emotiv harmonization set | All 14 (`AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4`) confirmed present under these exact names | VERIFIED (data), `channel_audit.md` |
 | Sampling rate | 500 Hz raw | VERIFIED (data) |
-| Reference | No software reference applied in the raw `.set` file (`custom_ref_applied=False`); this project applies average reference during its own preprocessing (Gate2P, faithful arm). Hardware acquisition reference electrode is **UNVERIFIED** from the file alone — not checked against COG-BCI's own documentation/paper this pass | VERIFIED (data) for the software-level flag; UNVERIFIED for the physical electrode |
+| Reference | No software reference applied in the raw `.set` file (`custom_ref_applied=False`); this project applies average reference during its own preprocessing (Gate2P, faithful arm). Hardware acquisition reference electrode is **Fpz** (Hinss et al. 2023, recording methods; VERIFIED (lit), per `PROGRESS.md`, Blocker B11) | VERIFIED (data) for the software-level flag; UNVERIFIED for the physical electrode |
 | Tasks used by this project | n-back (0/1/2-back), MATB (easy/medium/difficult), resting state (eyes-open, eyes-closed) | VERIFIED (data) |
 | Other tasks present in COG-BCI, not currently used | PVT, Flanker | VERIFIED (doc), execution plan v2 (`PLAN.md`) Section 6 |
 | Label definition | Task condition = file identity (see next row) | VERIFIED (data) |
@@ -33,26 +33,28 @@ directly this session.
 
 ## STEW
 
-**Status: NOT downloaded.** Per execution plan v2 (`PLAN.md`) Section 6 item 2 ("Download Neuro2021 and
-STEW if not present"), which is deferred this pass — out of scope for this review cycle
-(my item 5, the STEW anchor reproduction, is explicitly not started this turn, and
-downloading STEW is solely in service of that). Every field below is therefore sourced from this
-project's own prior reading of the literature (already logged, not from training memory), not
-from the actual files — flagged accordingly. **Do not treat any field below as confirmed until
-the data is downloaded and re-audited.**
+**Status: downloaded (by me, from IEEE DataPort) and audited from the files 2026-10-15** at `data/stew/raw/STEW Dataset/`.
+Tags: **VERIFIED (data)** = read from the files; **VERIFIED (lit)** = Lim et al. 2018, TNSRE 26(11) 2106-2114
+(DOI 10.1109/TNSRE.2018.2872924), read in full by me 2026-10-15 (`PROGRESS.md`, Blocker B11); **UNVERIFIED** = in neither.
 
 | Field | Value | Source |
 |---|---|---|
-| Access point | `https://ieee-dataport.org/open-access/stew-simultaneous-task-eeg-workload-dataset` | VERIFIED (doc) — confirmed and recorded in `PROGRESS.md` during Phase 1 setup, per `PLAN.md`'s instruction not to guess this link |
-| Subjects | 48 widely documented; Mubaroq et al.'s own Table 5 states 45 — an unresolved discrepancy, logged (`PROGRESS.md`, Blocker B1) | VERIFIED (doc), with the discrepancy itself also VERIFIED (doc) |
-| Sessions per subject | **UNVERIFIED.** Nothing in this project's existing notes states a session count; the Phase C plan's own description ("96 recordings," 2 per participant) is consistent with a single session, 2 conditions, but this is inferred, not stated directly | UNVERIFIED |
-| Channels | 14, Emotiv EPOC (native, not projected down from a larger montage) | VERIFIED (doc), execution plan v2 (`PLAN.md`) Section 6 |
-| **Is each class a separate recording?** | **Implied YES, not independently confirmed.** 48 participants x 2 classes (rest "low," SIMKAP "high") = 96, matching the stated "96 recordings" exactly - consistent with one recording per class per participant, but not checked against the actual files | VERIFIED (doc) for the arithmetic; UNVERIFIED against real files |
-| Usable recordings | 86 of 96 (10 excluded by Mubaroq et al.'s QC: under 30% epoch retention) | VERIFIED (doc) |
-| Approx. epoch count | ~9500 | VERIFIED (doc) |
-| Known data-quality issue | Consumer-grade channels frequently saturate (>9000 uV) | VERIFIED (doc) |
-| Subjective ratings available? | UNVERIFIED — flagged as such already in `PLAN.md`, not resolved here | UNVERIFIED |
-| Reference, units, duration per class | UNVERIFIED — requires the actual files | UNVERIFIED |
+| Access | IEEE DataPort, DOI 10.21227/44r8-ya50; open access but needs an IEEE login (manual download) | VERIFIED (lit) |
+| Subjects | 48 (all male; 50 recruited, 2 incomplete) - 48 `subNN_lo.txt` + 48 `subNN_hi.txt` found. Mubaroq et al.'s "45" and MSDG-FT's "45" are not supported | VERIFIED (data + lit) |
+| Sessions per subject | **1** (single-session SIMKAP experiment). P3 calibration on STEW is therefore "leaky by design" (`PROTOCOL.md` Sec. 4) | VERIFIED (lit) |
+| **Is each class a separate recording?** | **Yes.** `_lo` (rest) and `_hi` (SIMKAP) are separate files, 96 = 48 x 2. Rest always recorded first, same sitting | VERIFIED (data + lit) |
+| Channels | 14, Emotiv EPOC: AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4. **Files are headerless 14-column text; the order is not stored in them** and is taken from the paper/DataPort | files VERIFIED (data) 14 columns every file; names VERIFIED (lit) |
+| Sampling rate | 128 Hz (paper). Not stored in the files; consistent with 19200 samples = 150 s = the paper's 2.5 min | VERIFIED (lit); consistent with data |
+| Duration per class | 2.5 min (19200 samples) in every one of the 96 files (first and last 15 s trimmed by the authors) | VERIFIED (data + lit) |
+| Label definition | low = rest, **eyes open**, 3 min instructed no-task; high = last 3 min of an 18-min fixed-order SIMKAP multitasking block. Eyes-open matches the frozen COG-BCI "low" (`RS_Beg_EO`) | VERIFIED (lit) |
+| Released data raw or cleaned? | Raw (DC offset present: channel medians about 3900-4800 uV, i.e. Emotiv ADC offset; needs high-pass) | VERIFIED (data + lit) |
+| Units | Presumably uV (Emotiv EPOC; baseline offsets about 4200 uV, SDs 80-300 uV after offset); **not stated in the files or the paper** | UNVERIFIED (consistent with uV) |
+| Reference | Not stated in files or paper; Emotiv EPOC hardware reference (CMS/DRL) is a documentation fact not checked here | UNVERIFIED |
+| Mains | No clear line in the 14-channel PSD; moot for the pipeline since the 0.5-45 Hz band-pass removes 49-61 Hz anyway | VERIFIED (data) |
+| Saturation | 0 of 96 files have any channel with peak-to-peak above 9000 uV, unlike the example in Mubaroq et al. | VERIFIED (data) |
+| Workload ratings | `ratings.txt`: 45 rows (subject, rest rating, test rating), 1-9 scale; missing for S05, S24, S42. Mean 1.80 (rest) vs 6.58 (SIMKAP) | VERIFIED (data) |
+| Usable under Mubaroq's <30% retention rule (our implementation) | 79 of 96 recordings survive; 34 subjects keep both classes (paper: 86 of 96). See `STEW_ANCHOR_prereg.md` | VERIFIED (data) |
+| Known confounds | Class = recording; rest always first; "high" is the end of an 18-min task with fixed order, so rest-vs-SIMKAP is confounded with recording identity and about 20 min of time on task. All male (COG-BCI: 11 F / 18 M) - population shift on top of device shift. Consumer-grade channels | VERIFIED (lit) |
 
 ## Neuro2021
 
