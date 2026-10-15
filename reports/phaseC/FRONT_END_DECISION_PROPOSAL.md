@@ -1,7 +1,10 @@
-# Phase C — primary front end for the cross-dataset study (PROPOSAL, awaiting approval)
+# Phase C — primary front end for the cross-dataset study (APPROVED 2026-10-14)
 
-**Status: proposal only. Nothing below is applied to `PROTOCOL.md` or `PLAN.md` yet —
-stopping here per my explicit instruction ("Stop for my approval on this item").**
+**Status: approved by me 2026-10-14, with three edits (now applied below): drop the
+MATB-Riemannian result as supporting evidence for the rule, record the COG-BCI/STEW cleaning
+asymmetry as a known confound, and pre-register an EOG-proxy-on-COG-BCI sensitivity arm. Folded
+into `PROTOCOL.md` (new Section 15) and execution plan v2 (`PLAN.md`) Section 6 item 4, both naming
+COG-BCI's pipeline explicitly.
 
 ---
 
@@ -64,15 +67,31 @@ same failure mode. A rule fixed in advance, justified by a structural property o
 **This rule is consistent with, and operationalizes, what execution plan v2 (`PLAN.md`) Section 6 items 4-5
 already planned** (one pipeline for all datasets except where channel count forces a difference;
 14-channel harmonization; EOG-proxy for STEW) - it is not a new invention, it resolves *how* to
-apply that existing plan to COG-BCI specifically, now informed by Stage 1b's finding that the
-full-montage-ICA-then-project ordering genuinely changes results (e.g. MATB Riemannian moved from
-failing to passing Gate2P's own tolerance under this exact ordering change).
+apply that existing plan to COG-BCI specifically. **The rule rests on channel structure and
+fidelity to the stated spec only** (per my 2026-10-14 approval) - it does not cite any
+result (e.g. Stage 1b's MATB Riemannian number) as supporting evidence, to keep the decision
+exactly the "decide by rule, not by result" kind described above.
+
+**Known confound for cross-dataset claims (my decision, 2026-10-14):** this rule gives COG-BCI and STEW
+*different* cleaning methods by construction - COG-BCI gets full-montage ICA with ICLabel
+component rejection; STEW gets the frontal-correlation EOG-proxy route (no full montage exists to
+run ICLabel on). Any cross-dataset comparison or transfer result between these two datasets
+therefore confounds "dataset" with "cleaning method" - a difference (or lack of one) in
+cross-dataset transfer could be driven by the cleaning asymmetry rather than by the datasets'
+actual signal content. This is a structural limitation of the rule, not a bug to fix before
+proceeding - name it explicitly in any cross-dataset writeup that uses this front end.
+
+**Pre-registered sensitivity arm (not primary):** EOG-proxy cleaning (the same frontal-correlation
+route built for STEW) applied to COG-BCI's own 14-channel subset, instead of full-montage
+ICLabel-then-project. This isolates how much of any COG-BCI/STEW difference is attributable to the
+cleaning-method asymmetry above, holding channel count fixed at 14 for both datasets. Pre-registered
+now, before building or running it: report it labeled "sensitivity: EOG-proxy on COG-BCI," never
+merged into or substituted for the primary (full-montage-ICLabel) COG-BCI numbers, and never used
+to pick whichever cleaning method scores better after the fact.
 
 **What this decision would NOT do:** it would not retroactively change anything already reported
 (Gate2P's original-arm numbers, Stage 1b's own comparison table) - those stay on record exactly as
 computed. It would set the pipeline used for *new* cross-dataset work from Phase C forward.
 
-**Stopping here for approval**, per instruction. If approved, the next step is folding this into
-`PROTOCOL.md` as a dated amendment (per its own "any future change is a dated amendment" rule) and
-execution plan v2 (`PLAN.md`) Section 6 item 4, naming COG-BCI's pipeline explicitly rather than leaving it
-implicit.
+**Approved and folded in** - see `PROTOCOL.md` Section 15 and execution plan v2 (`PLAN.md`) Section 6 item 4
+(both dated 2026-10-14).

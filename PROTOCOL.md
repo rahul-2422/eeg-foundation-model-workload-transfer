@@ -118,6 +118,54 @@ at n=29. Full detail: `scripts/phase_b_baseline_loso.py`, raw results
 > Applies to Phase D and Phase E. Does not retroactively reinterpret Stage 1/1b's own reported
 > numbers (both macro-F1 and AUC are already reported there, per their own pre-registrations).
 
+> **Correction 2026-10-14 (cont.; my decision) - two numeric errors in the amendment directly above,
+> fixed without editing it.**
+> 1. **The natural-vs-balanced macro-F1 gap is ~0.13, not ~0.25.** Re-checked directly against
+>    `STAGE1B_FIDELITY_AUDIT_prereg.md` Section 3's own table: original-arm full-test macro-F1 =
+>    0.5251 vs. class-balanced-subsample macro-F1 = 0.6573, gap = 0.1322 (faithful arm: 0.5103 vs.
+>    0.6435, gap 0.1332 - consistent). The "~0.25" figure actually came from that table's
+>    "F1-diff" column, which is full-test macro-F1 minus Stage 1's *target* tolerance of 0.770
+>    (-0.2449) - a different quantity (distance from an external target, not the
+>    natural-vs-balanced gap). The class-balance-dependence conclusion itself is unchanged (both
+>    real gaps are sizeable), only the number cited for it was wrong.
+> 2. **COG-BCI's harmonized binary "extreme" label is not ~26%/74%.** That figure
+>    (execution plan v2 (`PLAN.md`) Section 6 item 1) is Mubaroq et al.'s own reported class balance for
+>    *his* COG-BCI workload contrast - his paper does not state which resting condition(s) or which
+>    two n-back/MATB levels feed it, so it need not match this project's own frozen construct
+>    (Section 14 below: low = rest **eyes-open only**, high = MATB-difficult + 2-back pooled).
+>    Computed directly from this project's frozen construct, all 29 subjects with complete
+>    3-session data, from the actual preprocessed epoch counts (`GATE2P_DIR`,
+>    `EXTREME_LABEL_TO_CLASS` in `scripts/stage1_classify_gate2p.py`): **2551 rest-eyes-open
+>    epochs vs. 27659 MATB-difficult+2-back epochs - 8.44% vs. 91.56% (~1:11), not 26%/74%.**
+>    `DATASET_CARDS.md`'s COG-BCI class-balance row is corrected to match. This sharpens Section
+>    3's own finding: a classifier predicting ~35-37% class 0 is overcorrecting even further past
+>    a true ~8% base rate than the ~26% figure suggested.
+
+> **Amendment 2026-10-14 (cont.; my decision) - minimum detectable AUC difference recomputed from the
+> faithful pipeline's MATB per-subject AUCs.** Section 7's original MDE (~0.041-0.045) used the
+> Phase A plain baseline/Arm 2's LOSO spread, computed before any later method existed, with its
+> own caveat that it should be replaced "once Phase B runs its first FM comparison" with a real
+> method's spread. The front-end-decision amendment below adopts the faithful pipeline as the
+> project's cross-dataset default, so its MATB per-subject spread is the more relevant figure to
+> carry forward now - still not a true paired-difference SD (same approximation caveat as before:
+> this substitutes one method's between-subject spread for the paired-difference SD a full power
+> calculation needs, since no second method has been run against it yet).
+>
+> Faithful arm, MATB 3-class, full test (no epoch-count cap/subsampling), n=29 subjects, one AUC
+> per subject:
+>
+> | View | Mean AUC | SD | MDE (n=29) |
+> |---|---|---|---|
+> | Spectral | 0.6424 | 0.1024 | 0.0552 |
+> | Riemannian | 0.7304 | 0.0819 | 0.0442 |
+> | CSP | 0.7126 | 0.0625 | 0.0337 |
+>
+> **Working threshold updated to 0.0552** (spectral, the most conservative of the three cells),
+> replacing the previous ~0.045. An FM-vs-faithful-baseline AUC difference smaller than 0.0552 on
+> MATB should not be read as a reliable effect at n=29 until a real paired-difference SD replaces
+> this approximation. Full detail: `scripts/stage1_classify_gate2p.py`, raw results
+> `reports/phaseB/stage1b_faithful_raw.pkl`.
+
 ## 8. Equal data budget for pooled training
 
 Unchanged (Section 5 item 7): 100-epoch cap per subject for pooled training (Mubaroq et al.),
@@ -181,6 +229,41 @@ result"), frozen now, before any cross-dataset FM result:
 - Any ambiguity found while actually applying these (e.g., once STEW/Neuro2021 are downloaded and
   their own task/rest conditions have to be mapped onto "low"/"high") is logged to
   `PROGRESS.md`, not decided silently.
+
+## 15. Primary front end for cross-dataset arms (approved 2026-10-14, Phase C)
+
+Per `reports/phaseC/FRONT_END_DECISION_PROPOSAL.md` (full detail, including the side-by-side
+Arm 2/Gate2P label-identity check) - approved by me with the three edits reflected below.
+
+**Rule, decided by structure not by result:** STEW's native montage has only 14 channels, so the
+14-channel faithful pipeline (full-montage ICA, `mne_icalabel` ICLabel-based component rejection,
+projected to the 14 Emotiv channels only *after* cleaning - `scripts/stage1b_preprocess_faithful.py`)
+is the default front end for cross-dataset arms, going forward from Phase C. This rests on channel
+structure and fidelity to the stated spec only - **no result (e.g. Stage 1b's own MATB numbers) is
+cited as supporting evidence**, to keep the choice decided before, not after, seeing which pipeline
+scores higher on any cell (the same selection-on-the-test-subjects concern Section 6/Rule 6 already
+guards against for hyperparameters).
+
+**Per-dataset application:**
+- **COG-BCI:** full-montage ICA + ICLabel, then project to 14 channels. Replaces Gate2P's original
+  pipeline (14-channel-first, then ICA) as the default for *new* cross-dataset work - Gate2P's
+  original-arm numbers stay on record as Stage 1's own result, not rerun or deleted.
+- **STEW:** native 14 channels, no larger montage to clean on - frontal-correlation EOG-proxy ICA
+  rejection + MAD bad-channel detection/interpolation (execution plan v2 (`PLAN.md`) Section 6 item 4;
+  ICLabel is unreliable below ~20 channels).
+- **Neuro2021:** contingent on its actual native channel count once downloaded - full-montage route
+  if roughly >=20 channels, EOG-proxy route if close to 14. Open dependency, not yet resolved.
+
+**Known confound, logged not fixed:** this rule gives COG-BCI and STEW *different* cleaning
+methods by construction (ICLabel vs. EOG-proxy). Any cross-dataset comparison or transfer result
+between them confounds "dataset" with "cleaning method" - name this explicitly in any writeup that
+uses results produced under this rule.
+
+**Pre-registered sensitivity arm (not primary):** EOG-proxy cleaning applied to COG-BCI's own
+14-channel subset (same method built for STEW), to isolate how much of any COG-BCI/STEW difference
+traces to the cleaning asymmetry above rather than the datasets themselves. Report labeled
+"sensitivity: EOG-proxy on COG-BCI" - never merged into, or substituted for, primary COG-BCI
+numbers, and never used to pick a cleaning method after the fact.
 
 ---
 
