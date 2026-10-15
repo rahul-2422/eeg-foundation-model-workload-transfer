@@ -265,6 +265,18 @@ traces to the cleaning asymmetry above rather than the datasets themselves. Repo
 "sensitivity: EOG-proxy on COG-BCI" - never merged into, or substituted for, primary COG-BCI
 numbers, and never used to pick a cleaning method after the fact.
 
+## 16. Datasets in scope (amendment 2026-10-15, Phase C)
+
+- **Neuro2021 is dropped from the study** (`PROGRESS.md`, Blocker B12, my decision rule). The pre-registered duplicate check
+  (`reports/phaseC/NEURO2021_DUPLICATE_CHECK.md`) matched its MATB recordings to the same-numbered COG-BCI participants'
+  files (0.84-0.93 vs second-best about 0.05, threshold 0.245). The study uses **COG-BCI and STEW**: cross-dataset arms
+  (P2, P4) are the two directed pairs between them. Section 15's Neuro2021 bullet is superseded (not edited above).
+  No replacement dataset is added.
+- **STEW "low" class confirmed eyes-open** (Lim et al. 2018, `PROGRESS.md`, Blocker B11), matching the frozen COG-BCI "low" class
+  of Section 14; the STEW side of Section 14 is now checked against the primary paper and files. STEW's single session makes P3
+  calibration on STEW "leaky by design" (Section 4), and its rest-then-SIMKAP design confounds class with recording identity and
+  time on task: no within-subject STEW result is headlined.
+
 ---
 
 ## Pre-Phase-B computations

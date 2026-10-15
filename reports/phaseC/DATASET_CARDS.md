@@ -56,30 +56,28 @@ Tags: **VERIFIED (data)** = read from the files; **VERIFIED (lit)** = Lim et al.
 | Usable under Mubaroq's <30% retention rule (our implementation) | 79 of 96 recordings survive; 34 subjects keep both classes (paper: 86 of 96). See `STEW_ANCHOR_prereg.md` | VERIFIED (data) |
 | Known confounds | Class = recording; rest always first; "high" is the end of an 18-min task with fixed order, so rest-vs-SIMKAP is confounded with recording identity and about 20 min of time on task. All male (COG-BCI: 11 F / 18 M) - population shift on top of device shift. Consumer-grade channels | VERIFIED (lit) |
 
-## Neuro2021
+## Neuro2021 (DROPPED from the study 2026-10-15: duplicate of COG-BCI)
 
-**Status: NOT downloaded, almost entirely UNVERIFIED.** Per execution plan v2 (`PLAN.md`) Section 6 item 3:
-*"still UNVERIFIED entirely... subject count cited as 15; label definitions unknown."* Nothing new
-resolved this pass — deferred for the same reason as STEW above.
+**Status: downloaded (Zenodo 10.5281/zenodo.5055046, open access, all 15 archives integrity-tested) and audited from the
+files.** Tags: VERIFIED (data) / VERIFIED (lit) (`PROGRESS.md`, Blocker B11, Roy et al. 2022).
 
 | Field | Value | Source |
 |---|---|---|
-| Access point | Zenodo, DOI 10.5281/zenodo.5055046 | VERIFIED (doc), `PLAN.md` |
-| Title | "An EEG dataset for cross-session mental workload estimation: passive BCI competition of the Neuroergonomics Conference 2021" | VERIFIED (doc), `PLAN.md` |
-| Subjects | Cited as 15 in a source paper - not independently confirmed | VERIFIED (doc) for the citation; UNVERIFIED against the actual dataset |
-| Sessions per subject | **UNVERIFIED** - though the dataset's own title ("cross-session") implies more than one session exists; exact count not stated anywhere in this project's notes | UNVERIFIED |
-| **Is each class a separate recording?** | **UNVERIFIED** - no information found yet | UNVERIFIED |
-| Channels, sampling rate, reference, task, label definition, duration per class, units | **UNVERIFIED** - entirely pending download | UNVERIFIED |
+| Participants | 15 (`P01`-`P15`) | VERIFIED (data) |
+| Sessions per subject | **3** (`S1`-`S3`, one week apart). S1 and S2 labeled; S3 has only `RS`, `RSraw` and an unlabeled `testset` (447 epochs = three MATB levels pooled) | VERIFIED (data) |
+| **Is each class a separate recording?** | **Yes.** One epoched `.set` per MATB level per session (`MATBeasy`, `MATBmed`, `MATBdiff`), plus `RS` (cleaned rest) and `RSraw` (raw rest) | VERIFIED (data) |
+| Channels | 61 EEG in the epoched files (62 in `RSraw`, includes the cardiac channel); 10-20 names, 61 of them shared with COG-BCI | VERIFIED (data) |
+| Sampling rate | Epoched files 250 Hz; `RSraw` 500 Hz | VERIFIED (data) |
+| Labels | MATB-II easy / medium / difficult (5-min blocks, pseudo-random order); rest is 60 s eyes-open | VERIFIED (data + lit) |
+| Epochs | 149 two-second epochs per MATB level per session, 30 for `RS`, 60 s for `RSraw` | VERIFIED (data) |
+| Already applied to MATB files | Right-mastoid reference, 1 Hz high-pass, noisy-channel interpolation, SOBI + ICLabel rejection, 40 Hz low-pass, average reference, downsample to 250 Hz | VERIFIED (lit: documentation PDF) |
+| **Independence from COG-BCI** | **Not independent.** Pre-registered cross-correlation match against all COG-BCI MATB files: each completed Neuro2021 MATB recording matches the same-numbered COG-BCI participant and session (scores 0.84-0.93, second-best about 0.05, null max 0.145, threshold 0.245). `RSraw` rest files do not exceed the threshold (best 0.11-0.18) | VERIFIED (data), `NEURO2021_DUPLICATE_CHECK.md`, `PROGRESS.md` |
+| Action | Dropped from every analysis (B12 decision rule); `PROTOCOL.md` Sec. 16, `PLAN.md` amendment | |
 
 ---
 
-## Summary / gap
+## Summary
 
-COG-BCI's card is complete and data-verified. STEW's and Neuro2021's cards are populated only
-with what this project had already read from the literature (not fabricated from training
-memory, per `PLAN.md`'s non-negotiable rule 3) - both datasets' two new fields (separate-
-recording-per-class, sessions-per-subject) are either inferred-but-unconfirmed (STEW) or entirely
-unknown (Neuro2021). Closing this gap requires downloading both datasets (`PLAN.md`
-Section 6 item 2) - deliberately not done this pass, since that work exists only in service of
-item 5 (the STEW anchor reproduction), which this review cycle explicitly excludes. Logged as
-`PROGRESS.md`, Blocker B11.
+COG-BCI and STEW cards are built from the files (COG-BCI fully; STEW with reference and units left UNVERIFIED because neither
+file nor paper states them). Neuro2021 is audited and dropped as a COG-BCI duplicate. `PROGRESS.md`, Blocker B11 and B12 are resolved
+by this audit.
