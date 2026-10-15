@@ -180,3 +180,32 @@ here.
 Per the standing escalation rule ("ESCALATE immediately on: any gate result..."), this result is
 being escalated now via this document plus the `PROGRESS.md` entry and direct report to me -
 not iterated on further.
+
+---
+
+## Addendum 2026-10-14 — Gate 2P accepted (MIXED), with documented discrepancies
+
+**Decision (my decision):** Gate 2P's MIXED outcome is accepted as the final recorded status. This
+stands after Stage 1b's fidelity audit (`STAGE1B_FIDELITY_AUDIT_prereg.md`), which checked whether
+the misses below were a pipeline-reproduction artifact rather than a genuine front-end/task limit,
+and found the fidelity fixes did not uniformly close them (full detail, per-cell numbers, and the
+applied reading are in that document's "Stage 1b results" section).
+
+**Open discrepancies, carried forward as documented and accepted (not re-litigated):**
+- **n-back, all three views (Spectral, Riemannian, CSP), both full and capped variants** - below
+  the pre-registered 0.045 AUC tolerance in both the original Gate2P arm and the Stage 1b faithful
+  arm. Stage 1b's fidelity fixes left every n-back cell below tolerance, with small and
+  inconsistent-sign deltas - not resolved by the fidelity audit.
+- **Binary extreme check (rest vs. pooled MATB-difficult + n-back 2-back), full-test macro-F1,
+  both variants** - below the pre-registered 0.07 tolerance by the widest margin of any cell in
+  either arm (~0.25-0.26 gap vs. target 0.770), in both the original and faithful arms.
+
+**Standing rule from here on:** no further attempts to reproduce Mubaroq et al.'s numbers on these
+specific cells, and no tuning toward them. They are reported as found and accepted as the
+project's own result on this front end/task combination, not treated as a bug to keep chasing.
+Any future work that touches n-back or the binary extreme construct inherits this status rather
+than re-opening it.
+
+This addendum does not reopen or edit the "Stage 1 results" section above (per this document's own
+convention - results sections are never edited once appended) or `STAGE1B_FIDELITY_AUDIT_prereg.md`;
+it records my acceptance decision on top of what both documents already report.

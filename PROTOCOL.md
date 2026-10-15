@@ -101,6 +101,23 @@ then: an FM-vs-baseline AUC difference smaller than that should not be read as a
 at n=29. Full detail: `scripts/phase_b_baseline_loso.py`, raw results
 `reports/phaseA/phase_b_baseline_loso_raw.pkl`.
 
+> **Amendment 2026-10-14 (my decision) - metric policy for Phase D/E, pre-registered before any
+> foundation-model result.** Refines, does not contradict, this section's existing "Primary:
+> ROC-AUC; Secondary: macro-F1, balanced accuracy" line: the three metrics are no longer treated
+> as two equal-weight secondaries.
+> - **Primary: AUC** (macro one-vs-rest for 3-class tasks) - unchanged.
+> - **Secondary: balanced accuracy.**
+> - **Reported, not primary: macro-F1 on the natural (unbalanced) class distribution** - demoted
+>   below balanced accuracy specifically because it depends on class priors, which differ across
+>   datasets/tasks/splits in this project (COG-BCI's harmonized binary label alone is ~26%/74%;
+>   Stage 1b's binary extreme check already showed a ~0.25 point gap between natural-distribution
+>   macro-F1 and a class-balanced-subsample macro-F1 on the identical classifier and predictions -
+>   `STAGE1B_FIDELITY_AUDIT_prereg.md` Section 3 - direct evidence this metric moves with class
+>   balance rather than discrimination alone). Still reported in every table (per Section 12's
+>   "AUC-versus-thresholded-metric gap" rule, unchanged), just not used to rank methods.
+> Applies to Phase D and Phase E. Does not retroactively reinterpret Stage 1/1b's own reported
+> numbers (both macro-F1 and AUC are already reported there, per their own pre-registrations).
+
 ## 8. Equal data budget for pooled training
 
 Unchanged (Section 5 item 7): 100-epoch cap per subject for pooled training (Mubaroq et al.),
@@ -142,6 +159,28 @@ leave the construct implicit).
 
 Unchanged (Section 5 item 10): subject-identity erasure (Identity Trap/FMScope), and the untested
 dataset/device-axis extension, labeled exploratory.
+
+## 14. Harmonized labels (frozen 2026-10-14, Phase C, per execution plan v2 (`PLAN.md`) Section 6 item 3)
+
+Per that section's own instruction ("freeze in `PROTOCOL.md` before looking at any cross-dataset
+result"), frozen now, before any cross-dataset FM result:
+
+- **Primary cross-dataset mapping ("extreme," binary):** rest vs. demanding task. COG-BCI: low =
+  rest, high = MATB-difficult + 2-back pooled. Which resting condition counts as "low" is
+  unstated by Mubaroq et al.; this project already made and used this call in Stage 1/1b
+  (`STAGE1_GATE2P_prereg.md` Section 2) - **eyes-open** (`RS_Beg_EO`), chosen specifically to
+  avoid the eyes-closed/eyes-open posterior-alpha effect (this project's own Gate 1 positive
+  control, and Stage 1b's own positive control, AUC 0.9249) inflating the contrast for a reason
+  unrelated to workload. Reused here, not re-litigated. STEW side: rest vs. SIMKAP
+  multitasking - not yet checked against the actual STEW files (not downloaded; `DATASET_CARDS.md`).
+- **Construct-clean within-task mappings (COG-BCI only):** 0-back vs. 2-back; MATB easy vs.
+  difficult (middle level dropped, precedent: Zhou et al. 2022); plus a median/threshold split as
+  a sensitivity check. Not yet run under these exact labels - frozen for when they are.
+- **Labeling requirement (unchanged, Section 12):** every table states which of the two mappings
+  above was used - never left implicit.
+- Any ambiguity found while actually applying these (e.g., once STEW/Neuro2021 are downloaded and
+  their own task/rest conditions have to be mapped onto "low"/"high") is logged to
+  `PROGRESS.md`, not decided silently.
 
 ---
 
