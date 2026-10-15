@@ -45,3 +45,16 @@ action taken (`PROGRESS.md`). Escalation not required by B12; reported anyway in
   `RS_Beg_EC`; the cleaned `RS` epoch files are not used.
 - **Null (400 random pairs of different COG-BCI recordings, 200 MATB + 200 rest, seed 0):** min 0.0357, median 0.0599,
   **max 0.1451**. **Threshold T = 0.1451 + 0.10 = 0.2451**, unique-pairing margin 0.10, both frozen here.
+
+## Result (2026-10-15): DUPLICATE. Full run completed, all 150 recordings scored
+Corrects the earlier working note that only the first recordings were scored: the full match finished before the close-out
+instruction arrived (150 of 150 results in `data/dupcheck/match/`), so the participant mapping is complete.
+- **Null:** 400 different-COG-BCI pairs, min 0.036, median 0.060, max 0.145. **T = 0.2451**, margin 0.10 (fixed before matching).
+- **MATB (90 recordings = 15 participants x 2 labeled sessions x 3 levels): 90 of 90 match.** Best scores 0.838-0.949, second-best
+  at most 0.081. **Mapping is the identity:** Neuro2021 `P<k>` = COG-BCI `sub-<k>` for all 15 participants, same session number
+  and same level (`MATBeasy/med/diff`), with zero exceptions.
+- **Raw rest `RSraw` (45): 0 matches.** Best scores 0.10-0.29 (some above T) but never unique (second-best up to 0.23), so none
+  qualifies. Not interpreted further: the rest recording may be a different segment than COG-BCI's `RS_Beg_*`.
+- **`testset` (15, pooled unlabeled session-3 epochs): 0 matches**, scores 0.046-0.064, as expected for pooled/shuffled epochs
+  and session 3 not being among the compared labeled files.
+- **Outcome by the pre-registered rule:** any match = duplicate. Neuro2021 dropped (`PROTOCOL.md` Sec. 16).

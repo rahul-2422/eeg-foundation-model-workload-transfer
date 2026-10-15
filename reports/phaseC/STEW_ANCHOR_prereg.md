@@ -117,3 +117,28 @@ not to read an above-target anchor as "better pipeline". No preprocessing or hyp
 ### Escalation
 Gate result reported (mixed, above rather than below target). No negative control above chance. No change to frozen
 text needed. Retention/survivor-count deviation from the paper noted above.
+
+---
+
+## Addendum 2026-10-15 (my decision): recorded as PASS
+Gate status: **PASS.** Riemannian (0.799 vs 0.766) and CSP (0.846 vs 0.840) are within the 0.045 tolerance. Spectral is above
+target (AUC 0.869 vs 0.808; PSD+LR macro-F1 0.767 vs 0.690), which the pre-registered reading treats as "check leakage first":
+subject-disjointness verified by construction and the recording-level negative control is at chance (mean AUC 0.501), so
+nothing indicates leakage. Reported as found, not tuned. A stricter reading ("reproduces from below or at target") is not
+claimed; the anchor shows this implementation does not underperform Mubaroq's.
+
+**Retained subjects: 34 with both classes (79 of 96 recordings survive the under-30% retention rule) against Mubaroq et al.'s
+47 (implied by their LOSO N, `PROGRESS.md`, Blocker B11; 86 of 96 recordings).** The shortfall of 13 subjects is a fidelity
+difference in quality control, not a result.
+
+**Possible benign causes of the spectral overshoot (listed, NOT tested, nothing tuned toward the target):**
+1. *Quality control:* the paper's per-epoch rejection rule and MAD cutoff are unstated. Mine (200 uV; |z| > 3.5) drops more
+   recordings, mostly the `hi` ones (median retention hi 0.57 vs lo 0.80), so the 34 retained subjects are a cleaner, possibly
+   more separable subset; a different subject set also changes the LOSO average (per-subject SD 0.11, so +0.06 is about 3
+   standard errors of the mean at n=34 but the subset is not a random sample).
+2. *Cleaning implementation:* the EOG-proxy channel (mean of AF3, AF4), the component threshold (MNE z-score 3.0), the bad-channel
+   interpolation (54 of 96 recordings had a channel interpolated), ICA rank and seed all differ from whatever the authors used and
+   can change relative band power.
+3. *Standardization and class weighting:* train-fold-only `StandardScaler` and balanced class weights (Mubaroq Table A1 states
+   "standardized" without saying how the statistics were fitted) may help the RBF-SVM on 70 correlated features more than the
+   authors' version did.

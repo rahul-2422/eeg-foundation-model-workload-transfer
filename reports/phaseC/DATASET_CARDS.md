@@ -54,6 +54,7 @@ Tags: **VERIFIED (data)** = read from the files; **VERIFIED (lit)** = Lim et al.
 | Saturation | 0 of 96 files have any channel with peak-to-peak above 9000 uV, unlike the example in Mubaroq et al. | VERIFIED (data) |
 | Workload ratings | `ratings.txt`: 45 rows (subject, rest rating, test rating), 1-9 scale; missing for S05, S24, S42. Mean 1.80 (rest) vs 6.58 (SIMKAP) | VERIFIED (data) |
 | Usable under Mubaroq's <30% retention rule (our implementation) | 79 of 96 recordings survive; 34 subjects keep both classes (paper: 86 of 96). See `STEW_ANCHOR_prereg.md` | VERIFIED (data) |
+| **Time-on-task confound (cannot be tested within STEW)** | Rest always comes first. The high class is the final 3 minutes of an 18-minute task run in a fixed sequence for every subject. All 48 subjects are male. The label is therefore confounded with time on task (and recording identity), and no STEW-only analysis can separate them. The COG-BCI time-on-session control (`reports/phaseC/TIME_ON_SESSION_CONTROL_prereg.md`) is the available substitute | VERIFIED (lit: Lim et al. 2018) |
 | Known confounds | Class = recording; rest always first; "high" is the end of an 18-min task with fixed order, so rest-vs-SIMKAP is confounded with recording identity and about 20 min of time on task. All male (COG-BCI: 11 F / 18 M) - population shift on top of device shift. Consumer-grade channels | VERIFIED (lit) |
 
 ## Neuro2021 (DROPPED from the study 2026-10-15: duplicate of COG-BCI)
