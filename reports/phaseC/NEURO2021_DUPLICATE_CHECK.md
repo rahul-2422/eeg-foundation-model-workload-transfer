@@ -34,3 +34,14 @@ Per participant sessions; files per session; epochs per MATB level (expected 149
 ## Reporting
 Null distribution (min/median/max), per-recording best and second-best, participant mapping if found, outcome,
 action taken (`PROGRESS.md`). Escalation not required by B12; reported anyway in `PROGRESS.md`.
+
+## Addendum 2026-10-15 (before any Neuro2021 score): structure seen, null and threshold fixed
+- **Structure of the release** (inspected, no correlations yet): 15 participants x 3 sessions. Sessions 1 and 2 hold
+  `MATBeasy/MATBmed/MATBdiff` (149 two-second epochs each, 61 EEG channels, 250 Hz, already SOBI/ICLabel-cleaned),
+  `RS` (30 cleaned epochs) and `RSraw` (**raw 60 s eyes-open rest, 62 channels, 500 Hz**). Session 3 holds `RS`, `RSraw`
+  and `testset` (447 unlabeled epochs, i.e. the three MATB levels pooled). Shared EEG channels with COG-BCI: 61.
+- **Additions to the pre-registered comparison:** `testset` is compared as an MATB-family recording (its epoch order may be
+  shuffled, which would only lower its score); `RSraw` (no ICA applied) is compared against COG-BCI `RS_Beg_EO` and
+  `RS_Beg_EC`; the cleaned `RS` epoch files are not used.
+- **Null (400 random pairs of different COG-BCI recordings, 200 MATB + 200 rest, seed 0):** min 0.0357, median 0.0599,
+  **max 0.1451**. **Threshold T = 0.1451 + 0.10 = 0.2451**, unique-pairing margin 0.10, both frozen here.
