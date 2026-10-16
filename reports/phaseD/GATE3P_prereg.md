@@ -34,3 +34,14 @@ threads (global 2-worker cap respected: this is one worker, ds003838 preprocessi
    and front end: T1 faithful spectral 0.642 (threshold 0.0552); T2 STEW anchor spectral 0.869 (threshold 0.0928); T3 faithful PSD+LR 0.723
    (threshold 0.0552). Not met -> explained.
 Gate 3P is reported as this criteria table per model and task; there is no single pass/fail. Any criterion-1 violation is escalated.
+
+---
+
+## Addendum 2026-10-16 (before any ds003838 probe result): task T4 = ds003838, after its checks passed
+ds003838 joins Gate 3P as **T4: memory (1) vs listening (0), pooled across the 5/9/13-digit loads, within-dataset LOSO over the 65 subjects**
+("within-task load contrast", `PROTOCOL.md` Sec. 14 amendment; epochs per `DS003838_PREREG.md`). Everything else is identical to the design above (same
+models, pretrained vs random-init, both poolings, native + per-epoch-z schemes, 3 seeds, 100 stratified epochs per training subject, held-out uncapped,
+probe and criteria 1-3). **Negative control for T4:** both classes live in one recording, so the label swap is done at the block level inside each subject
+(the block-to-class assignment is permuted among that subject's listening/memory blocks, class counts preserved), 3 repetitions. **Criterion 4 for T4:**
+no classical reference exists yet, so it is replaced by reporting the plain faithful spectral view AUC on the same split (run in the ds003838 checks) as the
+reference level. The 2:1 class prior is left as is (no test rebalancing); AUC primary, balanced accuracy secondary.

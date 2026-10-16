@@ -1,5 +1,6 @@
 # Gate 3P LOSO smoke test (reports/phaseD/GATE3P_prereg.md). Resumable: every finished (model, init, scheme, seed)
 # result is written to reports/phaseD/gate3p_<task>.pkl, and finished keys are skipped on restart (safe to kill/pause).
+import glob
 import json
 import os
 import pickle
@@ -43,6 +44,10 @@ def load_task(task):
                 for li, lab in enumerate(sorted(labmap)):
                     d = bs[ses][lab].get_data().astype(np.float32)
                     X.append(d); y += [labmap[lab]] * len(d); subj += [s] * len(d); rec += [si * 10 + li] * len(d)
+    elif task == "T4":  # ds003838 memory(1) vs listening(0), pooled loads; rec = listening/memory block id
+        for pth in sorted(glob.glob(os.path.join(ROOT, "data", "ds003838", "epochs", "sub-*.npz"))):
+            d = np.load(pth); m = d["meta"]; sname = os.path.basename(pth)[:-4]
+            X.append(d["X"].astype(np.float32)); y += list(m[:, 0]); subj += [sname] * len(m); rec += list(m[:, 3])
     else:  # T2 STEW
         meta = json.load(open(os.path.join(STEW_EP, "meta.json")))
         for s in sorted({k[:5] for k in meta}):
@@ -66,6 +71,11 @@ def permuted_labels(task, y, subj, rec, rep):
                 mm = m & (rec // 10 == si)
                 perm = rng.permutation(3)
                 yp[mm] = perm[y[mm]]
+        elif task == "T4":  # one recording holds both classes: permute the block->class assignment within the subject
+            blocks = np.unique(rec[m])
+            bl = np.array([y[m & (rec == b)][0] for b in blocks])
+            for b, l in zip(blocks, rng.permutation(bl)):
+                yp[m & (rec == b)] = l
         elif rng.integers(0, 2):
             yp[m] = 1 - y[m]
     return yp
