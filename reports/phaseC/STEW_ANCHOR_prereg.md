@@ -142,3 +142,18 @@ difference in quality control, not a result.
 3. *Standardization and class weighting:* train-fold-only `StandardScaler` and balanced class weights (Mubaroq Table A1 states
    "standardized" without saying how the statistics were fitted) may help the RBF-SVM on 70 correlated features more than the
    authors' version did.
+
+---
+
+## Addendum 2026-10-15 (my decisions): exclusions, selection effect, n = 34 detection threshold
+**Excluded recordings (epoch retention below 30%; kept / total 2 s epochs):** sub01_lo 0.0% (0/75), sub01_hi 21.3% (16/75), sub02_hi 14.7%
+(11/75), sub04_lo 6.7% (5/75), sub06_lo 4.0% (3/75), sub14_lo 4.0% (3/75), sub22_lo 8.0% (6/75), sub23_hi 0.0% (0/75), sub27_lo 28.0%
+(21/75), sub27_hi 14.7% (11/75), sub28_hi 10.7% (8/75), sub30_lo 0.0% (0/75), sub33_lo 17.3% (13/75), sub33_hi 29.3% (22/75), sub36_hi
+25.3% (19/75), sub38_lo 0.0% (0/75), sub45_hi 9.3% (7/75). That is 17 recordings (8 `lo`, 9 `hi`).
+**Excluded subjects (14 of 48 lose at least one recording, so they have no both-class pair):** sub01, sub02, sub04, sub06, sub14, sub22,
+sub23, sub27, sub28, sub30, sub33, sub36, sub38, sub45; sub01, sub27 and sub33 lose both recordings. **34 subjects remain, against
+Mubaroq et al.'s 47.**
+**Possible selection effect:** keeping only subjects whose both recordings pass our stricter QC may favor cleaner, more separable subjects,
+and a different subject set moves a LOSO mean. This is a candidate contributor to the above-target spectral result (0.869 vs 0.808); untested.
+**Minimum detectable AUC difference at n = 34:** spectral 0.0558, Riemannian 0.0928, CSP 0.0676, PSD+LR 0.0540 -> working threshold
+**0.0928** (`PROTOCOL.md` Section 18). Nothing re-tuned.

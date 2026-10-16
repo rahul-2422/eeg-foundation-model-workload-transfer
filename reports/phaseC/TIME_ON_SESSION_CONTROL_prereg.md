@@ -58,3 +58,15 @@ weights on an 8%/92% training set), and End-of-session rest is called "high" at 
 discrimination (a) is weak (AUC 0.587, below 0.70). So the data do not show that the classifier keys on time in session; they show the
 extreme classifier has a rest false-positive rate near 0.37 against a task hit rate near 0.66, which makes the 0.5 ratio test
 uninformative at this operating point. This reading is mine and is not applied in place of the pre-registered rule.
+
+---
+
+## Dated note 2026-10-15 (my decision; the pre-registered verdict above stays on record unchanged)
+- **The pre-registered verdict "material by the literal rule" remains the record.** The rule was **mis-specified**: it compared End_EO
+  with task epochs and ignored the classifier's own "high" rate on Beg_EO. The informative comparison is **End_EO minus Beg_EO**:
+  **+0.010 (p = 0.80; subject-bootstrap 95% CI -0.036 to +0.060).**
+- **(a) AUC 0.587, subject-bootstrap 95% CI [0.525, 0.651]** (10,000 resamples over the 29 subjects, seed 0); the upper limit is below
+  the 0.70 threshold.
+- **Conclusion recorded:** a weak time-in-session signal exists in rest (AUC about 0.59, CI excludes 0.5) but is **not shown to drive the
+  extreme classifier**. Decision: proceed to Stage 3. **Time on task is carried as a limitation, especially for STEW, where it cannot be
+  tested.**

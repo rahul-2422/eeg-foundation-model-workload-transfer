@@ -230,6 +230,20 @@ result"), frozen now, before any cross-dataset FM result:
   their own task/rest conditions have to be mapped onto "low"/"high") is logged to
   `PROGRESS.md`, not decided silently.
 
+> **Amendment 2026-10-15 (my decision, Phase C): ds003838 labels - "within-task load contrast".**
+> - **Construct:** memory vs passive listening of digit sequences (same auditory stimuli, eyes open: participants fixated a cross during
+>   baseline, encoding and retention, per the data paper). Labeled **"within-task load contrast"** in every table; **kept separate
+>   from the harmonized rest-vs-demanding label** of this section. The eyes-closed rest recording is not used.
+> - **Primary label:** memory (class 1) vs listening (class 0), **pooled across the 5, 9 and 13-digit loads.** Each load is reported as a
+>   secondary. 13 digits alone is not the primary label (overload: 3.57 of 13 digits recalled).
+> - **Epochs:** 2 s epochs locked to digit onset during encoding (the inter-stimulus interval is 2 s) plus the first 2 s of retention.
+>   Excluded: instruction cue, baseline, recall (speech occurs only in memory trials) and the inter-trial interval. The **same epoch
+>   definition for both classes.**
+> - **Use:** primary = within-dataset LOSO (the project's recording-fingerprint-free test: both classes share one recording). Cross-dataset
+>   use with COG-BCI or STEW is a **secondary analysis with a construct mismatch, never pooled into the primary result.**
+> - **Class prior 2:1: no test rebalancing.** AUC primary, balanced accuracy secondary (Section 7).
+> - Pre-registered checks and preprocessing: `reports/phaseC/DS003838_PREREG.md`.
+
 ## 15. Primary front end for cross-dataset arms (approved 2026-10-14, Phase C)
 
 Per `reports/phaseC/FRONT_END_DECISION_PROPOSAL.md` (full detail, including the side-by-side
@@ -314,6 +328,15 @@ contradicts is escalated, not silently adapted.**
   amplitude.
 - Channel embeddings are a learned table and the released weights were trained on bipolar montages; no pretrained embedding matches
   our single-electrode channels. Kept, labeled **"channel-embedding mismatch"**. The checkpoint's channel count is checked in the code.
+
+## 18. Detection thresholds for STEW (amendment 2026-10-15, Phase C)
+
+Minimum detectable AUC difference recomputed for **n = 34** STEW subjects (paired approximation, alpha 0.05 two-sided, power 0.80,
+t-quantiles at df = 33, t-sum 2.887; per-subject LOSO AUC SDs from the STEW anchor, full data, as in Section 7's COG-BCI procedure):
+spectral 0.0558 (SD 0.1126), Riemannian 0.0928 (SD 0.1874), CSP 0.0676 (SD 0.1365), PSD+LR 0.0540 (SD 0.1091). **Working threshold for
+STEW: 0.0928** (the most conservative view, same rule as COG-BCI's 0.0552), with the same approximation caveat (between-subject SD
+stands in for the paired-difference SD). No re-tuning. Possible selection effect: the 34 retained subjects (vs Mubaroq's 47) are the
+subset that survived our quality control, which may lie behind part of the above-target spectral result (`STEW_ANCHOR_prereg.md`).
 
 ---
 
