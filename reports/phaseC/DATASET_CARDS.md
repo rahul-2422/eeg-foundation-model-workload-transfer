@@ -77,6 +77,35 @@ files.** Tags: VERIFIED (data) / VERIFIED (lit) (`PROGRESS.md`, Blocker B11, Roy
 
 ---
 
+## ds003838 (candidate third dataset; suitability check only, no classification)
+
+**Status: metadata and all 780 BIDS sidecar files for the 65 EEG subjects downloaded from OpenNeuro (S3 mirror), plus two full
+recordings (`sub-032` rest and memory) to verify headers from the data.** The ~107 GB of raw `.set` recordings for the other 64
+subjects were **not** downloaded: the card and suitability check do not need them (can be fetched later from the same location).
+Version: the mirror serves the current snapshot (v1.0.6). `CHANGES` shows v1.0.3 to v1.0.6 only added references (v1.0.1 added one
+behavioral file, v1.0.2 is the "-" release), so the EEG data are unchanged from v1.0.2; flagging this because v1.0.2 was requested.
+Source: Pavlov et al. 2022, Sci Data 9:325 (DOI 10.1038/s41597-022-01414-2); license CC0.
+
+| Field | Value | Source |
+|---|---|---|
+| Participants | 86 in `participants.tsv`; **65 have EEG** (`EEG_excluded` = no; 21 excluded, sub-013 to sub-031, sub-037, sub-066 have no EEG). Matches the "65 of 86" figure | VERIFIED (data) |
+| Sessions per subject | 1 (no `ses-*` directories) | VERIFIED (data) |
+| **Is each class a separate recording?** | **Memory vs control (listen) trials: NO, they share one continuous recording** (`task-memory`, about 7400 s per subject; both trial types occur in it). Rest is a separate recording (`task-rest`, about 227 s) and is **eyes-closed** (README: eyes-closed rest; an "eyes opened" marker sits at its end). Rest is not used | VERIFIED (data) |
+| Trial structure | Sequences of 5, 9 or 13 digits, auditory, 2 s onset asynchrony, 1 s digit events; "memory" (memorize and recall in order) vs "control" (just listen), same stimuli. Per subject: memory 36 sequences of each length (min 32), control 18 (16-19). Sequence order is **blocked**: short control blocks of 3 sequences alternate with memory blocks of about 12, over the 2 h session (checked for 2 subjects). Memory events carry per-digit recall labels (correct/forgotten): for 13-digit memory trials about 73% of digits were forgotten (population totals) | VERIFIED (data) |
+| Channels | 63 EEG (Brain Products actiCHamp, 10-20/10-10 names, includes Cz, **FCz absent because it is the reference**). **All 14 of our channels (AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4) are present for all 65 subjects** (every `channels.tsv`) and in the opened files | VERIFIED (data) |
+| Sampling rate | 1000 Hz | VERIFIED (data) |
+| Reference / ground | FCz / Fpz; mains 50 Hz | VERIFIED (data, `eeg.json`) |
+| Units, format | microV; BIDS, EEGLAB `.set` (MATLAB v7.3 HDF5: MNE needs `pymatreader`, not installed; `h5py` reads it) | VERIFIED (data) |
+| Eyes during the digit task | Not stated in the sidecars; pupillometry was recorded, which implies eyes open | UNVERIFIED (inferred) |
+| Also available | ECG, PPG, pupil and behavior (not downloaded), NASA-TLX ratings in `participants.tsv` | VERIFIED (data) |
+
+Suitability for the study (no result inspected): usable subjects, channels, sampling rate and reference are as the paper reports;
+the 14-channel harmonization works without interpolation; both candidate classes share one recording, which removes the
+recording-identity confound that COG-BCI and STEW have; the labeled contrast differs in kind from the frozen rest-vs-task
+construct (see `reports/phaseC/DS003838_LABEL_PROPOSAL.md`).
+
+---
+
 ## Summary
 
 COG-BCI and STEW cards are built from the files (COG-BCI fully; STEW with reference and units left UNVERIFIED because neither

@@ -277,6 +277,44 @@ numbers, and never used to pick a cleaning method after the fact.
   calibration on STEW "leaky by design" (Section 4), and its rest-then-SIMKAP design confounds class with recording identity and
   time on task: no within-subject STEW result is headlined.
 
+## 17. Foundation-model input spec (amendment 2026-10-15, Phase C; approved by me with the corrections below)
+
+Supersedes the draft in `reports/phaseC/FM_INPUT_SPEC_DRAFT.md`. Facts below are as I corrected them from each model's paper or
+model card; Phase D (Gate 3P) checks every item against the released code and weights, and **any item the released code
+contradicts is escalated, not silently adapted.**
+
+**All four models**
+- Our front end is 0.5-45 Hz at 128 Hz and has **no content above 45 Hz**. Upsampling to each model's 200 Hz does not restore it.
+  STEW (128 Hz native) makes this unavoidable. Documented as a limitation of every FM result.
+- Epochs stay at **2 s for all methods**. This is shorter than pretraining input lengths for the FMs; noted as a limitation.
+- Normalization: **one primary scheme per model (its native one; REVE as below), plus one shared sensitivity check (per-epoch
+  z-score) applied to every model.** Each scaling variant counts against the Rule 6 tuning budget (Section 6).
+- my check of the published pretraining data lists: none of the four models lists COG-BCI, STEW or ds003838.
+
+**REVE** (primary: REVE-Base, 69M parameters)
+- Inputs must be at least 1 s and in whole seconds; patches are 1 s with 0.1 s overlap, so 2 s epochs work (the earlier "5 s
+  mismatch" is withdrawn).
+- Pretraining used 200 Hz, a 0.5-99.5 Hz band, z-scoring and clipping at 15 SD.
+- Needs 3D electrode coordinates: use **one standard 10-05 template for both datasets**, not COG-BCI's measured positions.
+- Normalization (Interpretation): z-score with **channel statistics fitted on the training fold only**, then clip at 15 SD. REVE
+  z-scored per recording, but here each recording is one class, so per-recording statistics would erase class-level power differences.
+
+**LaBraM**
+- All 14 channel names exist in `standard_1020` in its `utils.py`, in uppercase.
+- Preprocessing: 0.1-75 Hz band, 50 Hz notch, units of 0.1 mV; maximum 256 patches.
+- Its own linear probe is far below fine-tuning on TUEV (0.35 vs 0.64 balanced accuracy): **report frozen and fine-tuned results separately.**
+
+**CBraMod**
+- 4.0M parameters per the paper (not about 5M).
+- Pretrained only on 19 TUEG channels. 10 of our 14 have equivalents there (including T7, T8, P7, P8 under the old names T3, T4, T5, T6); AF3, AF4, FC5 and FC6 do not.
+- Positional encoding is a convolution across the channel axis: **fix one topographic channel order for all datasets.**
+
+**BIOT**
+- Tokens are 1 s with 0.5 s overlap: 3 tokens per channel for a 2 s epoch. Scaling is per channel by the 95th percentile of absolute
+  amplitude.
+- Channel embeddings are a learned table and the released weights were trained on bipolar montages; no pretrained embedding matches
+  our single-electrode channels. Kept, labeled **"channel-embedding mismatch"**. The checkpoint's channel count is checked in the code.
+
 ---
 
 ## Pre-Phase-B computations

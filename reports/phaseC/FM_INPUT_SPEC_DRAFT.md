@@ -1,4 +1,4 @@
-# Phase C — foundation-model input spec draft (DRAFT ONLY, awaiting approval)
+# Phase C — foundation-model input spec draft (SUPERSEDED 2026-10-15: approved with corrections, see `PROTOCOL.md` Section 17)
 
 **Status: draft only. Nothing below is applied anywhere — stopping here per my explicit
 instruction ("Stop for my approval on this item"). Built entirely from facts already vetted and

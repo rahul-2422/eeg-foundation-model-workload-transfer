@@ -33,6 +33,7 @@ TASK_STEMS = {
     "nback_0": "zeroBACK", "nback_1": "oneBACK", "nback_2": "twoBACK",
     "matb_easy": "MATBeasy", "matb_med": "MATBmed", "matb_diff": "MATBdiff",
     "rest_eo": "RS_Beg_EO",
+    "rest_end_eo": "RS_End_EO",  # added 2026-10-15 for TIME_ON_SESSION_CONTROL_prereg.md
 }
 
 
@@ -140,6 +141,8 @@ if __name__ == "__main__":
 
     global_idx = 0
     for label, stem in TASK_STEMS.items():
+        if os.environ.get("ONLY") and label != os.environ["ONLY"]:
+            continue
         label_dir = os.path.join(out_root, label)
         os.makedirs(label_dir, exist_ok=True)
 

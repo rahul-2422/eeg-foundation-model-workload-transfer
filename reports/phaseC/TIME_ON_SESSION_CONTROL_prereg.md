@@ -32,3 +32,29 @@ threshold is crossed mainly because the Beg_EO baseline is already high. The lit
 ## Decision
 Material if (a) or (b) holds -> escalate to me and **do not start Stage 3 (item 6)**. Not material -> proceed. Either way the
 numbers are reported as found, nothing is tuned, and a subject-level table is stored in `reports/phaseC/time_on_session_raw.pkl`.
+
+---
+
+## Results (2026-10-15; `scripts/time_on_session_control.py`, raw `reports/phaseC/time_on_session_raw.pkl`; nothing tuned)
+`RS_End_EO` preprocessed through the unchanged faithful pipeline (87 files, 29 subjects x 3 sessions).
+
+**(a) Beg vs End eyes-open rest, LOSO spectral view:** mean per-subject AUC **0.587** (SD 0.174, median 0.582, range 0.218-0.952; 20 of
+29 subjects above 0.5). Threshold 0.70: **not met.** Negative control (recording-level label swap, 10 reps): mean AUC 0.479 (range
+0.448-0.523), at or below chance, **not above 0.55.**
+
+**(b) Frozen extreme classifier on held-out subjects (mean over 29 subjects, fraction predicted "high"):**
+| Epochs | Fraction "high" |
+|---|---|
+| `RS_End_EO` | **0.378** |
+| `RS_Beg_EO` | 0.367 |
+| Task (MATB-difficult + 2-back) | 0.664 (median 0.707) |
+End / task = **0.569.** Threshold (>= 0.5): **met by the literal rule.** End minus Beg = +0.010 (paired Wilcoxon p = 0.80; End above Beg in
+16 of 29 subjects).
+
+**Reading, applied as pre-registered.** The literal criterion in (b) is crossed, so the time confound is recorded as **MATERIAL** and
+escalated; Stage 3 is not started. The interpretation note fixed beforehand applies: the crossing comes from the classifier's high
+baseline false-positive rate, not from End differing from Beg. It calls 36.7% of true start-of-session rest "high" (balanced class
+weights on an 8%/92% training set), and End-of-session rest is called "high" at the same rate (+0.010, p = 0.80). Direct session-position
+discrimination (a) is weak (AUC 0.587, below 0.70). So the data do not show that the classifier keys on time in session; they show the
+extreme classifier has a rest false-positive rate near 0.37 against a task hit rate near 0.66, which makes the 0.5 ratio test
+uninformative at this operating point. This reading is mine and is not applied in place of the pre-registered rule.
