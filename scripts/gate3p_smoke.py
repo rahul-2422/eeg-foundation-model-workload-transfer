@@ -115,7 +115,7 @@ def probe(Xtr, ytr, Xte, yte, ncls):
 
 def run(task, models):
     os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, "gate3p_%s_%s.pkl" % (task, "-".join(models)))
+    path = os.path.join(OUT, "gate3p_%s_%s%s.pkl" % (task, "-".join(models), os.environ.get("TAG", "")))
     res = pickle.load(open(path, "rb")) if os.path.exists(path) else {}
     X, y, subj, rec = load_task(task)
     subs = list(np.unique(subj))
@@ -132,38 +132,39 @@ def run(task, models):
                 out[(pool, ln)] = probe(Etr, yy[tr], Ete, yy[te], ncls)
         return out
 
-    for model in models:
-        for init in ("pre", "rand"):
-            for scheme in ("native", "epochz"):
-                for seed in range(NSEEDS):
-                    key = (model, init, scheme, seed)
-                    if key in res:
-                        continue
-                    t0 = time.time()
-                    labsets = {"true": y}
-                    if init == "pre" and scheme == "native" and seed == 0:
-                        labsets.update({f"perm{r}": yp for r, yp in enumerate(ypermsets)})
-                    fm = A.FM(model, pretrained=(init == "pre"), seed=seed, scheme=scheme)
-                    fold_dep = (model == "reve" and scheme == "native")
-                    if not fold_dep:
-                        M, F = fm.embed(X.astype(np.float64))
-                    rows = {(p, ln): [] for p in ("mean", "flat") for ln in labsets}
-                    for f, h in enumerate(subs):
-                        tr, te = caps[(seed, f)], test_idx[h]
-                        if fold_dep:
-                            fm.fit_norm(X[tr].astype(np.float64))
-                            Mtr, Ftr = fm.embed(X[tr].astype(np.float64))
-                            Mte, Fte = fm.embed(X[te].astype(np.float64))
-                            r = fold_eval(Mtr, Ftr, Mte, Fte, tr, te, labsets)
-                        else:
-                            r = fold_eval(M[tr], F[tr], M[te], F[te], tr, te, labsets)
-                        for k2, v in r.items():
-                            rows[k2].append(v)
-                    res[key] = {"subjects": subs, "rows": {k2: np.array(v) for k2, v in rows.items()}}
-                    pickle.dump(res, open(path + ".tmp", "wb")); os.replace(path + ".tmp", path)
-                    m = {k2: np.nanmean(v[:, 0]) for k2, v in res[key]["rows"].items() if k2[1] == "true"}
-                    print(f"[{task}] {key} done in {time.time()-t0:.0f}s  AUC mean {m[('mean','true')]:.3f} flat {m[('flat','true')]:.3f}", flush=True)
-                    del fm
+    if os.environ.get("KEYS"):  # explicit ordered key list "init:scheme:seed,..." (second worker on the same task)
+        order = [(models[0],) + tuple(int(x) if x.isdigit() else x for x in k.split(":")) for k in os.environ["KEYS"].split(",")]
+    else:
+        order = [(m, i, sc, sd) for m in models for i in ("pre", "rand") for sc in ("native", "epochz") for sd in range(NSEEDS)]
+    for key in order:
+        model, init, scheme, seed = key
+        if key in res:
+            continue
+        t0 = time.time()
+        labsets = {"true": y}
+        if init == "pre" and scheme == "native" and seed == 0:
+            labsets.update({f"perm{r}": yp for r, yp in enumerate(ypermsets)})
+        fm = A.FM(model, pretrained=(init == "pre"), seed=seed, scheme=scheme)
+        fold_dep = (model == "reve" and scheme == "native")
+        if not fold_dep:
+            M, F = fm.embed(X.astype(np.float64))
+        rows = {(p, ln): [] for p in ("mean", "flat") for ln in labsets}
+        for f, h in enumerate(subs):
+            tr, te = caps[(seed, f)], test_idx[h]
+            if fold_dep:
+                fm.fit_norm(X[tr].astype(np.float64))
+                Mtr, Ftr = fm.embed(X[tr].astype(np.float64))
+                Mte, Fte = fm.embed(X[te].astype(np.float64))
+                r = fold_eval(Mtr, Ftr, Mte, Fte, tr, te, labsets)
+            else:
+                r = fold_eval(M[tr], F[tr], M[te], F[te], tr, te, labsets)
+            for k2, v in r.items():
+                rows[k2].append(v)
+        res[key] = {"subjects": subs, "rows": {k2: np.array(v) for k2, v in rows.items()}}
+        pickle.dump(res, open(path + ".tmp", "wb")); os.replace(path + ".tmp", path)
+        m = {k2: np.nanmean(v[:, 0]) for k2, v in res[key]["rows"].items() if k2[1] == "true"}
+        print(f"[{task}] {key} done in {time.time()-t0:.0f}s  AUC mean {m[('mean','true')]:.3f} flat {m[('flat','true')]:.3f}", flush=True)
+        del fm
 
 
 if __name__ == "__main__":
