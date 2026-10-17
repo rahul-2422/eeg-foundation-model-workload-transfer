@@ -9,22 +9,21 @@ Native normalization is primary; per-epoch z-score is the shared sensitivity che
 - **Escalation, criterion 1: REVE on STEW with mean pooling, negative-control mean 0.553 (reps 0.51, 0.64, 0.51), above the 0.55 limit.** The excursion is one repetition
   (0.643). In that repetition 13 of 34 subjects had their labels flipped instead of about 17, and a classifier that learned the real signal then scores about
   0.58 on that split by construction (predicted from REVE's own per-subject true AUCs); the observed 0.64 is 0.06 above that prediction, so imbalance explains most but
-  **not all** of it. Every other model/task/pooling cell is inside 0.5 +/- 0.05 (largest other: LaBraM flat on STEW 0.532, whose single rep 0.58 is also an imbalance
-  repetition). The independent-coin-flip control has a sampling SD of about 0.04 per repetition on tasks with strong signal (STEW), so criterion 1 as written is noisy there.
+  **not all** of it. The other STEW cell of REVE (flat pooling, 0.540, reps 0.53, 0.63, 0.46) shows the same repetition-1 excursion but stays inside 0.5 +/- 0.05; every other model/task/pooling cell is
+  inside it too (LaBraM flat on STEW 0.532, whose single rep 0.58 is also an imbalance repetition). The independent-coin-flip control has a sampling SD of about 0.04 per repetition on tasks with strong signal (STEW), so criterion 1 as written is noisy there.
   A balanced-flip control (exactly half the subjects flipped) would be the lower-variance design; **not adopted without your decision** because it changes the
   pre-registered control.
 - **Criterion 2 (seed stability):** met everywhere (SD <= 0.010).
 - **Criterion 3 (pretrained > random init under at least one pooling):** met by LaBraM and REVE on all three tasks, by CBraMod on all three with mean pooling only
   (its token-flatten pooling is at or below random init), and by **BIOT only on T3 with flat pooling.** BIOT's pretrained probe is no better than its random-init control
   on MATB and STEW (STEW mean pooling 0.851 vs random 0.856), consistent with the channel-embedding mismatch (its 14 channels use 14 pretrained entries that correspond to
-  no electrode of ours). Random-init encoders are not at chance: 0.59-0.61 on MATB and 0.60-0.86 on STEW (BIOT), so a large share of the probe AUC comes from spectral
+  no electrode of ours). Random-init encoders are not at chance: 0.57-0.61 on MATB and 0.67-0.86 on STEW (BIOT highest), so a large share of the probe AUC comes from spectral
   content any encoder passes through.
 - **Criterion 4 (reference level):** met by all four models on all three tasks, but the thresholds are wide (0.055 / 0.093). Against stronger classical views the picture is
   narrower: on MATB the best FM (REVE flat 0.704) is below the faithful Riemannian (0.730) and CSP (0.713) views; on STEW the best FM (REVE mean 0.868) equals the spectral
   anchor (0.869) and is above Riemannian (0.799) and CSP (0.846).
 - **Pooling:** REVE token-flatten > mean on MATB (0.704 vs 0.685) and extreme (0.776 vs 0.768), reversed on STEW; the other models mostly prefer mean pooling.
-- **Normalization sensitivity:** REVE's native scheme (train-fold channel z-score) beats per-epoch z-score on MATB (0.685 vs 0.654) and extreme (0.768 vs 0.755), tied on STEW;
-  per-epoch z-score reduces every other model's task AUC except BIOT/CBraMod on STEW. Per-epoch z-score removes amplitude, which carries the workload signal in covariance-based views.
+- **Normalization sensitivity:** REVE's native scheme (train-fold channel z-score) beats per-epoch z-score on MATB (0.685 vs 0.654, mean pooling) and extreme (0.768 vs 0.755) and is tied on STEW (0.868 vs 0.871). For the other models the effect is mixed: per-epoch z-score lowers LaBraM on MATB (0.649 -> 0.586) and extreme (0.715 -> 0.687) and lifts LaBraM, CBraMod and BIOT slightly on STEW (up to +0.02).
 - **Pretraining dependence:** REVE gains over its random-init control are the largest (+0.09 to +0.19 AUC); LaBraM +0.05 to +0.11; CBraMod up to +0.07; BIOT about 0.
 
 ## Results tables
@@ -76,15 +75,21 @@ Native normalization is primary; per-epoch z-score is the shared sensitivity che
 - biot: best-pooling pretrained AUC 0.704; criterion 4 (>= 0.668): met
 - reve: best-pooling pretrained AUC 0.776; criterion 4 (>= 0.668): met
 
+### T4 (ds003838) partial, 2026-10-16: LaBraM, CBraMod, BIOT done; REVE still running (1 of 12 runs)
+Reference level on the same split: plain faithful spectral view LOSO AUC 0.568 (3 seeds, SD 0.004). The within-task load contrast is weak for every method at 2 s and 14 channels: pretrained probes reach 0.52-0.56, none above the spectral reference. Negative controls (block-level permutation inside each subject) sit at 0.50 for every cell. Pretrained beats random-init only for LaBraM (both poolings) and CBraMod (mean pooling), by 0.01-0.03; BIOT shows no pretraining benefit, as on the other tasks.
+
 ## T4: ds003838 memory vs listening (within-dataset, within-task load contrast) (reference spectral AUC None, working threshold None)
 | Model | Pooling | Pretrained AUC (3 seeds mean, SD) | Random-init AUC | Pre - rand (Wilcoxon p) | Neg. control mean (reps) | Pretrained BAcc | Per-epoch-z AUC (pre / rand) | Crit.1 | Crit.2 | Crit.3 | Crit.4 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| labram | mean | (missing) |
-| labram | flat | (missing) |
-| cbramod | mean | (missing) |
-| cbramod | flat | (missing) |
-| biot | mean | (missing) |
-| biot | flat | (missing) |
+| labram | mean | 0.548 (SD 0.003) | 0.520 | +0.028 (p=2.58e-09) | 0.500 (0.50, 0.50, 0.50) | 0.533 | 0.544 / 0.516 | ok | ok | ok | |
+| labram | flat | 0.534 (SD 0.002) | 0.522 | +0.012 (p=5.68e-09) | 0.499 (0.50, 0.50, 0.50) | 0.523 | 0.531 / 0.518 | ok | ok | ok | |
+| cbramod | mean | 0.533 (SD 0.002) | 0.523 | +0.010 (p=0.000329) | 0.500 (0.50, 0.50, 0.50) | 0.523 | 0.545 / 0.516 | ok | ok | ok | |
+| cbramod | flat | 0.516 (SD 0.003) | 0.520 | -0.004 (p=0.00612) | 0.500 (0.50, 0.50, 0.50) | 0.512 | 0.530 / 0.513 | ok | ok | no | |
+| biot | mean | 0.556 (SD 0.005) | 0.558 | -0.002 (p=0.613) | 0.498 (0.50, 0.50, 0.50) | 0.536 | 0.557 / 0.553 | ok | ok | no | |
+| biot | flat | 0.534 (SD 0.004) | 0.536 | -0.003 (p=0.316) | 0.497 (0.49, 0.49, 0.50) | 0.524 | 0.538 / 0.536 | ok | ok | no | |
 | reve | mean | (missing) |
 | reve | flat | (missing) |
+- labram: best-pooling pretrained AUC 0.548 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
+- cbramod: best-pooling pretrained AUC 0.533 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
+- biot: best-pooling pretrained AUC 0.556 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
 

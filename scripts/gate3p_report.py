@@ -42,6 +42,9 @@ for t, (title, ref, thr) in TASKS.items():
             pr(f"| {m} | {pool} | {np.mean(pre_seeds):.3f} (SD {np.std(pre_seeds, ddof=1):.3f}) | {np.nanmean(rnd):.3f} | {d[ok].mean():+.3f} (p={p:.3g}) | {np.mean(ctrl):.3f} ({', '.join(f'{c:.2f}' for c in ctrl)}) | {bacc:.3f} | {ez_pre:.3f} / {ez_rnd:.3f} | {'ok' if c1 else 'FAIL'} | {'ok' if c2 else 'unstable'} | {'ok' if c3 else 'no'} | |")
     for m in MODELS:
         if m in best:
-            pr(f"- {m}: best-pooling pretrained AUC {best[m]:.3f}; criterion 4 (>= {ref - thr:.3f}): {'met' if best[m] >= ref - thr else 'NOT met'}")
+            if ref is None:
+                pr(f"- {m}: best-pooling pretrained AUC {best[m]:.3f} (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)")
+            else:
+                pr(f"- {m}: best-pooling pretrained AUC {best[m]:.3f}; criterion 4 (>= {ref - thr:.3f}): {'met' if best[m] >= ref - thr else 'NOT met'}")
     pr()
 open(os.path.join(P, "GATE3P_results_table.md"), "w").write("\n".join(lines))

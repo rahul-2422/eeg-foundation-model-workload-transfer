@@ -49,11 +49,14 @@
 ## T4: ds003838 memory vs listening (within-dataset, within-task load contrast) (reference spectral AUC None, working threshold None)
 | Model | Pooling | Pretrained AUC (3 seeds mean, SD) | Random-init AUC | Pre - rand (Wilcoxon p) | Neg. control mean (reps) | Pretrained BAcc | Per-epoch-z AUC (pre / rand) | Crit.1 | Crit.2 | Crit.3 | Crit.4 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| labram | mean | (missing) |
-| labram | flat | (missing) |
-| cbramod | mean | (missing) |
-| cbramod | flat | (missing) |
-| biot | mean | (missing) |
-| biot | flat | (missing) |
+| labram | mean | 0.548 (SD 0.003) | 0.520 | +0.028 (p=2.58e-09) | 0.500 (0.50, 0.50, 0.50) | 0.533 | 0.544 / 0.516 | ok | ok | ok | |
+| labram | flat | 0.534 (SD 0.002) | 0.522 | +0.012 (p=5.68e-09) | 0.499 (0.50, 0.50, 0.50) | 0.523 | 0.531 / 0.518 | ok | ok | ok | |
+| cbramod | mean | 0.533 (SD 0.002) | 0.523 | +0.010 (p=0.000329) | 0.500 (0.50, 0.50, 0.50) | 0.523 | 0.545 / 0.516 | ok | ok | ok | |
+| cbramod | flat | 0.516 (SD 0.003) | 0.520 | -0.004 (p=0.00612) | 0.500 (0.50, 0.50, 0.50) | 0.512 | 0.530 / 0.513 | ok | ok | no | |
+| biot | mean | 0.556 (SD 0.005) | 0.558 | -0.002 (p=0.613) | 0.498 (0.50, 0.50, 0.50) | 0.536 | 0.557 / 0.553 | ok | ok | no | |
+| biot | flat | 0.534 (SD 0.004) | 0.536 | -0.003 (p=0.316) | 0.497 (0.49, 0.49, 0.50) | 0.524 | 0.538 / 0.536 | ok | ok | no | |
 | reve | mean | (missing) |
 | reve | flat | (missing) |
+- labram: best-pooling pretrained AUC 0.548 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
+- cbramod: best-pooling pretrained AUC 0.533 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
+- biot: best-pooling pretrained AUC 0.556 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
