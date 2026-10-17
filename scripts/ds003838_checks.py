@@ -11,7 +11,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 from stage1_classify_gate2p import spectral_features, cap_epochs
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-D = {os.path.basename(p)[:-4]: np.load(p) for p in sorted(glob.glob(os.path.join(ROOT, "data", "ds003838", "epochs", "*.npz")))}
+sf = 128.0
+D = {}
+for p in sorted(glob.glob(os.path.join(ROOT, "data", "ds003838", "epochs", "*.npz"))):  # low-memory: keep 70-d spectral features, not raw epochs
+    z = np.load(p)
+    D[os.path.basename(p)[:-4]] = dict(F=spectral_features(z["X"].astype(np.float64), sf).astype(np.float32), meta=z["meta"],
+                                        theta_abs=z["theta_abs"], theta_rel=z["theta_rel"])
 subs = list(D)
 rng = np.random.default_rng(0)
 def boot(v, n=10000):
@@ -29,7 +34,7 @@ for name in ("theta_abs", "theta_rel"):
 # ---- time-only control ----
 def groups(s):
     """listening epochs from blocks with >= 6 sequences: first 3 sequences = 0, last 3 = 1; returns X, y, block"""
-    m = D[s]["meta"]; X = D[s]["X"].astype(np.float64)
+    m = D[s]["meta"]; X = D[s]["F"]
     keep, lab, blk = [], [], []
     for b in np.unique(m[m[:, 0] == 0][:, 3]):
         seqs = np.unique(m[m[:, 3] == b][:, 2])
@@ -41,7 +46,6 @@ def groups(s):
             elif m[i, 2] in last: keep.append(i); lab.append(1); blk.append(b)
     return X[keep], np.array(lab), np.array(blk)
 G = {s: groups(s) for s in subs}
-sf = 128.0
 def svm():
     return Pipeline([("sc", StandardScaler()), ("svm", SVC(kernel="rbf", probability=True, C=1.0, gamma="scale", class_weight="balanced"))])
 def run_i(flip=None, seed=0):
@@ -61,11 +65,12 @@ def run_i(flip=None, seed=0):
             yte = yte.copy()
             for b in np.unique(bte):
                 if r.integers(0, 2): yte[bte == b] = 1 - yte[bte == b]
-        clf = svm().fit(spectral_features(np.concatenate(Xtr), sf), np.concatenate(ytr))
-        aucs.append(roc_auc_score(yte, clf.predict_proba(spectral_features(Xte, sf))[:, 1]))
+        clf = svm().fit(np.concatenate(Xtr), np.concatenate(ytr))
+        aucs.append(roc_auc_score(yte, clf.predict_proba(Xte)[:, 1]))
     return np.array(aucs)
 a = run_i()
 ci = boot(a)
+pickle.dump(dict(time_auc=a), open(os.path.join(ROOT, "reports", "phaseC", "ds003838_checks_raw.pkl"), "wb"))
 print(f"TIME-ONLY (i): n={len(a)} mean AUC {a.mean():.4f}  CI [{ci[0]:.4f},{ci[1]:.4f}]  threshold 0.70", flush=True)
 ctrl = [run_i(flip=True, seed=100 + k).mean() for k in range(10)]
 print("TIME-ONLY (i) negative control (block-level swap) mean AUC per rep", np.round(ctrl, 3), "mean %.4f" % np.mean(ctrl), flush=True)
@@ -73,16 +78,16 @@ out["time_auc"] = a; out["time_ctrl"] = ctrl
 
 # (ii) memory-vs-listening classifier applied to first-3 / last-3 listening groups
 hi_first, hi_last = [], []
-M = {s: (D[s]["X"].astype(np.float64), D[s]["meta"][:, 0]) for s in subs}
+M = {s: (D[s]["F"], D[s]["meta"][:, 0]) for s in subs}
 for h in subs:
     r = np.random.default_rng(5)
     Xtr, ytr = [], []
     for s in subs:
         if s == h: continue
         Xc, yc = cap_epochs(M[s][0], M[s][1], 100, r); Xtr.append(Xc); ytr.append(yc)
-    clf = svm().fit(spectral_features(np.concatenate(Xtr), sf), np.concatenate(ytr))
+    clf = svm().fit(np.concatenate(Xtr), np.concatenate(ytr))
     X, y, _ = G[h]
-    p = clf.predict(spectral_features(X, sf))
+    p = clf.predict(X)
     hi_first.append(p[y == 0].mean()); hi_last.append(p[y == 1].mean())
 d = np.array(hi_last) - np.array(hi_first)
 w = wilcoxon(d); ci = boot(d)

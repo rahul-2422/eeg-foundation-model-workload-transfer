@@ -43,3 +43,16 @@ AUC at face value). Class prior 2:1 left as is; AUC primary, balanced accuracy s
 
 ## Joining Stage 3
 ds003838 is added to Gate 3P only after preprocessing completes and the theta sanity check passes. Respect the global 2-worker memory cap.
+
+---
+
+## Results (2026-10-16; `scripts/ds003838_preprocess.py`, `scripts/ds003838_checks.py`, raw `ds003838_checks_raw.pkl`; nothing tuned)
+**Preprocessing:** 65 of 65 subjects completed (about 2 min each); 1.4 GB of epochs. The first run of the checks was stopped by the system for low memory (it held raw epochs
+as float64); it was rerun in a low-memory form (70-d spectral features instead of raw epochs, same methods, same seeds). The repeated numbers are identical to the first run.
+**Frontal-midline theta sanity check: PASS.** Mean memory-minus-listening log10 theta (Fz, F1, F2, AFz) +0.0490 (bootstrap 95% CI +0.036 to +0.063), higher in memory
+in 61 of 65 subjects, one-sided paired Wilcoxon p = 5.2e-11. Relative theta (sensitivity): +0.124, 48 of 65 subjects, p = 3.7e-7.
+**Time-only control (listening trials, first 3 vs last 3 sequences of blocks with at least 6 sequences): not material.**
+(i) LOSO spectral AUC 0.571 (bootstrap 95% CI 0.551 to 0.592) against the 0.70 threshold; block-level label-swap negative control mean 0.500 (10 reps, range
+0.493 to 0.511). (ii) The memory-vs-listening classifier calls 0.413 of first-3 and 0.420 of last-3 listening epochs "high": last minus first +0.007 (CI -0.013 to +0.028,
+paired Wilcoxon p = 0.57) against the threshold of +0.05 with p < 0.05. A weak time-in-block signal exists in listening epochs (AUC 0.571) but does not move the
+memory-vs-listening classifier. Carry as a limitation. ds003838 therefore joins Gate 3P as task T4.
