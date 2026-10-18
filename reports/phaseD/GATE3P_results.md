@@ -156,9 +156,9 @@ All 48 runs complete (4 models x pretrained/random-init x native/per-epoch-z x 3
 MDE at n = 65 (paired approximation, alpha 0.05 two-sided, power 0.80, t-sum 2.845, between-subject SD of the seed-averaged per-subject AUC standing in for the paired-difference SD, same caveat as Sec. 7):
 LaBraM mean 0.0129 / flat 0.0060, CBraMod 0.0078 / 0.0042, BIOT 0.0144 / 0.0083, REVE 0.0161 / 0.0108; **working threshold 0.0161** (most conservative cell).
 Best-pooling pretrained AUC: REVE 0.594, BIOT 0.556, LaBraM 0.548, CBraMod 0.533 (spectral reference 0.568).
-Differences that exceed 0.0161: REVE above LaBraM, BIOT and CBraMod (+0.038, +0.046, +0.061); BIOT above CBraMod (+0.023); REVE above the spectral reference (+0.026); LaBraM (-0.020) and CBraMod (-0.035) below it.
-Differences that do not: LaBraM vs BIOT (0.008), LaBraM vs CBraMod (0.015); BIOT vs the spectral reference (-0.012). All methods sit between 0.52 and 0.59, far from the 0.72-0.87 range of the rest-versus-task tasks.
-Negative controls (block-level permutation) are at 0.50 in every cell; seed SD <= 0.005 everywhere; pretrained beats random-init for LaBraM (both poolings), CBraMod (mean only) and REVE (both), not for BIOT.
+Differences that exceed 0.0161: REVE above LaBraM (+0.046), BIOT (+0.038) and CBraMod (+0.061); BIOT above CBraMod (+0.023); REVE above the spectral reference (+0.026); LaBraM (-0.020) and CBraMod (-0.035) below it.
+Differences that do not: LaBraM vs BIOT (0.008), LaBraM vs CBraMod (0.015); BIOT vs the spectral reference (-0.012). All methods sit between 0.52 and 0.59, well below the STEW (up to 0.87) and COG-BCI extreme (up to 0.78) rest-versus-task results.
+Negative controls (block-level permutation) are at 0.50 in every T4 cell; T4 seed SD <= 0.005; pretrained beats random-init for LaBraM (both poolings), CBraMod (mean only) and REVE (both), not for BIOT.
 
 **Hypothesis, not a finding (untested):** the frontal-midline theta effect (Fz, FCz) has no electrode in the 14-channel set, which may contribute to the weak T4 AUCs. No 14-channel versus full-montage comparison was run.
 
