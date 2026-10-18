@@ -29,8 +29,8 @@ NSEEDS = int(os.environ.get("NSEEDS", "3"))
 NCTRL = 3
 
 
-def load_task(task):
-    """-> X (N,14,256) float32 volts, y (N,), subj (N,), rec (N,) recording id (unique within subject)."""
+def load_task_raw(task):
+    """Original slow loader (kept as the reference that scripts/epoch_store.py was verified against)."""
     X, y, subj, rec = [], [], [], []
     if task in ("T1", "T3"):
         labmap = ({"matb_easy": 0, "matb_med": 1, "matb_diff": 2} if task == "T1"
@@ -58,6 +58,12 @@ def load_task(task):
                 d = np.load(os.path.join(STEW_EP, name + ".npy")).astype(np.float32)
                 X.append(d); y += [c] * len(d); subj += [s] * len(d); rec += [c] * len(d)
     return np.concatenate(X), np.array(y), np.array(subj), np.array(rec)
+
+
+def load_task(task):
+    """-> X (N,14,256) float32 volts MEMORY-MAPPED, y (N,), subj (N,), rec (N,): shared page cache across workers (scripts/epoch_store.py)."""
+    import epoch_store
+    return epoch_store.open_task(task)
 
 
 def permuted_labels(task, y, subj, rec, rep):

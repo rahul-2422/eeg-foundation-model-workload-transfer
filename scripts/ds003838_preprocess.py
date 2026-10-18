@@ -19,6 +19,7 @@ mne.set_log_level("ERROR")
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 DS = os.path.join(ROOT, "data", "ds003838")
 OUT = os.path.join(DS, "epochs")
+OUT_SPEC = os.path.join(DS, "epochs_spec")  # --spec mode: extra features only (exploratory montage check)
 OURS14 = ["AF3", "F7", "F3", "FC5", "T7", "P7", "O1", "O2", "P8", "T8", "FC6", "F4", "F8", "AF4"]
 THETA_CLUSTER = ["Fz", "F1", "F2", "AFz"]
 EXCLUDE_LABELS = {"eye blink", "muscle artifact", "heart beat"}
@@ -52,8 +53,8 @@ def parse_events(tsv):
     return [s for s in seqs if len(s["onsets"]) == s["n"]]
 
 
-def process(sub):
-    dst = os.path.join(OUT, sub + ".npz")
+def process(sub, spec=False):
+    dst = os.path.join(OUT_SPEC if spec else OUT, sub + ".npz")
     if os.path.exists(dst):
         return
     eeg = os.path.join(DS, sub, "eeg", f"{sub}_task-memory_eeg.set")
@@ -95,7 +96,8 @@ def process(sub):
         for k, t in enumerate(s["onsets"]):
             rows.append((cls_of[s["kind"]], s["n"], si, block, pos, k + 1, t))
         rows.append((cls_of[s["kind"]], s["n"], si, block, pos, s["n"] + 1, s["onsets"][-1] + 2.0))  # first 2 s of retention
-    E, meta, theta_abs, theta_rel = [], [], [], []
+    E, meta, theta_abs, theta_rel, S14, S63 = [], [], [], [], [], []
+    i14 = [names.index(c) for c in OURS14]
     ntot = x14.shape[1]
     for r in rows:
         a = int(round(r[6] * FS3)); b = a + 256
@@ -107,7 +109,17 @@ def process(sub):
             continue
         f, p = welch(cleaned[ci, a2:b2], fs=FS2, nperseg=500, axis=1)
         th = p[:, (f >= 4) & (f <= 8)].mean(); tot = p[:, (f >= 1) & (f <= 45)].mean()
+        if spec:
+            S14.append(cleaned[i14, a2:b2]); S63.append(cleaned[:, a2:b2])
         E.append(seg); meta.append(r[:6]); theta_abs.append(np.log10(th)); theta_rel.append(th / tot)
+    if spec:  # features from the cleaned 250 Hz data: 14-channel subset and all 63 channels, same kept epochs
+        from stage1_classify_gate2p import spectral_features
+        os.makedirs(OUT_SPEC, exist_ok=True)
+        np.savez(dst + ".tmp.npz", F14=spectral_features(np.stack(S14), FS2).astype(np.float32), F63=spectral_features(np.stack(S63), FS2).astype(np.float32),
+                 meta=np.array(meta), n_kept=len(E), ch63=np.array(names))
+        os.replace(dst + ".tmp.npz", dst)
+        print(sub, "spec features for", len(E), "epochs", flush=True)
+        return
     os.makedirs(OUT, exist_ok=True)
     np.savez(dst + ".tmp.npz", X=np.stack(E), meta=np.array(meta), theta_abs=np.array(theta_abs), theta_rel=np.array(theta_rel),
              n_events=len(rows), n_kept=len(E), ica_excluded=len(excl), ica_comps=rank, ica_labels=np.array(lab["labels"]))
@@ -116,7 +128,13 @@ def process(sub):
 
 
 if __name__ == "__main__":
+    spec = "--spec" in sys.argv
+    sys.argv = [a for a in sys.argv if a != "--spec"]
+    shard = os.environ.get("SHARD")  # "i/N"
     subs = sys.argv[1:] or sorted(os.path.basename(p) for p in glob.glob(os.path.join(DS, "sub-*")))
+    if shard:
+        i, n = map(int, shard.split("/")); subs = subs[i::n]
+    sys.path.insert(0, os.path.dirname(__file__))
     for s in subs:
         if os.path.exists(os.path.join(DS, s, "eeg", f"{s}_task-memory_eeg.set")):
-            process(s)
+            process(s, spec)

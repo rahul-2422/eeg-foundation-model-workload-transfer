@@ -338,6 +338,14 @@ STEW: 0.0928** (the most conservative view, same rule as COG-BCI's 0.0552), with
 stands in for the paired-difference SD). No re-tuning. Possible selection effect: the 34 retained subjects (vs Mubaroq's 47) are the
 subset that survived our quality control, which may lie behind part of the above-target spectral result (`STEW_ANCHOR_prereg.md`).
 
+> **Correction 2026-10-18 (my decision, Phase D) - CBraMod parameter count.** Section 17 says CBraMod has 4.0M parameters "per the paper". **As released it has 4.92M (4,924,000):
+> the paper reports 4.0M.** Verified: the checkpoint used is the authors' own release (`weighting666/CBraMod`, file `pretrained_weights.pth`, sha256
+> `0792cb808c14e6b7a2bb2ce1dff379bc47bc54c49a779825bdfeb33bf8157178`, linked from the authors' GitHub README); braindecode's `cbramod-pretrained` weights (sha256 of
+> `model.safetensors` `a939ace9aa1e229f08391ad8bb2d197b507ae2c519a50addf087f0151b2df5c3`) have the identical key set and every one of the 211 tensors is bit-identical (max absolute
+> difference 0.0); the weights load into the adapter's model with no missing and no unexpected keys. Per-module counts: 12 encoder layers x 0.4026M = 4.831M (criss-cross
+> attention 0.970M, feed-forward 3.852M, norms 0.010M), patch embedding 0.052M, reconstruction head 0.040M. No module or whole number of layers equals the 0.92M gap; how the
+> paper counted its 4.0M is not established (`PROGRESS.md`, Blocker B13). Nothing else in Section 17 changes.
+
 ---
 
 ## Pre-Phase-B computations
