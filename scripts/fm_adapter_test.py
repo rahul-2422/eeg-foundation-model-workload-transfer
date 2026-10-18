@@ -85,7 +85,23 @@ def test_real_subject():
         print(f"  {name}: model-input std {xp.std():.3f}, embedding mean|x| {np.abs(m).mean():.3f}")
 
 
+def test_gpu_matches_cpu():
+    if not torch.cuda.is_available():
+        print("  (no GPU: skipped)"); return
+    x = synth(64)
+    for name in A.MODELS:
+        c, g = A.FM(name, True, device="cpu"), A.FM(name, True, device="cuda")
+        c.fit_norm(x); g.fit_norm(x)
+        mc, fc = c.embed(x); mg, fg = g.embed(x)
+        rel = np.abs(mc - mg).max() / (np.abs(mc).max() + 1e-12)
+        assert rel < 1e-3 and np.abs(fc - fg).max() / (np.abs(fc).max() + 1e-12) < 1e-3, (name, rel)
+        b = A.FM(name, True, device="cuda", precision="bf16"); b.fit_norm(x)
+        mb, _ = b.embed(x)
+        cos = float(np.mean(np.sum(mc * mb, 1) / (np.linalg.norm(mc, axis=1) * np.linalg.norm(mb, axis=1))))
+        print(f"  {name}: cuda fp32 vs cpu max rel diff {rel:.1e}; bf16 vs cpu mean cosine {cos:.4f}")
+
+
 if __name__ == "__main__":
-    for t in (test_resample, test_scaling, test_shapes_and_pretrained_vs_random, test_channel_order_matters_for_cbramod, test_real_subject):
+    for t in (test_resample, test_scaling, test_shapes_and_pretrained_vs_random, test_channel_order_matters_for_cbramod, test_real_subject, test_gpu_matches_cpu):
         print(t.__name__); t()
     print("ALL ADAPTER TESTS PASSED")

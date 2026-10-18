@@ -40,9 +40,9 @@ def main(models):
                 for f, h in enumerate(subs):
                     tr, te = caps[f], tests[f]
                     fm.fit_norm(X[tr].astype(np.float64))
-                    emb.append((fm.embed(X[tr].astype(np.float64))[0], fm.embed(X[te].astype(np.float64))[0]))
+                    emb.append((fm.embed(X[tr])[0], fm.embed(X[te])[0]))
             else:
-                M, _ = fm.embed(X.astype(np.float64))
+                M, _ = fm.embed(X)
                 emb = [(M[caps[f]], M[tests[f]]) for f in range(len(subs))]
             pickle.dump(emb, open(cp, "wb")); print(m, "embedded in %.0fs" % (time.time() - t0), flush=True)
         for rep in todo:

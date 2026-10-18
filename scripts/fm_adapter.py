@@ -80,12 +80,17 @@ def _biot_tokens(enc, x):
 
 
 class FM:
-    def __init__(self, name, pretrained=True, seed=0, scheme="native"):
-        assert scheme in ("native", "epochz")
-        self.name, self.pretrained, self.seed, self.scheme = name, pretrained, seed, scheme
-        self.model = build(name, pretrained, seed)
+    def __init__(self, name, pretrained=True, seed=0, scheme="native", device=None, precision="fp32"):
+        """device: None = GPU if available else CPU. precision: "fp32" (default, matches CPU to ~1e-4) or "bf16" (autocast; speed, validate before use)."""
+        assert scheme in ("native", "epochz") and precision in ("fp32", "bf16")
+        self.name, self.pretrained, self.seed, self.scheme, self.precision = name, pretrained, seed, scheme, precision
+        self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        if self.device.type == "cuda":  # keep fp32 truly fp32 (no TF32) so GPU embeddings match the CPU ones
+            torch.backends.cuda.matmul.allow_tf32 = False
+            torch.backends.cudnn.allow_tf32 = False
+        self.model = build(name, pretrained, seed).to(self.device)
         self.ch_mu = self.ch_sd = None
-        self.pos = _reve_positions() if name == "reve" else None
+        self.pos = _reve_positions().to(self.device) if name == "reve" else None
 
     def fit_norm(self, x_train_volts):
         """REVE native scheme: per-channel mean/SD from the TRAINING fold only (Sec. 17). No-op otherwise."""
@@ -114,7 +119,11 @@ class FM:
 
     @torch.no_grad()
     def tokens(self, xp):
-        x = torch.from_numpy(xp)
+        x = torch.from_numpy(xp).to(self.device)
+        with torch.autocast(self.device.type, dtype=torch.bfloat16, enabled=(self.precision == "bf16")):
+            return self._tokens(x).float()
+
+    def _tokens(self, x):
         m = self.model
         if self.name == "labram":
             return m(x, ch_names=OURS14, return_patch_tokens=True)  # (b, 14*2, 200)
@@ -125,13 +134,13 @@ class FM:
         out = m(x, pos=self.pos[None].expand(x.shape[0], -1, -1), return_output=True)  # list of layer outputs
         return out[-1]  # (b, 28, 512)
 
-    def embed(self, x_volts_128, batch=256):
-        xp = self.prepare(x_volts_128)
+    def embed(self, x_volts_128, batch=512):
+        """Batched: each batch is cast to float64 only for the resample/normalize step (exact, and no giant float64 copy of the whole array)."""
         means, flats = [], []
-        for i in range(0, len(xp), batch):
-            t = self.tokens(xp[i:i + batch])
-            means.append(t.mean(1).numpy())
-            flats.append(t.flatten(1).numpy())
+        for i in range(0, len(x_volts_128), batch):
+            t = self.tokens(self.prepare(np.asarray(x_volts_128[i:i + batch], dtype=np.float64)))
+            means.append(t.mean(1).cpu().numpy())
+            flats.append(t.flatten(1).cpu().numpy())
         return np.concatenate(means).astype(np.float32), np.concatenate(flats).astype(np.float32)
 
 

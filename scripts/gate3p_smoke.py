@@ -147,14 +147,14 @@ def run(task, models):
         fm = A.FM(model, pretrained=(init == "pre"), seed=seed, scheme=scheme)
         fold_dep = (model == "reve" and scheme == "native")
         if not fold_dep:
-            M, F = fm.embed(X.astype(np.float64))
+            M, F = fm.embed(X)
         rows = {(p, ln): [] for p in ("mean", "flat") for ln in labsets}
         for f, h in enumerate(subs):
             tr, te = caps[(seed, f)], test_idx[h]
             if fold_dep:
                 fm.fit_norm(X[tr].astype(np.float64))
-                Mtr, Ftr = fm.embed(X[tr].astype(np.float64))
-                Mte, Fte = fm.embed(X[te].astype(np.float64))
+                Mtr, Ftr = fm.embed(X[tr])
+                Mte, Fte = fm.embed(X[te])
                 r = fold_eval(Mtr, Ftr, Mte, Fte, tr, te, labsets)
             else:
                 r = fold_eval(M[tr], F[tr], M[te], F[te], tr, te, labsets)
