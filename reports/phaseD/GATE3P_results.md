@@ -26,7 +26,7 @@ Native normalization is primary; per-epoch z-score is the shared sensitivity che
 - **Normalization sensitivity:** REVE's native scheme (train-fold channel z-score) beats per-epoch z-score on MATB (0.685 vs 0.654, mean pooling) and extreme (0.768 vs 0.755) and is tied on STEW (0.868 vs 0.871). For the other models the effect is mixed: per-epoch z-score lowers LaBraM on MATB (0.649 -> 0.586) and extreme (0.715 -> 0.687) and lifts LaBraM, CBraMod and BIOT slightly on STEW (up to +0.02).
 - **Pretraining dependence:** REVE gains over its random-init control are the largest (+0.09 to +0.19 AUC); LaBraM +0.05 to +0.11; CBraMod up to +0.07; BIOT about 0.
 
-## Results tables
+## Results tables (T1-T3)
 ## T1: COG-BCI MATB 3-class (reference spectral AUC 0.642, working threshold 0.0552)
 | Model | Pooling | Pretrained AUC (3 seeds mean, SD) | Random-init AUC | Pre - rand (Wilcoxon p) | Neg. control mean (reps) | Pretrained BAcc | Per-epoch-z AUC (pre / rand) | Crit.1 | Crit.2 | Crit.3 | Crit.4 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -75,10 +75,67 @@ Native normalization is primary; per-epoch z-score is the shared sensitivity che
 - biot: best-pooling pretrained AUC 0.704; criterion 4 (>= 0.668): met
 - reve: best-pooling pretrained AUC 0.776; criterion 4 (>= 0.668): met
 
-### T4 (ds003838) partial, 2026-10-16: LaBraM, CBraMod, BIOT done; REVE still running (1 of 12 runs)
-Reference level on the same split: plain faithful spectral view LOSO AUC 0.568 (3 seeds, SD 0.004). The within-task load contrast is weak for every method at 2 s and 14 channels: pretrained probes reach 0.52-0.56, none above the spectral reference. Negative controls (block-level permutation inside each subject) sit at 0.50 for every cell. Pretrained beats random-init only for LaBraM (both poolings) and CBraMod (mean pooling), by 0.01-0.03; BIOT shows no pretraining benefit, as on the other tasks.
+## Criterion-1 diagnostic: REVE on STEW, mean pooling (negative control 0.553)  [no verdict recorded; control design and gate rule unchanged]
+**How the labels were shuffled.** `permuted_labels("T2", ...)` in `scripts/gate3p_smoke.py`: for each of the 34 STEW subjects (sorted order) one fair coin
+flip (`np.random.default_rng(1000 + rep).integers(0, 2)`); if 1, that subject's two recordings swap labels (rest <-> SIMKAP) for **all** of its epochs. The same permuted labels
+are used for training (the 33 other subjects) and for scoring the held-out subject. The cap draws (seed 0), the pretrained REVE embeddings, the train-fold z-score statistics and the
+probe (standardize + logistic regression, C = 1, balanced) are identical to the true-label run.
+**What the 0.553 is based on.** **3 repetitions** (reps 0, 1, 2; pretrained, native scheme, seed 0). Subject-mean AUC per repetition: 0.510 (16 of 34 subjects flipped), 0.643 (13 flipped),
+0.507 (16 flipped); their mean is 0.553.
+**Diagnostic run** (`scripts/gate3p_crit1_diagnostic.py`, `scripts/gate3p_crit1_report.py`, raw `crit1_diagnostic_raw.pkl`): the same shuffle with **100 repetitions** for each of the four models, mean
+pooling only (flat pooling was not run), embeddings cached so only the probe was retrained. Repetitions 0-2 reproduce the original control exactly for REVE, CBraMod and BIOT (per-subject AUC difference
+0) and to within 0.003 for LaBraM.
 
-## T4: ds003838 memory vs listening (within-dataset, within-task load contrast) (reference spectral AUC None, working threshold None)
+### reve (STEW, pretrained native, mean pooling)
+- original control: reps [0.51, 0.643, 0.507], 3-rep mean 0.553; reproduction: max |per-subject AUC difference| vs original run = 0.0e+00
+- single-rep subject-mean AUC under the shuffle (n=100): mean 0.503, SD 0.051, 2.5/50/97.5 percentiles 0.409/0.506/0.608, min 0.396, max 0.647; fraction of reps >= 0.55: 0.14
+- 3-rep mean null: non-overlapping triplets (n=33) mean 0.503 SD 0.030; random triplets (20,000 draws) SD 0.029; 97.5th percentile 0.562
+- where the observed 3-rep mean 0.553 falls: percentile 95.4 of the random-triplet null (P[null >= observed] = 0.046); fraction of triplets with mean > 0.55: 0.056
+- rep mean vs flip imbalance |flipped-17|: correlation +0.41 (flipped counts range 11-23 of 34)
+
+### labram (STEW, pretrained native, mean pooling)
+- original control: reps [0.539, 0.525, 0.505], 3-rep mean 0.523; reproduction: max |per-subject AUC difference| vs original run = 2.9e-03
+- single-rep subject-mean AUC under the shuffle (n=100): mean 0.501, SD 0.041, 2.5/50/97.5 percentiles 0.423/0.504/0.579, min 0.414, max 0.594; fraction of reps >= 0.55: 0.15
+- 3-rep mean null: non-overlapping triplets (n=33) mean 0.502 SD 0.022; random triplets (20,000 draws) SD 0.024; 97.5th percentile 0.548
+- where the observed 3-rep mean 0.523 falls: percentile 81.0 of the random-triplet null (P[null >= observed] = 0.190); fraction of triplets with mean > 0.55: 0.020
+- rep mean vs flip imbalance |flipped-17|: correlation +0.47 (flipped counts range 11-23 of 34)
+
+### cbramod (STEW, pretrained native, mean pooling)
+- original control: reps [0.497, 0.522, 0.491], 3-rep mean 0.504; reproduction: max |per-subject AUC difference| vs original run = 0.0e+00
+- single-rep subject-mean AUC under the shuffle (n=100): mean 0.501, SD 0.033, 2.5/50/97.5 percentiles 0.439/0.498/0.579, min 0.413, max 0.584; fraction of reps >= 0.55: 0.06
+- 3-rep mean null: non-overlapping triplets (n=33) mean 0.500 SD 0.018; random triplets (20,000 draws) SD 0.019; 97.5th percentile 0.539
+- where the observed 3-rep mean 0.504 falls: percentile 55.5 of the random-triplet null (P[null >= observed] = 0.445); fraction of triplets with mean > 0.55: 0.005
+- rep mean vs flip imbalance |flipped-17|: correlation +0.67 (flipped counts range 11-23 of 34)
+
+### biot (STEW, pretrained native, mean pooling)
+- original control: reps [0.545, 0.526, 0.442], 3-rep mean 0.504; reproduction: max |per-subject AUC difference| vs original run = 0.0e+00
+- single-rep subject-mean AUC under the shuffle (n=100): mean 0.501, SD 0.041, 2.5/50/97.5 percentiles 0.426/0.501/0.577, min 0.371, max 0.590; fraction of reps >= 0.55: 0.12
+- 3-rep mean null: non-overlapping triplets (n=33) mean 0.501 SD 0.024; random triplets (20,000 draws) SD 0.023; 97.5th percentile 0.546
+- where the observed 3-rep mean 0.504 falls: percentile 54.7 of the random-triplet null (P[null >= observed] = 0.453); fraction of triplets with mean > 0.55: 0.017
+- rep mean vs flip imbalance |flipped-17|: correlation +0.49 (flipped counts range 11-23 of 34)
+
+### REVE per-subject AUCs under the shuffle (34 held-out subjects, the three original repetitions)
+- rep 0 (flipped 16/34): subject-mean 0.510, SD across subjects 0.194, min 0.095, max 0.869
+  AUCs: 0.60, 0.62, 0.75, 0.55, 0.32, 0.40, 0.85, 0.30, 0.34, 0.32, 0.36, 0.61, 0.23, 0.53, 0.52, 0.54, 0.49, 0.82, 0.23, 0.53, 0.53, 0.87, 0.80, 0.09, 0.52, 0.73, 0.52, 0.57, 0.36, 0.28, 0.44, 0.40, 0.58, 0.74
+- rep 1 (flipped 13/34): subject-mean 0.643, SD across subjects 0.207, min 0.163, max 0.969
+  AUCs: 0.69, 0.29, 0.52, 0.67, 0.67, 0.84, 0.39, 0.54, 0.57, 0.89, 0.83, 0.91, 0.75, 0.31, 0.58, 0.88, 0.78, 0.60, 0.58, 0.76, 0.37, 0.36, 0.46, 0.80, 0.80, 0.40, 0.59, 0.97, 0.88, 0.16, 0.86, 0.73, 0.68, 0.77
+- rep 2 (flipped 16/34): subject-mean 0.507, SD across subjects 0.215, min 0.159, max 0.902
+  AUCs: 0.90, 0.58, 0.21, 0.46, 0.61, 0.82, 0.21, 0.18, 0.22, 0.62, 0.66, 0.45, 0.63, 0.67, 0.30, 0.52, 0.58, 0.56, 0.77, 0.38, 0.26, 0.18, 0.44, 0.16, 0.53, 0.88, 0.44, 0.31, 0.84, 0.39, 0.56, 0.69, 0.51, 0.71
+
+The same table in compact form (observed 3-rep mean from the original control; null = 100 repetitions of the same shuffle):
+
+| Model | Observed 3-rep mean | Single-rep null: mean, SD, 2.5-97.5% | Random-triplet null SD | Percentile of observed in triplet null | Fraction of single reps >= 0.55 |
+|---|---|---|---|---|---|
+| REVE | 0.553 | 0.503, 0.051, 0.409-0.608 | 0.029 | 95.4 (P[null >= obs] = 0.046) | 0.14 |
+| LaBraM | 0.523 | 0.501, 0.041, 0.423-0.579 | 0.024 | 81.0 (0.190) | 0.15 |
+| CBraMod | 0.504 | 0.501, 0.033, 0.439-0.579 | 0.019 | 55.5 (0.445) | 0.06 |
+| BIOT | 0.504 | 0.501, 0.041, 0.426-0.577 | 0.023 | 54.7 (0.453) | 0.12 |
+
+
+## T4: ds003838 memory vs listening (within-dataset LOSO, 65 subjects; "within-task load contrast", `PROTOCOL.md` Sec. 14 amendment)
+Design per the `GATE3P_prereg.md` addendum (negative control: block-to-class permutation inside each subject). Reference level, plain faithful spectral view on the same split: LOSO AUC **0.568** (3 seeds, SD 0.004).
+All 48 runs complete (4 models x pretrained/random-init x native/per-epoch-z x 3 seeds).
+
 | Model | Pooling | Pretrained AUC (3 seeds mean, SD) | Random-init AUC | Pre - rand (Wilcoxon p) | Neg. control mean (reps) | Pretrained BAcc | Per-epoch-z AUC (pre / rand) | Crit.1 | Crit.2 | Crit.3 | Crit.4 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | labram | mean | 0.548 (SD 0.003) | 0.520 | +0.028 (p=2.58e-09) | 0.500 (0.50, 0.50, 0.50) | 0.533 | 0.544 / 0.516 | ok | ok | ok | |
@@ -87,9 +144,33 @@ Reference level on the same split: plain faithful spectral view LOSO AUC 0.568 (
 | cbramod | flat | 0.516 (SD 0.003) | 0.520 | -0.004 (p=0.00612) | 0.500 (0.50, 0.50, 0.50) | 0.512 | 0.530 / 0.513 | ok | ok | no | |
 | biot | mean | 0.556 (SD 0.005) | 0.558 | -0.002 (p=0.613) | 0.498 (0.50, 0.50, 0.50) | 0.536 | 0.557 / 0.553 | ok | ok | no | |
 | biot | flat | 0.534 (SD 0.004) | 0.536 | -0.003 (p=0.316) | 0.497 (0.49, 0.49, 0.50) | 0.524 | 0.538 / 0.536 | ok | ok | no | |
-| reve | mean | (missing) |
-| reve | flat | (missing) |
+| reve | mean | 0.594 (SD 0.001) | 0.546 | +0.048 (p=4.01e-11) | 0.500 (0.50, 0.51, 0.50) | 0.563 | 0.592 / 0.539 | ok | ok | ok | |
+| reve | flat | 0.566 (SD 0.002) | 0.527 | +0.039 (p=5.29e-12) | 0.500 (0.50, 0.50, 0.50) | 0.544 | 0.563 / 0.521 | ok | ok | ok | |
 - labram: best-pooling pretrained AUC 0.548 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
 - cbramod: best-pooling pretrained AUC 0.533 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
 - biot: best-pooling pretrained AUC 0.556 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
+- reve: best-pooling pretrained AUC 0.594 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
 
+
+**Floor-effect reading (`PROTOCOL.md` Sec. 11).** T4 is treated as a floor-effect task: every method is reported, and methods are not ranked unless a difference exceeds the minimum detectable difference.
+MDE at n = 65 (paired approximation, alpha 0.05 two-sided, power 0.80, t-sum 2.845, between-subject SD of the seed-averaged per-subject AUC standing in for the paired-difference SD, same caveat as Sec. 7):
+LaBraM mean 0.0129 / flat 0.0060, CBraMod 0.0078 / 0.0042, BIOT 0.0144 / 0.0083, REVE 0.0161 / 0.0108; **working threshold 0.0161** (most conservative cell).
+Best-pooling pretrained AUC: REVE 0.594, BIOT 0.556, LaBraM 0.548, CBraMod 0.533 (spectral reference 0.568).
+Differences that exceed 0.0161: REVE above LaBraM, BIOT and CBraMod (+0.038, +0.046, +0.061); BIOT above CBraMod (+0.023); REVE above the spectral reference (+0.026); LaBraM (-0.020) and CBraMod (-0.035) below it.
+Differences that do not: LaBraM vs BIOT (0.008), LaBraM vs CBraMod (0.015); BIOT vs the spectral reference (-0.012). All methods sit between 0.52 and 0.59, far from the 0.72-0.87 range of the rest-versus-task tasks.
+Negative controls (block-level permutation) are at 0.50 in every cell; seed SD <= 0.005 everywhere; pretrained beats random-init for LaBraM (both poolings), CBraMod (mean only) and REVE (both), not for BIOT.
+
+**Hypothesis, not a finding (untested):** the frontal-midline theta effect (Fz, FCz) has no electrode in the 14-channel set, which may contribute to the weak T4 AUCs. No 14-channel versus full-montage comparison was run.
+
+**Which channels the theta sanity check used.** It used the **full montage**: the cleaned 63-channel, 250 Hz data **before** projection to 14 channels, averaged over **Fz, F1, F2 and AFz** (FCz is the recording reference and is absent from the file). Result: memory > listening in 61 of 65 subjects (p = 5e-11).
+The 14-channel set (AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4) contains no midline electrode and none of those four.
+
+**BIOT.** BIOT shows no pretraining benefit in 7 of its 8 task-by-pooling cells (T1-T4, mean and flat); the exception is T3 with flat pooling (+0.027, p = 0.0017). This is consistent with its channel-embedding mismatch (the 14 channels use 14 pretrained
+entries that correspond to no electrode of ours); it does not prove it, since no matched-channel BIOT run exists.
+
+## Run notes and escalations
+- **Escalation 1 (open):** criterion 1, REVE on STEW with mean pooling (0.553 against the 0.55 limit); diagnostic above, no verdict recorded.
+- **Escalation 2 (open):** CBraMod's released checkpoint has 4.92M parameters, not the paper's 4.0M (`FM_SPEC_CHECK.md`).
+- No other criterion failed. Open readings, not failures: CBraMod flat pooling and BIOT (both poolings) do not beat random init on some tasks (explained above and in the summary).
+- Seeds: 3, not Gate 3's 5. CPU only (GPU driver mismatch). Two REVE workers were reaped or killed by low-memory conditions during T4 (the second worker's unexplained early exit is probably this);
+  the affected runs were repeated from scratch one at a time, and no partial result was used. Scripts gained `KEYS` and `TAG` options so runs can be split across files.

@@ -55,8 +55,9 @@
 | cbramod | flat | 0.516 (SD 0.003) | 0.520 | -0.004 (p=0.00612) | 0.500 (0.50, 0.50, 0.50) | 0.512 | 0.530 / 0.513 | ok | ok | no | |
 | biot | mean | 0.556 (SD 0.005) | 0.558 | -0.002 (p=0.613) | 0.498 (0.50, 0.50, 0.50) | 0.536 | 0.557 / 0.553 | ok | ok | no | |
 | biot | flat | 0.534 (SD 0.004) | 0.536 | -0.003 (p=0.316) | 0.497 (0.49, 0.49, 0.50) | 0.524 | 0.538 / 0.536 | ok | ok | no | |
-| reve | mean | (missing) |
-| reve | flat | (missing) |
+| reve | mean | 0.594 (SD 0.001) | 0.546 | +0.048 (p=4.01e-11) | 0.500 (0.50, 0.51, 0.50) | 0.563 | 0.592 / 0.539 | ok | ok | ok | |
+| reve | flat | 0.566 (SD 0.002) | 0.527 | +0.039 (p=5.29e-12) | 0.500 (0.50, 0.50, 0.50) | 0.544 | 0.563 / 0.521 | ok | ok | ok | |
 - labram: best-pooling pretrained AUC 0.548 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
 - cbramod: best-pooling pretrained AUC 0.533 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
 - biot: best-pooling pretrained AUC 0.556 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
+- reve: best-pooling pretrained AUC 0.594 (reference level, plain faithful spectral view on the same split: 0.568; no threshold pre-registered for T4)
