@@ -7,3 +7,10 @@ Design: spectral view only (70-d / 315-d relative log band-power, RBF-SVM, stand
 held-out uncapped; same epochs (same selection rule) for both feature sets. Both feature sets are computed from the same cleaned 250 Hz data (14-channel subset vs all 63 channels), so
 the comparison isolates montage, not sampling rate. Report mean per-subject AUC for each, the paired per-subject difference with a bootstrap 95% CI and a paired Wilcoxon p.
 Extra output only: `scripts/ds003838_preprocess.py --spec` writes features to `data/ds003838/epochs_spec/`; the existing epoch files are not touched.
+
+## Result (2026-10-18; `scripts/ds003838_montage_check.py`) - EXPLORATORY, not used for ranking
+65 subjects, spectral view, LOSO, 3 seeds, same epochs, both feature sets from the same cleaned 250 Hz data:
+- 14-channel set: mean per-subject AUC **0.568** (SD 0.051); this equals the 128 Hz reference of 0.568, so sampling rate is not a factor.
+- Full 63-channel montage: **0.597** (SD 0.052).
+- Paired difference (63 minus 14): **+0.029**, bootstrap 95% CI +0.022 to +0.037, paired Wilcoxon p = 1.3e-9, improved in 53 of 65 subjects. It exceeds the T4 working minimum detectable difference (0.014).
+Reading: the direction agrees with the midline-coverage hypothesis, but the 63-channel set adds many electrodes besides the midline ones (Fz, FCz region), so this does **not** isolate midline coverage; it shows only that the full montage carries more T4 information for the spectral view than the 14-channel set. Even the full montage reaches 0.597, so the contrast stays weak. A midline-only subset (Fz, F1, F2, AFz plus 14 channels) would be the direct test; not run.
