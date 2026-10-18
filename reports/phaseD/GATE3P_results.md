@@ -5,6 +5,36 @@ Design and criteria: `GATE3P_prereg.md` (fixed before any probe result). Scripts
 Native normalization is primary; per-epoch z-score is the shared sensitivity check. Crit. 1 = negative control (rep mean within 0.5 +/- 0.05), 2 = seed stability
 (SD <= 0.02), 3 = pretrained beats random-init (mean difference > 0 and paired Wilcoxon p < 0.05), 4 = best pooling >= plain spectral reference minus working threshold.
 
+## Verdict (dated entry, 2026-10-18; my decision): Gate 3P = PASS with documented exceptions
+The readings below are mine; measured facts from this repository are marked "measured".
+
+**Criterion 1, REVE on STEW with mean pooling (negative control 0.553): FAIL as written; does not block.** Reading:
+- 0.553 sits at the 95.4th percentile of REVE's own 100-repetition null, inside its two-sided 95% range (97.5th percentile of the triplet null 0.562). (measured)
+- About one crossing of a fixed band is expected by chance across the 24 T1 to T3 cells. (Check, measured on the four STEW mean-pooling nulls: the chance of a 3-repetition mean outside
+  0.45-0.55 is 0.056 + 0.020 + 0.005 + 0.017 = 0.098 one-sided, so about 0.2 crossings over those four cells, i.e. about 5% per cell, or about 1.2 over 24 cells at that rate; the nulls for T1 and T3 were not computed.)
+- The excursion traces to one unbalanced repetition (13 of 34 subjects flipped), and the flat-pooling cell on the same embeddings passes (0.540). (measured: the 0.643 repetition is the 13-of-34 one. Flip imbalance by itself
+  predicts about 0.58 for that repetition from REVE's true per-subject AUCs, so imbalance accounts for most but not all of its excess over 0.5; across the 100 repetitions the correlation of repetition mean with imbalance is +0.41.)
+- No leakage is indicated: folds are subject-disjoint by construction, and the mean of REVE's 100 repetitions is 0.503.
+The control design and the gate rule were not changed.
+
+**Criterion 3.** Pre-registered wording (`GATE3P_prereg.md`, Gate 3P criteria, item 3): "Pretrained beats random-init control for each model under at least one pooling: mean (pretrained - random) AUC > 0 with
+paired Wilcoxon p < 0.05 across subjects (seed-averaged). Otherwise the failure is explained, not hidden."
+**Finding: BIOT's pretrained weights give no benefit over random initialization in 7 of its 8 task-by-pooling cells** (T1-T4, mean and token-flatten); the exception is T3 with flat pooling (+0.027, p = 0.0017).
+So BIOT fails criterion 3 on T1, T2 and T4. This is consistent with its channel-embedding mismatch; it is not proven by this data (no matched-channel BIOT run exists).
+CBraMod with token-flatten pooling is at or below random init on every task but passes with mean pooling.
+
+**CBraMod parameters.** Not a gate failure. Checkpoint verified as the authors' official release and bit-identical in braindecode's copy; 4.92M as released, the paper reports 4.0M; details in `PROTOCOL.md` Section 17 correction
+and `PROGRESS.md`, Blocker B13. No missing or unexpected keys, so no escalation on that point.
+
+**Seeds: 3 seeds accepted as a deviation from Gate 3's 5.** Pretrained-probe seed SD is 0.010 or less in every cell (criterion 2), below every working minimum detectable difference (T1 0.0552, T2 0.0928, T3 0.0552, T4 0.0161).
+(measured: including random-init cells, the largest seed SD per task is T1 0.0096, T2 0.0345, T3 0.0169, T4 0.0066, each still below that task's working threshold.)
+
+**Infrastructure.** Epochs are now stored as float32 and memory-mapped (`scripts/epoch_store.py`, `data/epoch_store/`; verified identical to the original loader), so two workers share the page cache and fit in memory.
+After the reboot CUDA works (RTX 4060 Laptop, torch 2.14 / CUDA 13.0). A REVE forward pass on the GPU matches the CPU embeddings: max relative difference 4.9e-7 in fp32 (stated tolerance 1e-3, test `test_gpu_matches_cpu`);
+the other three models differ by at most 1.5e-5. Gate 3P itself was run on CPU, before the GPU was available, and was not recomputed.
+
+**Documented exceptions to PASS:** criterion 1 (REVE/STEW/mean) as above; criterion 3 (BIOT, and CBraMod flat); 3 seeds; CBraMod 4.92M vs 4.0M (B13); CPU-only runs.
+
 ## Summary reading (applied as pre-registered; no tuning)
 - **Escalation, criterion 1: REVE on STEW with mean pooling, negative-control mean 0.553 (reps 0.51, 0.64, 0.51), above the 0.55 limit.** The excursion is one repetition
   (0.643). In that repetition 13 of 34 subjects had their labels flipped instead of about 17, and a classifier that learned the real signal then scores about
