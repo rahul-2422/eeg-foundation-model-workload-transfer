@@ -59,21 +59,35 @@ def control(cell, kind, unit):
                     pp = N.fit(Xtr, yp[tr], mode="erm", lr=hp[f], seed=f); acc[r, f] = score(yp[te], pp(Xte), np.unique(yp[tr]))[0]
         return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain())
     src, tgt = CE.P2[cell]; sd, td = CE.task(src), CE.task(tgt); Xs, ys, ss, rs = sd; Xt, yt, st, rt = td
-    tr = PC.cap_indices(ys, ss, None, seed, 0); Xtr = np.asarray(Xs[tr]); acc = np.zeros((REPS, len(np.unique(st))))
+    tr = PC.cap_indices(ys, ss, None, seed, 0); Xtr = np.asarray(Xs[tr]); str_ = ss[tr]; tsubs = list(np.unique(st)); acc = np.zeros((REPS, len(tsubs)))
     psk = [perm(src, r, sd) for r in range(REPS)]; ptk = [perm(tgt, r, td) for r in range(REPS)]; ysp = [a for a, _ in psk]; ytp = [a for a, _ in ptk]; flips = [(a[1], b[1]) for a, b in zip(psk, ptk)]
-    if kind == "fm":
-        fm = A.FM(unit, True, seed, "native"); fm.fit_norm(Xtr.astype(np.float64)); col = 1 if CE.PRIMARY_POOL[unit] == "flat" else 0; Etr = fm.embed(Xtr)[col]
-        Ete = {h: fm.embed(np.asarray(Xt[np.where(st == h)[0]]))[col] for h in np.unique(st)}
+    kv, how = PCL.method_parts(unit) if kind == "cls" else (unit, None)
+    fm_mode = kv in A.MODELS
+    rows_t = {h: np.where(st == h)[0] for h in tsubs}
+    if how == "ea": Xtr = PCL.aligned(Xtr, str_, src, how)
+    Ctr = PCL.covs_recentered(Xtr, str_, src) if how == "recenter" else None
+    if fm_mode:
+        fm = A.FM(kv, True, seed, "native"); scale = float(np.sqrt(np.mean(np.asarray(Xs[tr]).astype(np.float64) ** 2))) if how == "ea" else 1.0
+        fm.fit_norm((Xtr * scale).astype(np.float64)); col = 1 if CE.PRIMARY_POOL[kv] == "flat" else 0; Etr = fm.embed(Xtr * scale)[col]
+    Xte = {}
+    for h in tsubs:
+        x = np.asarray(Xt[rows_t[h]])
+        if how == "ea": x = PCL.aligned(x, st[rows_t[h]], tgt, how)
+        Xte[h] = x
+    if fm_mode: Ete = {h: fm.embed(Xte[h] * scale)[col] for h in tsubs}
+    if kind == "eegnet" and unit != "erm":
+        erm_lr = load_hp("eegnet", "erm", cell)[0]; Xunl = np.asarray(Xt[PC.cap_indices(yt, st, None, seed, 1)])
     for r in range(REPS):
         yp = ysp[r][tr]
-        if kind == "fm": mdl = fit_probe(Etr, yp, hp[0])
-        elif kind == "cls": mdl = PCL.View(PCL.method_parts(unit)[0], hp[0]).fit(Xtr, yp)
-        else: pp = N.fit(Xtr, yp, mode="erm", lr=hp[0], seed=r)
-        for i, h in enumerate(np.unique(st)):
-            rows = np.where(st == h)[0]; yh = ytp[r][rows]
-            if kind == "fm": acc[r, i] = score(yh, proba(mdl, Ete[h]), mdl[1].classes_)[0]
-            elif kind == "cls": acc[r, i] = score(yh, mdl.proba(np.asarray(Xt[rows])), mdl.classes)[0]
-            else: acc[r, i] = score(yh, pp(np.asarray(Xt[rows])), np.unique(yp))[0]
+        if fm_mode: mdl = fit_probe(Etr, yp, hp[0])
+        elif kind == "cls": mdl = PCL.View(kv, hp[0]).fit(Xtr, yp, Ctr)
+        elif unit == "erm": pp = N.fit(Xtr, yp, mode="erm", lr=hp[0], seed=r)
+        else: pp = N.fit(Xtr, yp, mode=unit, Xtgt=Xunl, lam=hp[0], lr=erm_lr, seed=r)
+        for i, h in enumerate(tsubs):
+            yh = ytp[r][rows_t[h]]
+            if fm_mode: acc[r, i] = score(yh, proba(mdl, Ete[h]), mdl[1].classes_)[0]
+            elif kind == "cls": acc[r, i] = score(yh, mdl.proba(Xte[h], PCL.covs_recentered(Xte[h], st[rows_t[h]], tgt) if how == "recenter" else None), mdl.classes)[0]
+            else: acc[r, i] = score(yh, pp(Xte[h]), np.unique(yp))[0]
     return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain())
 
 
