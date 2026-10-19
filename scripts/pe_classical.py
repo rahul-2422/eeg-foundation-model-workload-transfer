@@ -67,14 +67,13 @@ class View:
 
 
 def tune(kind, Xtr, ytr, subj_tr, val, Ctr=None):
-    if kind == "csp":
-        return 1.0
+    """-> (chosen C, best mean per-subject validation AUC). The validation AUC is also the view-selection criterion for 'the best classical view' in F1/F2 (source/training validation subjects only)."""
     isval = np.isin(subj_tr, list(val)); best, bestC = -1, CE.CGRID[0]
-    for C in CE.CGRID:
+    for C in ([1.0] if kind == "csp" else CE.CGRID):
         v = View(kind, C).fit(Xtr[~isval], ytr[~isval], None if Ctr is None else Ctr[~isval]); P = v.proba(Xtr[isval], None if Ctr is None else Ctr[isval])
         a = np.nanmean([score(ytr[isval][subj_tr[isval] == s], P[subj_tr[isval] == s], v.classes)[0] for s in val])
         if a > best + 1e-12: best, bestC = a, C
-    return bestC
+    return bestC, best
 
 
 def aligned(Xrows, subj_rows, t, how):
@@ -112,7 +111,7 @@ def run_key(cell, method, seed):
         for f, h in enumerate(subs): folds.append((t, t, PC.cap_indices(y, subj, h, seed, f), np.where(subj == h)[0], [h], 10_000 + 100 * seed + f))
     else:
         src, tgt = CE.P2[cell]; Xs, ys, ss, rs = CE.task(src); folds.append((src, tgt, PC.cap_indices(ys, ss, None, seed, 0), None, None, 20_000 + seed))
-    out = {"auc": [], "bacc": [], "C": [], "subjects": []}
+    out = {"auc": [], "bacc": [], "C": [], "subjects": [], "val": []}
     for (ts_, tt_, tr, te, hs, vseed) in folds:
         Xs, ys, ss, _ = CE.task(ts_); Xtr = np.asarray(Xs[tr]); ytr, str_ = ys[tr], ss[tr]
         val = CE.val_split(set(str_.tolist()), vseed)
@@ -124,7 +123,7 @@ def run_key(cell, method, seed):
             from pe_e1 import tune_C, fit_probe, proba
             C = tune_C(Etr, ytr, str_, val); mdl = fit_probe(Etr, ytr, C); classes = mdl[1].classes_
         else:
-            C = tune(kind, Xtr, ytr, str_, val, Ctr); mdl = View(kind, C).fit(Xtr, ytr, Ctr); classes = mdl.classes
+            C, vbest = tune(kind, Xtr, ytr, str_, val, Ctr); mdl = View(kind, C).fit(Xtr, ytr, Ctr); classes = mdl.classes; out["val"].append(vbest)
         targets = [(h, np.where(CE.task(tt_)[2] == h)[0]) for h in (hs if hs is not None else np.unique(CE.task(tt_)[2]))] if te is None else [(hs[0], te)]
         Xt_all, yt_all, st_all, _ = CE.task(tt_)
         for h, rows in targets:
