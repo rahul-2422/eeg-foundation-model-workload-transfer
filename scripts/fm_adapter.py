@@ -144,5 +144,21 @@ class FM:
         return np.concatenate(means).astype(np.float32), np.concatenate(flats).astype(np.float32)
 
 
+def embed_attn(self, x_volts_128, batch=512):
+    """REVE only (Phase E sensitivity): attention pooling of the last-layer tokens with the RELEASED pretrained query (cls_query_token), exactly braindecode's
+    _attention_pooling: softmax(q K^T / sqrt(512)) weighted sum. Returns (n, 512)."""
+    assert self.name == "reve" and self.pretrained, "attention pooling uses the released REVE query token"
+    q = self.model.cls_query_token.detach().to(self.device)
+    out = []
+    for i in range(0, len(x_volts_128), batch):
+        t = self.tokens(self.prepare(np.asarray(x_volts_128[i:i + batch], dtype=np.float64)))
+        w = torch.softmax(torch.matmul(q.expand(t.shape[0], -1, -1), t.transpose(1, 2)) / (t.shape[-1] ** 0.5), dim=-1)
+        out.append(torch.matmul(w, t).squeeze(1).cpu().numpy())
+    return np.concatenate(out).astype(np.float32)
+
+
+FM.embed_attn = torch.no_grad()(embed_attn)
+
+
 def param_count(name):
     return sum(p.numel() for p in build(name, pretrained=False).parameters())
