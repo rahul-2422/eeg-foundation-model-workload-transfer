@@ -3,17 +3,17 @@ import numpy as np
 from sklearn.metrics import roc_auc_score
 
 
-def balanced_flip_labels(y, subj, rng, dataset=None):
+def balanced_flip_labels(y, subj, rng, dataset=None, return_counts=False):
     """Binary labels: exactly floor(n/2) subjects (per dataset if `dataset` given: balanced within each dataset separately) have the two classes swapped
     for all their epochs. Returns the flipped label vector (applied to training AND test labels)."""
     y = np.asarray(y); subj = np.asarray(subj); yp = y.copy()
-    groups = [None] if dataset is None else sorted(set(dataset))
+    groups = [None] if dataset is None else sorted(set(dataset)); counts = {}
     for g in groups:
         sel = np.ones(len(y), bool) if g is None else (np.asarray(dataset) == g)
         subs = np.unique(subj[sel]); flip = rng.permutation(subs)[: len(subs) // 2]
         m = sel & np.isin(subj, flip)
-        yp[m] = 1 - y[m]
-    return yp
+        yp[m] = 1 - y[m]; counts[g] = (int(len(flip)), int(len(subs)))
+    return (yp, counts) if return_counts else yp
 
 
 def within_subject_perm(y, subj, rec, rng):

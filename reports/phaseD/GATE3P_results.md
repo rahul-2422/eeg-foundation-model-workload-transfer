@@ -35,6 +35,9 @@ the other three models differ by at most 1.5e-5. Gate 3P itself was run on CPU, 
 
 **Documented exceptions to PASS:** criterion 1 (REVE/STEW/mean) as above; criterion 3 (BIOT, and CBraMod flat); 3 seeds; CBraMod 4.92M vs 4.0M (B13); CPU-only runs.
 
+## Dated note (2026-10-18): solver tolerance and the flat-pooling AUCs
+The flat (token-flatten) pooling AUCs in this document came from sklearn's default, early-stopped L-BFGS solver (about 15 iterations when features outnumber samples). Measured on STEW REVE-flat folds, the converged solution changes fold AUCs (for example 0.632 vs 0.693, 0.762 vs 0.823; `reports/phaseE/PHASE_E_implementation_notes.md`, item 1). **The Gate 3P verdict is unchanged.** No Phase E claim may rest on a direct comparison with these flat-pooling numbers.
+
 ## Summary reading (applied as pre-registered; no tuning)
 - **Escalation, criterion 1: REVE on STEW with mean pooling, negative-control mean 0.553 (reps 0.51, 0.64, 0.51), above the 0.55 limit.** The excursion is one repetition
   (0.643). In that repetition 13 of 34 subjects had their labels flipped instead of about 17, and a classifier that learned the real signal then scores about

@@ -15,7 +15,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(__file__))
-import fm_adapter as A, pe_a1, pe_cells as CE, pe_common as PC
+import fm_adapter as A, pe_a1, pe_cells as CE, pe_common as PC, pe_lr
 from pe_e1 import score, OUT, NSEEDS
 from stage1_classify_gate2p import spectral_features
 
@@ -52,7 +52,7 @@ class View:
         elif k == "riem":
             Cv = Ctr_unit if Ctr_unit is not None else Covariances(estimator="oas").transform(Xtr)
             self.ts = TangentSpace().fit(Cv); F = self.ts.transform(Cv); self.sc = StandardScaler().fit(F)
-            self.clf = LogisticRegression(C=self.C, max_iter=20000, tol=1e-8, class_weight="balanced").fit(self.sc.transform(F), ytr)
+            self.clf = pe_lr.fit_lr(pe_lr.new_lr(self.C), self.sc.transform(F), ytr, "riem")
         else:
             self.csp = CSP(n_components=6, log=True).fit(Xtr, ytr); self.clf = LinearDiscriminantAnalysis().fit(self.csp.transform(Xtr), ytr)
         return self
@@ -134,7 +134,9 @@ def run_key(cell, method, seed):
             else:
                 P = mdl.proba(Xte, covs_recentered(Xte, sh, tt_) if how == "recenter" else None)
             a, b = score(yt_all[rows], P, classes); out["auc"].append(a); out["bacc"].append(b); out["C"].append(C); out["subjects"].append(h)
-    return {k: (np.array(v) if k != "subjects" else v) for k, v in out.items()}
+    res = {k: (np.array(v) if k != "subjects" else v) for k, v in out.items()}
+    res["_fitlog"] = pe_lr.drain()
+    return res
 
 
 if __name__ == "__main__":

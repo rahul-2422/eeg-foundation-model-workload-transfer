@@ -6,7 +6,7 @@ import numpy as np
 import torch
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(__file__))
-import fm_adapter as A, pe_cells as CE, pe_common as PC, pe_classical as PCL, pe_nets as N
+import fm_adapter as A, pe_cells as CE, pe_common as PC, pe_classical as PCL, pe_nets as N, pe_lr
 from pe_e1 import score, fit_probe, proba, OUT
 
 REPS = int(os.environ.get("REPS", "20"))
@@ -15,7 +15,9 @@ REPS = int(os.environ.get("REPS", "20"))
 def perm(t, rep, task_data):
     X, y, subj, rec = task_data
     rng = np.random.default_rng(7000 + rep)
-    return PC.within_subject_perm(y, subj, rec, rng) if t in ("T1", "T4") else PC.balanced_flip_labels(y, subj, rng)
+    if t in ("T1", "T4"):
+        return PC.within_subject_perm(y, subj, rec, rng), {"within-subject": (len(np.unique(subj)), len(np.unique(subj)))}
+    return PC.balanced_flip_labels(y, subj, rng, return_counts=True)
 
 
 def load_hp(kind, unit, cell):
@@ -41,7 +43,7 @@ def control(cell, kind, unit):
     hp = load_hp(kind, unit, cell); seed = 0
     if cell in CE.P1:
         t = CE.P1[cell]; td = CE.task(t); X, y, subj, rec = td; subs = list(np.unique(subj))
-        yps = [perm(t, r, td) for r in range(REPS)]; acc = np.zeros((REPS, len(subs)))
+        pk = [perm(t, r, td) for r in range(REPS)]; yps = [a for a, _ in pk]; flips = [c for _, c in pk]; acc = np.zeros((REPS, len(subs)))
         fm = A.FM(unit, True, seed, "native") if kind == "fm" else None
         for f, h in enumerate(subs):
             tr, te = PC.cap_indices(y, subj, h, seed, f), np.where(subj == h)[0]; Xtr, Xte = np.asarray(X[tr]), np.asarray(X[te])
@@ -55,10 +57,10 @@ def control(cell, kind, unit):
                     v = PCL.View(PCL.method_parts(unit)[0], hp[f]).fit(Xtr, yp[tr]); acc[r, f] = score(yp[te], v.proba(Xte), v.classes)[0]
                 else:
                     pp = N.fit(Xtr, yp[tr], mode="erm", lr=hp[f], seed=f); acc[r, f] = score(yp[te], pp(Xte), np.unique(yp[tr]))[0]
-        return np.nanmean(acc, 1)
+        return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain())
     src, tgt = CE.P2[cell]; sd, td = CE.task(src), CE.task(tgt); Xs, ys, ss, rs = sd; Xt, yt, st, rt = td
     tr = PC.cap_indices(ys, ss, None, seed, 0); Xtr = np.asarray(Xs[tr]); acc = np.zeros((REPS, len(np.unique(st))))
-    ysp = [perm(src, r, sd) for r in range(REPS)]; ytp = [perm(tgt, r, td) for r in range(REPS)]
+    psk = [perm(src, r, sd) for r in range(REPS)]; ptk = [perm(tgt, r, td) for r in range(REPS)]; ysp = [a for a, _ in psk]; ytp = [a for a, _ in ptk]; flips = [(a[1], b[1]) for a, b in zip(psk, ptk)]
     if kind == "fm":
         fm = A.FM(unit, True, seed, "native"); fm.fit_norm(Xtr.astype(np.float64)); col = 1 if CE.PRIMARY_POOL[unit] == "flat" else 0; Etr = fm.embed(Xtr)[col]
         Ete = {h: fm.embed(np.asarray(Xt[np.where(st == h)[0]]))[col] for h in np.unique(st)}
@@ -72,7 +74,7 @@ def control(cell, kind, unit):
             if kind == "fm": acc[r, i] = score(yh, proba(mdl, Ete[h]), mdl[1].classes_)[0]
             elif kind == "cls": acc[r, i] = score(yh, mdl.proba(np.asarray(Xt[rows])), mdl.classes)[0]
             else: acc[r, i] = score(yh, pp(np.asarray(Xt[rows])), np.unique(yp))[0]
-    return np.nanmean(acc, 1)
+    return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain())
 
 
 if __name__ == "__main__":
@@ -88,4 +90,4 @@ if __name__ == "__main__":
             except KeyError as e:
                 print(key, "skipped (no main result yet)", e); continue
             pickle.dump(done, open(path + ".tmp", "wb")); os.replace(path + ".tmp", path)
-            print(key, "done in %.0fs  mean %.3f  rep SD %.3f  |mean-0.5| %.3f %s" % (time.time() - t0, done[key].mean(), done[key].std(ddof=1), abs(done[key].mean() - 0.5), "CROSS" if abs(done[key].mean() - 0.5) > 0.03 else ""), flush=True)
+            r = done[key]["reps"]; print(key, "done in %.0fs  mean %.3f  rep SD %.3f  |mean-0.5| %.3f %s" % (time.time() - t0, r.mean(), r.std(ddof=1), abs(r.mean() - 0.5), "CROSS" if abs(r.mean() - 0.5) > 0.03 else ""), flush=True)

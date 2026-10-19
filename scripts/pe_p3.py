@@ -9,7 +9,7 @@ import torch
 from sklearn.preprocessing import StandardScaler
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(__file__))
-import fm_adapter as A, pe_cells as CE, pe_common as PC
+import fm_adapter as A, pe_cells as CE, pe_common as PC, pe_lr
 from pe_e1 import score, fit_probe, tune_C, OUT, NSEEDS
 
 KS = [5, 10, 20, 50]
@@ -22,12 +22,14 @@ def adapt(W0, b0, Es, ys_idx, Ca, k):
     cnt = np.bincount(ys_idx, minlength=k); s = torch.as_tensor(len(ys_idx) / (k * np.maximum(cnt, 1)), dtype=torch.float64)[y]
     W0t = torch.as_tensor(W0, dtype=torch.float64); W = W0t.clone().requires_grad_(True); b = torch.as_tensor(b0, dtype=torch.float64).clone().requires_grad_(True)
     ysign = (2 * y - 1).to(torch.float64)
-    opt = torch.optim.LBFGS([W, b], lr=1.0, max_iter=500, history_size=20, tolerance_grad=1e-9, line_search_fn="strong_wolfe")
+    MAXIT = 2000
+    opt = torch.optim.LBFGS([W, b], lr=1.0, max_iter=MAXIT, history_size=20, tolerance_grad=1e-9, line_search_fn="strong_wolfe")
     def closure():
         opt.zero_grad(); z = X @ W + b
         loss = (s * torch.nn.functional.softplus(-ysign * z[:, 0])).sum() if k == 2 else (s * (torch.logsumexp(z, 1) - z.gather(1, y[:, None])[:, 0])).sum()
         obj = Ca * loss + 0.5 * ((W - W0t) ** 2).sum(); obj.backward(); return obj
     opt.step(closure)
+    n_it = opt.state[opt._params[0]]["n_iter"]; pe_lr.log_external("adapter", n_it, n_it < MAXIT, f"hit max_iter {MAXIT}")
     return W.detach().numpy(), b.detach().numpy()
 
 
@@ -94,7 +96,9 @@ def run_key(cell, model, init, seed, e1):
                 Wt, bt = adapt(np.zeros_like(W0), np.zeros_like(b0), sc.transform(E[s_i]), np.searchsorted(classes, yh[s_i]), bestCa, k)
                 res[sp][kk]["adapt"].append(score(yh[q], Pq(W, b), classes)[0]); res[sp][kk]["exch"].append(score(yh[q], Pq(Wo, bo), classes)[0]); res[sp][kk]["tonly"].append(score(yh[q], Pq(Wt, bt), classes)[0])
         if f + 1 < len(tsubs): emb_cache.pop(h, None)
-    return {sp: {kk: {n: np.array(v) for n, v in d.items()} for kk, d in kd.items()} for sp, kd in res.items()}
+    out = {sp: {kk: {n: np.array(v) for n, v in d.items()} for kk, d in kd.items()} for sp, kd in res.items()}
+    out["_fitlog"] = pe_lr.drain()
+    return out
 
 
 if __name__ == "__main__":

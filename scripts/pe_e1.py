@@ -10,16 +10,16 @@ from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(__file__))
-import fm_adapter as A, pe_cells as CE, pe_common as PC
+import fm_adapter as A, pe_cells as CE, pe_common as PC, pe_lr
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "reports", "phaseE")
 NSEEDS = int(os.environ.get("NSEEDS", "3"))
 
 
-def fit_probe(Etr, ytr, C, clf=None):
+def fit_probe(Etr, ytr, C, clf=None, tag="refit"):
     sc = StandardScaler().fit(Etr)
-    clf = LogisticRegression(C=C, max_iter=20000, tol=1e-8, class_weight="balanced") if clf is None else clf
-    clf.fit(sc.transform(Etr), ytr)
+    clf = pe_lr.new_lr(C) if clf is None else clf
+    pe_lr.fit_lr(clf, sc.transform(Etr), ytr, tag)
     return sc, clf
 
 
@@ -41,9 +41,9 @@ def tune_C(Etr, ytr, subj_tr, val_subjects):
     """Fit on the non-validation training subjects for each C (ascending, warm-started), pick the C with the best mean per-subject validation AUC."""
     isval = np.isin(subj_tr, list(val_subjects)); classes = np.unique(ytr)
     sc = StandardScaler().fit(Etr[~isval]); A_, B_ = sc.transform(Etr[~isval]), sc.transform(Etr[isval])
-    clf = LogisticRegression(C=CE.CGRID[0], max_iter=20000, tol=1e-8, class_weight="balanced", warm_start=True); best, bestC = -1, CE.CGRID[0]
+    clf = pe_lr.new_lr(CE.CGRID[0], warm_start=True); best, bestC = -1, CE.CGRID[0]
     for C in CE.CGRID:
-        clf.set_params(C=C); clf.fit(A_, ytr[~isval]); P = clf.predict_proba(B_)
+        clf.set_params(C=C); pe_lr.fit_lr(clf, A_, ytr[~isval], f"tune C={C}"); P = clf.predict_proba(B_)
         a = np.nanmean([score(ytr[isval][subj_tr[isval] == s], P[subj_tr[isval] == s], clf.classes_)[0] for s in val_subjects])
         if a > best + 1e-12:
             best, bestC = a, C
@@ -97,7 +97,9 @@ def run_key(cell, model, init, seed):
                 Ete = (En_te if scheme == "native" else Ez_te)[pl]; mdl = models[name]
                 auc, bacc = score(yt[te], proba(mdl, Ete), mdl[1].classes_)
                 res[name]["auc"].append(auc); res[name]["bacc"].append(bacc); res[name]["C"].append(C); res[name]["subjects"].append(h)
-    return {k: {kk: np.array(vv) if kk != "subjects" else vv for kk, vv in v.items()} for k, v in res.items()}
+    out = {k: {kk: np.array(vv) if kk != "subjects" else vv for kk, vv in v.items()} for k, v in res.items()}
+    out["_fitlog"] = pe_lr.drain()
+    return out
 
 
 if __name__ == "__main__":
@@ -114,4 +116,4 @@ if __name__ == "__main__":
                         continue
                     t0 = time.time(); done[key] = run_key(*key)
                     pickle.dump(done, open(path + ".tmp", "wb")); os.replace(path + ".tmp", path)
-                    r = done[key]["prim"]; print(f"{key} done in {time.time()-t0:.0f}s  primary AUC {np.nanmean(r['auc']):.3f}  C chosen {sorted(set(r['C'].tolist()))}", flush=True)
+                    r = done[key]["prim"]; fl = done[key]["_fitlog"]; print(f"{key} done in {time.time()-t0:.0f}s  primary AUC {np.nanmean(r['auc']):.3f}  C chosen {sorted(set(r['C'].tolist()))}  fits {fl['n_fits']} max iter {fl['max_iter_seen']} non-converged {fl['n_nonconverged']}", flush=True)
