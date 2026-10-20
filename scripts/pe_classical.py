@@ -21,6 +21,7 @@ from stage1_classify_gate2p import spectral_features
 
 CACHE = os.path.join(os.path.dirname(__file__), "..", "data", "pe_cache"); os.makedirs(CACHE, exist_ok=True)
 _unit = {}
+CSP_FALLBACKS = []
 
 
 def unit_transforms(t):
@@ -54,7 +55,11 @@ class View:
             self.ts = TangentSpace().fit(Cv); F = self.ts.transform(Cv); self.sc = StandardScaler().fit(F)
             self.clf = pe_lr.fit_lr(pe_lr.new_lr(self.C), self.sc.transform(F), ytr, "riem")
         else:
-            self.csp = CSP(n_components=6, log=True).fit(Xtr, ytr); self.clf = LinearDiscriminantAnalysis().fit(self.csp.transform(Xtr), ytr)
+            try:
+                self.csp = CSP(n_components=6, log=True).fit(Xtr, ytr)
+            except np.linalg.LinAlgError:                      # class covariance numerically singular (rank-deficient after average reference): tiny diagonal loading, counted and logged
+                CSP_FALLBACKS.append(1); self.csp = CSP(n_components=6, log=True, reg=1e-6).fit(Xtr, ytr)
+            self.clf = LinearDiscriminantAnalysis().fit(self.csp.transform(Xtr), ytr)
         return self
 
     def proba(self, Xte, Cte=None):
@@ -135,7 +140,7 @@ def run_key(cell, method, seed):
                 P = mdl.proba(Xte, covs_recentered(Xte, sh, tt_) if how == "recenter" else None)
             a, b = score(yt_all[rows], P, classes); out["auc"].append(a); out["bacc"].append(b); out["C"].append(C); out["subjects"].append(h)
     res = {k: (np.array(v) if k != "subjects" else v) for k, v in out.items()}
-    res["_fitlog"] = pe_lr.drain()
+    res["_fitlog"] = pe_lr.drain(); res["_csp_fallbacks"] = len(CSP_FALLBACKS); CSP_FALLBACKS.clear()
     return res
 
 

@@ -7,6 +7,7 @@ PY=.venv/bin/python3; CELLS=C1,C2,D1,D2,C3,C4,S1,S2,S3,S4; L=reports/phaseE
 stamp() { echo "[$(date '+%F %T')] $*" | tee -a $L/pipeline.log; }
 need() { $PY scripts/pe_check_complete.py $1 | tee -a $L/pipeline.log; [ ${PIPESTATUS[0]} -eq 0 ] || { stamp "STOP: stage $1 incomplete or non-converged; not continuing"; exit 1; }; }
 while pgrep -f "scripts/pe_e1.py" >/dev/null; do sleep 60; done; need e1
+while pgrep -f "scripts/pe_classical.py|scripts/pe_eegnet.py" >/dev/null; do sleep 60; done
 stamp "stage 3: classical + A1 (A) || EEGNet ERM/CORAL/DANN (B)"
 $PY scripts/pe_classical.py wA spectral,riem,csp,ea_riem,ea_csp,recenter_riem,ea_labram,ea_cbramod,ea_biot,ea_reve $CELLS >> $L/classical_wA.log 2>&1 & P1=$!
 $PY scripts/pe_eegnet.py wB erm,coral,dann $CELLS >> $L/eegnet_wB.log 2>&1 & P2=$!

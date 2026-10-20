@@ -40,7 +40,7 @@ def load_hp(kind, unit, cell):
 
 
 def control(cell, kind, unit):
-    hp = load_hp(kind, unit, cell); seed = 0
+    hp = load_hp(kind, unit, cell); seed = 0; PCL.CSP_FALLBACKS.clear()
     if cell in CE.P1:
         t = CE.P1[cell]; td = CE.task(t); X, y, subj, rec = td; subs = list(np.unique(subj))
         pk = [perm(t, r, td) for r in range(REPS)]; yps = [a for a, _ in pk]; flips = [c for _, c in pk]; acc = np.zeros((REPS, len(subs)))
@@ -57,7 +57,7 @@ def control(cell, kind, unit):
                     v = PCL.View(PCL.method_parts(unit)[0], hp[f]).fit(Xtr, yp[tr]); acc[r, f] = score(yp[te], v.proba(Xte), v.classes)[0]
                 else:
                     pp = N.fit(Xtr, yp[tr], mode="erm", lr=hp[f], seed=f); acc[r, f] = score(yp[te], pp(Xte), np.unique(yp[tr]))[0]
-        return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain())
+        return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain(), csp_fallbacks=len(PCL.CSP_FALLBACKS))
     src, tgt = CE.P2[cell]; sd, td = CE.task(src), CE.task(tgt); Xs, ys, ss, rs = sd; Xt, yt, st, rt = td
     tr = PC.cap_indices(ys, ss, None, seed, 0); Xtr = np.asarray(Xs[tr]); str_ = ss[tr]; tsubs = list(np.unique(st)); acc = np.zeros((REPS, len(tsubs)))
     psk = [perm(src, r, sd) for r in range(REPS)]; ptk = [perm(tgt, r, td) for r in range(REPS)]; ysp = [a for a, _ in psk]; ytp = [a for a, _ in ptk]; flips = [(a[1], b[1]) for a, b in zip(psk, ptk)]
@@ -88,7 +88,7 @@ def control(cell, kind, unit):
             if fm_mode: acc[r, i] = score(yh, proba(mdl, Ete[h]), mdl[1].classes_)[0]
             elif kind == "cls": acc[r, i] = score(yh, mdl.proba(Xte[h], PCL.covs_recentered(Xte[h], st[rows_t[h]], tgt) if how == "recenter" else None), mdl.classes)[0]
             else: acc[r, i] = score(yh, pp(Xte[h]), np.unique(yp))[0]
-    return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain())
+    return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain(), csp_fallbacks=len(PCL.CSP_FALLBACKS))
 
 
 if __name__ == "__main__":
