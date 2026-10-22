@@ -21,6 +21,8 @@ $PY scripts/pe_controls.py cls cls:spectral,cls:riem,cls:csp,cls:ea_riem,cls:ea_
 $PY scripts/pe_controls.py eegnet eegnet:erm,eegnet:coral,eegnet:dann $CELLS >> $L/controls_eegnet.log 2>&1 & P2=$!
 wait $P1; wait $P2; need controls_other
 stamp "stage 6: E3/F6 GPU fine-tuning pilot, then the exploratory midline check (workers idle)"
+rm -f $L/E3_pilot.md
 $PY scripts/pe_ft_pilot.py >> $L/pilot.log 2>&1
-$PY scripts/ds003838_midline_check.py >> $L/midline_check.log 2>&1
+[ "$(grep -c '^| \(labram\|cbramod\|biot\|reve\) | \(lora\|full\) |' $L/E3_pilot.md 2>/dev/null)" = 8 ] || { stamp "STOP: pilot did not produce the expected 8 rows in E3_pilot.md (see pilot.log); not complete"; exit 1; }
+$PY scripts/ds003838_midline_check.py >> $L/midline_check.log 2>&1 || { stamp "STOP: midline check failed (see midline_check.log); not complete"; exit 1; }
 stamp "PIPELINE COMPLETE: stop before E3"

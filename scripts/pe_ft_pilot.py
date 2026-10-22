@@ -12,21 +12,26 @@ from pe_e1 import score
 DEV = torch.device("cuda")
 
 
-class LoRALinear(nn.Module):
-    def __init__(self, base, r=4, alpha=8):
+class _LoRAParam(nn.Module):
+    """weight -> weight + (alpha/r) * B @ A, applied through torch parametrization: every access to `layer.weight` (module forward OR a direct F.linear(x, layer.weight)
+    as braindecode's LaBraM does for qkv) sees the adapted weight, so the LoRA update is never silently skipped."""
+    def __init__(self, in_f, out_f, r=4, alpha=8):
         super().__init__()
-        self.base = base; self.A = nn.Parameter(torch.randn(r, base.in_features) * 0.01); self.B = nn.Parameter(torch.zeros(base.out_features, r)); self.s = alpha / r
-        for p in base.parameters(): p.requires_grad_(False)
+        self.A = nn.Parameter(torch.randn(r, in_f) * 0.01); self.B = nn.Parameter(torch.zeros(out_f, r)); self.s = alpha / r
 
-    def forward(self, x):
-        return self.base(x) + self.s * (x @ self.A.T) @ self.B.T
+    def forward(self, W):
+        return W + self.s * (self.B @ self.A)
 
 
 def add_lora(module, r=4, alpha=8):
     n = 0
     for name, child in list(module.named_children()):
-        if isinstance(child, nn.Linear) and not name.startswith("final"):
-            setattr(module, name, LoRALinear(child, r, alpha)); n += 1
+        if name.startswith("final"):   # released classifier heads are replaced by our own head: no adapters there
+            continue
+        if isinstance(child, nn.Linear):
+            child.weight.requires_grad_(False)
+            if child.bias is not None: child.bias.requires_grad_(False)
+            nn.utils.parametrize.register_parametrization(child, "weight", _LoRAParam(child.in_features, child.out_features, r, alpha).to(child.weight.device)); n += 1
         else:
             n += add_lora(child, r, alpha)
     return n
@@ -45,6 +50,7 @@ def pilot(model, mode, steps=40, batch=64):
     net = fm.model
     for p in net.parameters(): p.requires_grad_(mode == "full")
     nl = add_lora(net) if mode == "lora" else 0
+    if mode == "lora": assert sum(p.numel() for n_, p in net.named_parameters() if p.requires_grad and (n_.endswith(".A") or n_.endswith(".B"))) > 0
     net.to(DEV)
     D = tokens_grad(fm, P[:2]).shape[-1]; head = nn.Linear(D, 3).to(DEV)
     params = [p for p in net.parameters() if p.requires_grad] + list(head.parameters())
