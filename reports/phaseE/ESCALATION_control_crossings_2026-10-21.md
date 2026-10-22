@@ -12,3 +12,9 @@ Per-repetition subject-mean AUC (20): 0.492, 0.397, 0.442, 0.516, 0.567, 0.444, 
 Flip counts per dataset: STEW 17 of 34 subjects flipped in every repetition.
 
 Context (descriptive): both crossings are below 0.5 and both are in D2. The next largest deviations are D2 LaBraM 0.0258, S3 CSP 0.0197, C1 CSP 0.0194 and D2 BIOT 0.0191; the other D2 units are 0.4966 (Riemannian), 0.4906 (EEGNet), 0.4995 (CBraMod) and 0.4896 (REVE). All other 96 units are within 0.03. The two crossing units have the largest repetition SDs among the D2 units (0.050 and 0.059).
+
+## Dated decision and diagnosis (2026-10-22; my decision). Frozen results above stay as recorded; nothing here edits them.
+- **The escalation is recorded as fired** (2 of 98 cells).
+- **Diagnosis (mine, sources not re-checked):** the crossings match the design-analysis mismatch described by Görgen et al. 2018 and the distributional bias described by Austin, Pe'er and Korem 2024. With exactly balanced flips (17 of 34 subjects) every leave-one-subject-out training fold has the held-out subject's own flip state in the minority, which biases a strong-signal control below 0.5. The two crossing units (D2 spectral, D2 CSP) are strong-signal units on a strong-signal cell, and both lie below 0.5, as this mechanism predicts.
+- **Supplementary rebalanced control:** added after the escalation as a dated amendment, `AMENDMENT_rebalanced_control_2026-10-22.md` (fixed decision rule written before it was run).
+- **Approval rule from now on:** a frozen escalation trigger is cleared only by my explicit written approval; silence is not approval (`PHASE_E_implementation_notes.md` item 16). The pipeline was restarted at 16:55 on Oct 20 without that approval (recorded in `PROGRESS.md`).
