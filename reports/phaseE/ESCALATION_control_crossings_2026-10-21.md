@@ -1,0 +1,14 @@
+# Escalation: negative-control crossings (2026-10-21). The frozen rule fired: 2 crossings out of 98 cells. Nothing was changed.
+
+Rule (`PHASE_E_prereg.md` Sections 6 and 10, `PHASE_E_implementation_notes.md` item 11): descriptive criterion |mean of repetition means - 0.5| <= 0.03 with >= 20 balanced-flip repetitions; 2 or more crossings across the 98 cells escalates, and the report then lists each crossing cell's per-repetition values, SD and flip counts per dataset, and stops. No p-values or percentiles are computed from balanced flips.
+All 98 control units are present (40 FM, 44 classical/A1, 14 EEGNet); 0 non-converged fits, 0 retries.
+
+**Crossing 1: D2 (STEW rest vs SIMKAP, within-dataset), spectral view (RBF-SVM).** Mean 0.4666 (|mean - 0.5| = 0.0334), repetition SD 0.0503, min 0.352, max 0.541.
+Per-repetition subject-mean AUC (20): 0.485, 0.490, 0.480, 0.430, 0.521, 0.393, 0.438, 0.496, 0.477, 0.454, 0.432, 0.421, 0.407, 0.516, 0.352, 0.512, 0.455, 0.541, 0.522, 0.512.
+Flip counts per dataset: STEW 17 of 34 subjects flipped in every repetition (balanced; single dataset).
+
+**Crossing 2: D2, CSP + LDA.** Mean 0.4685 (|mean - 0.5| = 0.0315), repetition SD 0.0590, min 0.372, max 0.567. This control unit contains 2 CSP numerical-fallback fits (item 15).
+Per-repetition subject-mean AUC (20): 0.492, 0.397, 0.442, 0.516, 0.567, 0.444, 0.519, 0.493, 0.414, 0.387, 0.424, 0.447, 0.432, 0.548, 0.525, 0.518, 0.427, 0.555, 0.452, 0.372.
+Flip counts per dataset: STEW 17 of 34 subjects flipped in every repetition.
+
+Context (descriptive): both crossings are below 0.5 and both are in D2. The next largest deviations are D2 LaBraM 0.0258, S3 CSP 0.0197, C1 CSP 0.0194 and D2 BIOT 0.0191; the other D2 units are 0.4966 (Riemannian), 0.4906 (EEGNet), 0.4995 (CBraMod) and 0.4896 (REVE). All other 96 units are within 0.03. The two crossing units have the largest repetition SDs among the D2 units (0.050 and 0.059).
