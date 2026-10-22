@@ -10,6 +10,7 @@ import fm_adapter as A, pe_cells as CE, pe_common as PC, pe_classical as PCL, pe
 from pe_e1 import score, fit_probe, proba, OUT
 
 REPS = int(os.environ.get("REPS", "20"))
+REBAL = os.environ.get("REBAL") == "1"   # supplementary rebalanced control (AMENDMENT_rebalanced_control_2026-10-22.md): D1 and D2 only
 
 
 def perm(t, rep, task_data):
@@ -50,13 +51,20 @@ def control(cell, kind, unit):
             if kind == "fm":
                 fm.fit_norm(Xtr.astype(np.float64)); col = 1 if CE.PRIMARY_POOL[unit] == "flat" else 0; Etr, Ete = fm.embed(Xtr)[col], fm.embed(Xte)[col]
             for r in range(REPS):
-                yp = yps[r]
+                yp = yps[r]; keep = np.ones(len(tr), bool); ntr = len(tr)
+                if REBAL:   # remove, at random, the minimum number of majority-flip-state TRAINING subjects so that flipped and unflipped training subjects are equal in number
+                    flipped = {s_: bool((yp[subj == s_] != y[subj == s_]).any()) for s_ in set(subj[tr].tolist())}
+                    fl = [s_ for s_, v_ in flipped.items() if v_]; un = [s_ for s_, v_ in flipped.items() if not v_]
+                    big, k_rm = (fl, len(fl) - len(un)) if len(fl) > len(un) else (un, len(un) - len(fl))
+                    if k_rm > 0:
+                        rmv = np.random.default_rng([r, f, 4242]).choice(sorted(big), k_rm, replace=False); keep = ~np.isin(subj[tr], rmv)
+                trk = tr[keep]
                 if kind == "fm":
-                    mdl = fit_probe(Etr, yp[tr], hp[f]); acc[r, f] = score(yp[te], proba(mdl, Ete), mdl[1].classes_)[0]
+                    mdl = fit_probe(Etr[keep], yp[trk], hp[f]); acc[r, f] = score(yp[te], proba(mdl, Ete), mdl[1].classes_)[0]
                 elif kind == "cls":
-                    v = PCL.View(PCL.method_parts(unit)[0], hp[f]).fit(Xtr, yp[tr]); acc[r, f] = score(yp[te], v.proba(Xte), v.classes)[0]
+                    v = PCL.View(PCL.method_parts(unit)[0], hp[f]).fit(Xtr[keep], yp[trk]); acc[r, f] = score(yp[te], v.proba(Xte), v.classes)[0]
                 else:
-                    pp = N.fit(Xtr, yp[tr], mode="erm", lr=hp[f], seed=f); acc[r, f] = score(yp[te], pp(Xte), np.unique(yp[tr]))[0]
+                    pp = N.fit(Xtr[keep], yp[trk], mode="erm", lr=hp[f], seed=f); acc[r, f] = score(yp[te], pp(Xte), np.unique(yp[trk]))[0]
         return dict(reps=np.nanmean(acc, 1), flips=flips, fitlog=pe_lr.drain(), csp_fallbacks=len(PCL.CSP_FALLBACKS))
     src, tgt = CE.P2[cell]; sd, td = CE.task(src), CE.task(tgt); Xs, ys, ss, rs = sd; Xt, yt, st, rt = td
     tr = PC.cap_indices(ys, ss, None, seed, 0); Xtr = np.asarray(Xs[tr]); str_ = ss[tr]; tsubs = list(np.unique(st)); acc = np.zeros((REPS, len(tsubs)))
@@ -94,7 +102,7 @@ def control(cell, kind, unit):
 if __name__ == "__main__":
     torch.set_num_threads(int(os.environ.get("THREADS", "6")))
     tag, units = sys.argv[1], sys.argv[2].split(","); cells = sys.argv[3].split(",") if len(sys.argv) > 3 else CE.ALL_CELLS
-    path = os.path.join(OUT, f"controls_{tag}.pkl"); done = pickle.load(open(path, "rb")) if os.path.exists(path) else {}
+    path = os.path.join(OUT, f"{'rebalanced' if REBAL else 'controls'}_{tag}.pkl"); done = pickle.load(open(path, "rb")) if os.path.exists(path) else {}
     for cell in cells:
         for u in units:
             kind, name = u.split(":"); key = (cell, kind, name)
