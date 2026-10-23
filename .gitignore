@@ -8,3 +8,8 @@ results/*.png
 results/*.csv
 .ipynb_checkpoints/
 *.egg-info/
+
+
+# local scratch outputs
+*.tmp
+*.tmp.npz
