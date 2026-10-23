@@ -49,7 +49,7 @@ def main():
         lines = [f"# E3 cost projection (auto, {time.strftime('%F %T')})", "", f"Expected total F5 by the item 17 formula: {total_exp / 3600:.1f} GPU-h (trigger 100). Measured so far: {meas_all / 3600:.2f} worker-hours over {sum(b['n'] for b in blocks.values())} groups.", ""]
         lines += ["| block | groups | measured h | expected h | ratio |", "|---|---|---|---|---|"]
         for (m, i), b in sorted(blocks.items()): lines.append(f"| {m}:{i} | {b['n']}/{PER_BLOCK} | {b['meas'] / 3600:.2f} | {b['exp'] / 3600:.2f} | {b['meas'] / max(b['exp'], 1e-9):.2f} |")
-        if blocks:
+        if blocks and exp_all > 0:
             fi = meas_all / max(exp_all, 1e-9); lines += ["", f"Indicative projection (all completed groups, ratio {fi:.3f}): **{fi * total_exp / 3600:.1f} GPU-h**."]
         stop = None
         if done_blocks:
@@ -70,7 +70,7 @@ def main():
                 open(os.path.join(OUT, "e3_ks6.txt"), "w").write("10,50"); lines.append("**Registered rule applied: k reduced to {0, 10, 50} for all remaining F6 runs** (item 17 d).")
                 open(os.path.join(OUT, "e3_projection.log"), "a").write(f"{time.strftime('%F %T')} F6 projection {proj6:.1f} GPU-h > 40: k reduced to 10,50\n")
         open(os.path.join(OUT, "E3_projection.md"), "w").write("\n".join(lines) + "\n")
-        open(os.path.join(OUT, "e3_projection.log"), "a").write(f"{time.strftime('%F %T')} F5 groups {sum(b['n'] for b in blocks.values())} measured {meas_all / 3600:.2f} h" + (f" indicative {fi * total_exp / 3600:.1f} h" if blocks else "") + "\n")
+        open(os.path.join(OUT, "e3_projection.log"), "a").write(f"{time.strftime('%F %T')} F5 groups {sum(b['n'] for b in blocks.values())} measured {meas_all / 3600:.2f} h" + (f" indicative {fi * total_exp / 3600:.1f} h" if blocks and exp_all > 0 else "") + "\n")
         if stop and not os.path.exists(os.path.join(OUT, "E3_STOP")):
             open(os.path.join(OUT, "E3_STOP"), "w").write(f"{time.strftime('%F %T')} {stop}\n")
             open(os.path.join(OUT, "ESCALATION_e3_cost.md"), "w").write(f"# Escalation: E3 cost trigger ({time.strftime('%F')})\n\n{stop}.\n\nAll workers stop at their next save. Nothing was trimmed. Awaiting my written decision (item 16).\n")
