@@ -26,10 +26,15 @@ def load(pat):
     return d
 
 
+EXCL = os.path.join(OUT, "e3_timing_exclude.txt")             # groups timed while two GPU workers shared the GPU (each ran about 1.85x slower); their results are valid, their seconds are not used for the projection
+
+
 def f5_state():
-    d = load("e3_f5_*.pkl"); blocks = {}
+    d = load("e3_f5_*.pkl"); blocks = {}; excl = set(open(EXCL).read().split()) if os.path.exists(EXCL) else set()
     for (cell, model, init, mode, seed, fold), r in d.items():
         b = blocks.setdefault((model, init), dict(n=0, meas=0.0, exp=0.0, f6prep=0.0))
+        if f"{cell},{model},{init},{mode},{seed},{fold}" in excl:
+            b["n"] += 1; continue
         b["n"] += 1; b["meas"] += r["sec_tune"] + r["sec_refit"] + r["sec_eval"]; b["exp"] += exp_sec(cell, model, mode); b["f6prep"] += r.get("sec_f6prep", 0.0)
     return blocks
 
