@@ -274,11 +274,54 @@ def run_f6(tag, blocks, cells):
         print(f"F6 BLOCK {model}:{init} finished in {(time.time() - tb) / 3600:.2f} h", flush=True)
 
 
+# ------------------------------------------------------------------------------------------------------------------ LR grid sensitivity (item 20 3)
+NEW_LRS = [3e-6, 3e-3]                                                  # one value beyond each edge of the registered grid; exploratory, cannot change a registered reading
+
+
+def run_lrsens(tag, blocks, cells=("C1", "C2")):
+    """For C1 and C2: fit the two extra learning rates on the registered validation split, choose among the 6 values by the registered rule (ties to the lower value), refit and rescore only if a new value wins."""
+    f5 = {}
+    for fn in ("e3_f5_wA.pkl", "e3_f5_wB.pkl"):
+        p_ = os.path.join(OUT, fn)
+        if os.path.exists(p_): f5.update(pickle.load(open(p_, "rb")))
+    path = os.path.join(OUT, f"e3_lrs_{tag}.pkl"); done = pickle.load(open(path, "rb")) if os.path.exists(path) else {}
+    for model, init in blocks:
+        for cell in cells:
+            for mode in ("lora", "full"):
+                for seed in range(NSEEDS):
+                    key = (cell, model, init, mode, seed)
+                    if key in done: continue
+                    rec = f5[(cell, model, init, mode, seed, 0)]; t0 = time.time(); B = Bundle(model, init, mode, seed, 2); S = cell_setup(cell, seed, 0)
+                    X, y, subj, _ = S["src"]; tr = S["tr"]; Xtr = np.asarray(X[tr]); ytr, str_ = y[tr], subj[tr]; B.fm.fit_norm(Xtr.astype(np.float64))
+                    Xp = prep(B, Xtr); isval = np.isin(str_, list(S["val"])); nvt = torch.from_numpy(np.where(~isval)[0]).to(DEV); yt_all = ytensor(ytr); new = {}
+                    for j, lr in enumerate(NEW_LRS):
+                        B.restore(B.init_state); r = fit(B, Xp[nvt], yt_all[nvt], lr, np.random.default_rng([seed, 0, 4 + j, 31]))
+                        new[lr] = -np.inf if r["diverged"] else val_auc(B, Xp, ytr, str_, S["val"])
+                    allv = {**rec["val"], **new}; best, best_lr = -np.inf, None
+                    for lr in sorted(allv):
+                        if allv[lr] > best + 1e-12: best, best_lr = allv[lr], lr
+                    out = dict(val_new=new, val_all=allv, best_lr=best_lr, registered_lr=rec["lr"], changed=best_lr != rec["lr"])
+                    if out["changed"]:
+                        B.restore(B.init_state); r = fit(B, Xp, yt_all, best_lr, np.random.default_rng([seed, 0, 99, 31]))
+                        if r["diverged"]: raise Stop(f"lrsens refit diverged: {key}")
+                        Xt, yt, st, rt = S["tgt"]; auc, bacc = [], []
+                        for h, rows in S["targets"]:
+                            a, b = score(yt[rows], predict_volts(B, np.asarray(Xt[rows])), np.arange(B.K)); auc.append(a); bacc.append(b)
+                        out.update(auc=np.array(auc), bacc=np.array(bacc), subjects=[h for h, _ in S["targets"]])
+                    else:
+                        out.update(auc=rec["auc"], bacc=rec["bacc"], subjects=rec["subjects"])
+                    out["sec"] = time.time() - t0; done[key] = out; save(path, done)
+                    print(f"{key} done in {out['sec']:.0f}s  registered lr {rec['lr']:g} -> best of 6 {best_lr:g} ({'changed' if out['changed'] else 'unchanged'})  AUC {np.nanmean(out['auc']):.3f} (registered {np.nanmean(rec['auc']):.3f})", flush=True)
+                    del B; torch.cuda.empty_cache()
+        print(f"LRSENS BLOCK {model}:{init} finished", flush=True)
+
+
 if __name__ == "__main__":
     torch.set_num_threads(int(os.environ.get("THREADS", "4")))
     stage, tag, blocks = sys.argv[1], sys.argv[2], blocks_arg(sys.argv[3])
     try:
         if stage == "f5": run_f5(tag, blocks, sys.argv[4].split(",") if len(sys.argv) > 4 else ["C1", "C2", "C3"])
+        elif stage == "lrsens": run_lrsens(tag, blocks)
         elif stage == "f6": run_f6(tag, blocks, sys.argv[4].split(",") if len(sys.argv) > 4 else ["C2", "C3", "D1"])
         else: raise SystemExit("stage must be f5 or f6")
     except Stop as e:

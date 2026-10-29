@@ -5,7 +5,7 @@ import glob, json, os, sys
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-STORE = os.path.join(ROOT, "data", "epoch_store")
+STORE = os.environ.get("EPOCH_STORE_DIR") or os.path.join(ROOT, "data", "epoch_store")   # EPOCH_STORE_DIR: sensitivity arms (item 20 d)
 STEW_EP = os.path.join(ROOT, "data", "stew", "epochs_2s")
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -15,6 +15,7 @@ def _iter_subjects(task):
     if task in ("T1", "T3"):
         from a2b_harder_splits import load_by_subject_then_session
         from stage1_classify_gate2p import FAITHFUL_DIR
+        FAITHFUL_DIR = os.environ.get("FAITHFUL_DIR_OVERRIDE") or FAITHFUL_DIR      # EOG-proxy arm: data/cogbci/stage1b_eogproxy_2s
         labmap = ({"matb_easy": 0, "matb_med": 1, "matb_diff": 2} if task == "T1" else {"rest_eo": 0, "matb_diff": 1, "nback_2": 1})
         by = load_by_subject_then_session(FAITHFUL_DIR, list(labmap))
         for s in sorted(by):

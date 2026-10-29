@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import pe_cells as CE, pe_common as PC, pe_nets as N
 from pe_e1 import score, OUT, NSEEDS
 
-LRS = [3e-4, 1e-3, 3e-3, 1e-2]
+LRS = [float(v) for v in os.environ.get("ERM_LRS", "3e-4,1e-3,3e-3,1e-2").split(",")]   # registered grid; ERM_LRS only for the item 20 grid-sensitivity run
 LAMS = [0.1, 0.3, 1.0, 3.0]
 
 

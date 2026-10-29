@@ -12,7 +12,8 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(__file__))
 import fm_adapter as A, pe_cells as CE, pe_common as PC, pe_lr
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "reports", "phaseE")
+OUT = os.environ.get("PE_OUT") or os.path.join(os.path.dirname(__file__), "..", "reports", "phaseE")   # PE_OUT: sensitivity arms write elsewhere (item 20)
+PRIM_ONLY = os.environ.get("E1_PRIM_ONLY") == "1"                                                          # sensitivity arm: primary setting only
 NSEEDS = int(os.environ.get("NSEEDS", "3"))
 
 
@@ -65,7 +66,7 @@ def variants_for(model, init):
 def run_key(cell, model, init, seed):
     pretrained = init == "pre"
     nat = A.FM(model, pretrained, seed, "native"); ez = A.FM(model, pretrained, seed, "epochz")
-    vs = variants_for(model, init); attn = model == "reve" and pretrained
+    vs = variants_for(model, init)[:1] if PRIM_ONLY else variants_for(model, init); attn = model == "reve" and pretrained and not PRIM_ONLY
     res = {v[0]: {"auc": [], "bacc": [], "C": [], "subjects": []} for v in vs}
     if cell in CE.P1:
         X, y, subj, rec = CE.task(CE.P1[cell]); subs = list(np.unique(subj))
@@ -86,13 +87,13 @@ def run_key(cell, model, init, seed):
         src, tgt = CE.P2[cell]; Xs, ys, ss, rs = CE.task(src); Xt, yt, st, rt = CE.task(tgt)
         tr = PC.cap_indices(ys, ss, None, seed, 0); Xtr = np.asarray(Xs[tr])
         nat.fit_norm(Xtr.astype(np.float64))
-        En_tr, Ez_tr = embed_all(nat, Xtr, attn), embed_all(ez, Xtr)
+        En_tr, Ez_tr = embed_all(nat, Xtr, attn), (embed_all(ez, Xtr) if not PRIM_ONLY else None)
         val = CE.val_split(set(ss[tr].tolist()), 20_000 + seed)                       # validation subjects: SOURCE dataset only
         pool = CE.PRIMARY_POOL[model]; C = tune_C(En_tr[pool], ys[tr], ss[tr], val)
         models = {name: fit_probe((En_tr if scheme == "native" else Ez_tr)[pl], ys[tr], C) for name, scheme, pl in vs}
         for h in np.unique(st):
             te = np.where(st == h)[0]; Xte = np.asarray(Xt[te])
-            En_te, Ez_te = embed_all(nat, Xte, attn), embed_all(ez, Xte)
+            En_te, Ez_te = embed_all(nat, Xte, attn), (embed_all(ez, Xte) if not PRIM_ONLY else None)
             for name, scheme, pl in vs:
                 Ete = (En_te if scheme == "native" else Ez_te)[pl]; mdl = models[name]
                 auc, bacc = score(yt[te], proba(mdl, Ete), mdl[1].classes_)
@@ -109,7 +110,7 @@ if __name__ == "__main__":
     path = os.path.join(OUT, f"e1_{tag}.pkl"); done = pickle.load(open(path, "rb")) if os.path.exists(path) else {}
     for cell in cells:
         for model in models:
-            for init in ("pre", "rand"):
+            for init in os.environ.get("INITS", "pre,rand").split(","):
                 for seed in range(NSEEDS):
                     key = (cell, model, init, seed)
                     if key in done:
