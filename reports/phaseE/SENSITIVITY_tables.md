@@ -70,6 +70,33 @@ Label: **sensitivity**, never merged into or substituted for the primary numbers
 | C2 | reve - EEGNet ERM (sens. comparator: EEGNet ERM) | +0.001 (0.038), indistinguishable | -0.013 (0.043), indistinguishable | no |
 | C2 | reve - spectral (validation-chosen) (sens. comparator: spectral (validation-chosen)) | +0.092 (0.076), A > B | +0.092 (0.051), A > B | no |
 
+### S-A2. Added family (item 21 4): each pretrained frozen FM vs the spectral view and vs CSP (A0; same cleaning of COG-BCI in both views being compared; 16 comparisons per arm, BH-FDR within each arm's family)
+
+Primary arm = COG-BCI cleaned by full-montage ICA + ICLabel; sensitivity arm = COG-BCI cleaned by the EOG-proxy method (matched to STEW). Same format as the other family tables; the primary reading sits next to the sensitivity reading.
+
+| comparison (A = FM, B = classical view) | n | primary: diff | primary MDE | primary q | primary reading | sensitivity: diff | sensitivity MDE | sensitivity d_z | p | q (BH) | Holm | sensitivity reading | reading changed? |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1: labram - spectral | 34 | -0.122 | 0.075 | 0.000115 | A < B | -0.032 | 0.092 | -0.17 | 0.48 | 0.478 | 1 | indistinguishable | **yes** |
+| C1: labram - csp | 34 | +0.029 | 0.108 | 0.525 | indistinguishable | +0.171 | 0.134 | +0.63 | 0.00097 | 0.00388 | 0.0126 | A > B | **yes** |
+| C1: cbramod - spectral | 34 | -0.250 | 0.073 | 1.3e-07 | A < B | -0.167 | 0.072 | -1.15 | 1.3e-06 | 2.11e-05 | 2.11e-05 | A < B | no |
+| C1: cbramod - csp | 34 | -0.099 | 0.086 | 0.00501 | A < B | +0.036 | 0.104 | +0.17 | 0.38 | 0.433 | 1 | indistinguishable | **yes** |
+| C1: biot - spectral | 34 | -0.146 | 0.069 | 1.37e-05 | A < B | -0.076 | 0.070 | -0.54 | 0.003 | 0.008 | 0.033 | A < B | no |
+| C1: biot - csp | 34 | +0.005 | 0.107 | 0.905 | indistinguishable | +0.127 | 0.116 | +0.54 | 0.0058 | 0.0116 | 0.0522 | A > B | **yes** |
+| C1: reve - spectral | 34 | -0.129 | 0.096 | 0.000776 | A < B | -0.109 | 0.110 | -0.49 | 0.0096 | 0.0153 | 0.067 | indistinguishable | **yes** |
+| C1: reve - csp | 34 | +0.022 | 0.123 | 0.713 | indistinguishable | +0.094 | 0.177 | +0.26 | 0.14 | 0.184 | 0.692 | indistinguishable | no |
+| C2: labram - spectral | 29 | +0.026 | 0.082 | 0.392 | indistinguishable | +0.073 | 0.068 | +0.58 | 0.0067 | 0.0118 | 0.0532 | A > B | **yes** |
+| C2: labram - csp | 29 | +0.119 | 0.062 | 0.000193 | A > B | +0.077 | 0.056 | +0.75 | 0.0012 | 0.00392 | 0.0147 | A > B | no |
+| C2: cbramod - spectral | 29 | -0.056 | 0.067 | 0.0476 | indistinguishable | -0.018 | 0.049 | -0.20 | 0.37 | 0.433 | 1 | indistinguishable | no |
+| C2: cbramod - csp | 29 | +0.037 | 0.073 | 0.311 | indistinguishable | -0.015 | 0.049 | -0.16 | 0.47 | 0.478 | 1 | indistinguishable | no |
+| C2: biot - spectral | 29 | -0.093 | 0.064 | 0.00093 | A < B | -0.072 | 0.069 | -0.56 | 0.0042 | 0.00953 | 0.0417 | A < B | no |
+| C2: biot - csp | 29 | +0.000 | 0.135 | 0.905 | indistinguishable | -0.068 | 0.087 | -0.42 | 0.028 | 0.041 | 0.169 | indistinguishable | no |
+| C2: reve - spectral | 29 | +0.092 | 0.076 | 0.00412 | A > B | +0.092 | 0.051 | +0.96 | 0.00015 | 0.00118 | 0.00221 | A > B | no |
+| C2: reve - csp | 29 | +0.185 | 0.092 | 6.36e-05 | A > B | +0.095 | 0.062 | +0.83 | 0.00027 | 0.00143 | 0.00376 | A > B | no |
+
+Readings that change between the primary and the sensitivity arm: 6 of 16.
+
+**C1, matched cleaning (one line):** the spectral view is NOT above every frozen FM in C1: it is above CBraMod (0.167, MDE 0.072) and BIOT (0.076, MDE 0.070) and indistinguishable from LaBraM (0.032, MDE 0.092) and REVE (0.109, MDE 0.110); with the primary (ICLabel) cleaning it was above all four (LaBraM A < B, CBraMod A < B, BIOT A < B, REVE A < B). A0, sensitivity arm, readings by |diff| >= MDE and q < 0.05 in the added 16-comparison family.
+
 ### Balanced-flip controls of the sensitivity arm (frozen design: 20 repetitions, criterion |mean - 0.5| <= 0.03; descriptive)
 
 | cell | unit | mean of repetition means | repetition SD | \|mean - 0.5\| | crossing |

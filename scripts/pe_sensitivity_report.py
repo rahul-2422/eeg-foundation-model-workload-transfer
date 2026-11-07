@@ -67,6 +67,37 @@ if os.path.exists(os.path.join(EOG, "arm.log")) and "COMPLETE" in open(os.path.j
             rd = lambda r, q: "A > B" if (q < 0.05 and r["diff"] >= r["mde"]) else "A < B" if (q < 0.05 and r["diff"] <= -r["mde"]) else "indistinguishable"
             x1, x2 = rd(r1, q1), rd(r2, q2); w(f"| {c} | {lab} (sens. comparator: {lab2.split(' - ')[1]}) | {r1['diff']:+.3f} ({r1['mde']:.3f}), {x1} | {r2['diff']:+.3f} ({r2['mde']:.3f}), {x2} | {'**yes**' if x1 != x2 else 'no'} |")
     w("")
+    # ---- added family (item 21 4): each pretrained frozen FM vs the spectral view and vs CSP, primary vs sensitivity arm
+    def cmps(E, C, tag):
+        out_ = []
+        for c in ("C1", "C2"):
+            for m in FMS:
+                a = fmA(E, c, m)[0]
+                for v in ("spectral", "csp"): out_.append((f"{c}: {m} - {v}", a, clsA(C, c, v)[0]))
+        return out_
+    cp, cs = cmps(E1, CL, "p"), cmps(E1s, CLs, "s")
+    rp, rs = [R.compare(a, b) for _, a, b in cp], [R.compare(a, b) for _, a, b in cs]; qp, qs = R.bh([r["p"] for r in rp]), R.bh([r["p"] for r in rs])
+    rdg = lambda r, q: "A > B" if (q < 0.05 and r["diff"] >= r["mde"]) else "A < B" if (q < 0.05 and r["diff"] <= -r["mde"]) else "indistinguishable"
+    w("### S-A2. Added family (item 21 4): each pretrained frozen FM vs the spectral view and vs CSP (A0; same cleaning of COG-BCI in both views being compared; 16 comparisons per arm, BH-FDR within each arm's family)\n")
+    w("Primary arm = COG-BCI cleaned by full-montage ICA + ICLabel; sensitivity arm = COG-BCI cleaned by the EOG-proxy method (matched to STEW). Same format as the other family tables; the primary reading sits next to the sensitivity reading.\n")
+    w("| comparison (A = FM, B = classical view) | n | primary: diff | primary MDE | primary q | primary reading | sensitivity: diff | sensitivity MDE | sensitivity d_z | p | q (BH) | Holm | sensitivity reading | reading changed? |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    hs = R.holm([r["p"] for r in rs]); chg = 0
+    for (lab, _, _), r1, q1, r2, q2, h2 in zip(cp, rp, qp, rs, qs, hs):
+        x1, x2 = rdg(r1, q1), rdg(r2, q2); chg += x1 != x2
+        w(f"| {lab} | {r2['n']} | {r1['diff']:+.3f} | {r1['mde']:.3f} | {q1:.3g} | {x1} | {r2['diff']:+.3f} | {r2['mde']:.3f} | {r2['dz']:+.2f} | {r2['p']:.2g} | {q2:.3g} | {h2:.3g} | {x2} | {'**yes**' if x1 != x2 else 'no'} |")
+    w(f"\nReadings that change between the primary and the sensitivity arm: {chg} of 16.\n")
+    c1 = [(lab, rdg(r2, q2), r2) for (lab, _, _), r2, q2 in zip(cs, rs, qs) if lab.startswith("C1") and lab.endswith("spectral")]
+    c1p = [(lab, rdg(r1, q1)) for (lab, _, _), r1, q1 in zip(cp, rp, qp) if lab.startswith("C1") and lab.endswith("spectral")]
+    below = [lab.split(" - ")[0].split(": ")[1] for lab, x, r in c1 if x == "A < B"]
+    holds = len(below) == 4
+    rel = {lab.split(" - ")[0].split(": ")[1]: (x, r) for lab, x, r in c1}
+    pri = {lab.split(" - ")[0].split(": ")[1]: x for lab, x in c1p}
+    NM = {"labram": "LaBraM", "cbramod": "CBraMod", "biot": "BIOT", "reve": "REVE"}
+    above = [m for m in FMS if rel[m][0] == "A < B"]; notab = [m for m in FMS if rel[m][0] != "A < B"]
+    C1_LINE = ("**C1, matched cleaning (one line):** the spectral view " + ("is above every frozen FM in C1" if len(above) == 4 else "is NOT above every frozen FM in C1")
+               + ": it is above " + (" and ".join(f"{NM[m]} ({-rel[m][1]['diff']:.3f}, MDE {rel[m][1]['mde']:.3f})" for m in above) if above else "none") + (" and indistinguishable from " + " and ".join(f"{NM[m]} ({-rel[m][1]['diff']:.3f}, MDE {rel[m][1]['mde']:.3f})" for m in notab) if notab else "")
+               + "; with the primary (ICLabel) cleaning it was above all four (" + ", ".join(f"{NM[m]} {pri[m]}" for m in FMS) + "). A0, sensitivity arm, readings by |diff| >= MDE and q < 0.05 in the added 16-comparison family.")
+    w(C1_LINE + "\n")
     # controls
     w("### Balanced-flip controls of the sensitivity arm (frozen design: 20 repetitions, criterion |mean - 0.5| <= 0.03; descriptive)\n")
     w("| cell | unit | mean of repetition means | repetition SD | \\|mean - 0.5\\| | crossing |\n|---|---|---|---|---|---|")

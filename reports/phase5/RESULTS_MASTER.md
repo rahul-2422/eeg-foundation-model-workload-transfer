@@ -1,6 +1,6 @@
 # RESULTS_MASTER: every number the paper will cite, with its source
 
-**How to use.** Part 1 copies the headline readings verbatim from the reports (each block names its source file and the script that generates the tables behind it). Part 2 is the table registry. Part 3 lists counts computed from the table files. Part 4 lists the evidence-status flags. Part 5 holds the sensitivity analyses. Nothing here is new analysis except the counts in Part 3 and the flags in Part 4, which are computed from the table files by `scripts/phase5_results_master.py`.
+**How to use.** Part 1 copies the headline readings verbatim from the reports (each block names its source file and the script that generates the tables behind it). Part 2 is the table registry. Part 3 lists counts computed from the table files. Part 4 lists the evidence-status flags. Part 5 holds the sensitivity analyses, Part 6 the facts the writeup must not omit. Nothing here is new analysis except the counts in Part 3 and the flags in Part 4, which are computed from the table files by `scripts/phase5_results_master.py`.
 
 **Conventions (apply to every reading below).** Access level A0 = no target data; A1 = unlabeled target data; A2 = k labeled target samples. 'Indistinguishable' = a mean paired difference below that comparison's own MDE (from its real paired per-subject differences, alpha 0.05 two-sided, power 0.80), or at or above it with BH q >= 0.05. 'A > B' / 'A < B' needs both. **Statistical caveat (implementation notes item 12):** per-subject scores from within-dataset leave-one-subject-out folds are not independent, and in cross-dataset cells all target subjects are scored by one fitted model per seed, so variance estimates, p, q, d_z and the MDEs are optimistic; differences only slightly above their MDE are not treated as established (Bengio and Grandvalet 2004 as cited by Varoquaux 2018, per my notes; Mubaroq et al. argue the opposite, per my notes; neither re-checked).
 
@@ -172,6 +172,8 @@ Negative controls: 2 of 98 crossed (frozen); 16 of 16 rebalanced D1/D2 units wit
 ## Part 5. Sensitivity analyses (labeled sensitivity / exploratory; cannot change a registered reading)
 *Source:* `SENSITIVITY_tables.md`; script `scripts/pe_sensitivity_report.py`. Reproduced here verbatim.
 
+**C1, matched cleaning (one line):** the spectral view is NOT above every frozen FM in C1: it is above CBraMod (0.167, MDE 0.072) and BIOT (0.076, MDE 0.070) and indistinguishable from LaBraM (0.032, MDE 0.092) and REVE (0.109, MDE 0.110); with the primary (ICLabel) cleaning it was above all four (LaBraM A < B, CBraMod A < B, BIOT A < B, REVE A < B). A0, sensitivity arm, readings by |diff| >= MDE and q < 0.05 in the added 16-comparison family.  *[copied from `SENSITIVITY_tables.md` S-A2]*
+
 ## S-A. Sensitivity: EOG-proxy cleaning on COG-BCI's own 14 channels (A0; C1 and C2; pretrained frozen probes in the primary setting, 3 classical views, EEGNet ERM; 3 seeds; same tuning)
 
 Label: **sensitivity**, never merged into or substituted for the primary numbers (`PROTOCOL.md` Sec. 15, implementation notes item 20 1 d). The primary arm cleans COG-BCI with full-montage ICA + ICLabel and STEW with the EOG proxy; this arm cleans COG-BCI with the STEW method. C1: COG-BCI is the **source** (STEW target unchanged); C2: COG-BCI is the **target** (STEW source unchanged). Differences are sensitivity - primary, paired by target subject; 'indistinguishable' = |difference| < that comparison's MDE or q >= 0.05 within the 16-comparison sensitivity family.
@@ -243,6 +245,33 @@ Label: **sensitivity**, never merged into or substituted for the primary numbers
 | C2 | biot - spectral (validation-chosen) (sens. comparator: spectral (validation-chosen)) | -0.093 (0.064), A < B | -0.072 (0.069), A < B | no |
 | C2 | reve - EEGNet ERM (sens. comparator: EEGNet ERM) | +0.001 (0.038), indistinguishable | -0.013 (0.043), indistinguishable | no |
 | C2 | reve - spectral (validation-chosen) (sens. comparator: spectral (validation-chosen)) | +0.092 (0.076), A > B | +0.092 (0.051), A > B | no |
+
+### S-A2. Added family (item 21 4): each pretrained frozen FM vs the spectral view and vs CSP (A0; same cleaning of COG-BCI in both views being compared; 16 comparisons per arm, BH-FDR within each arm's family)
+
+Primary arm = COG-BCI cleaned by full-montage ICA + ICLabel; sensitivity arm = COG-BCI cleaned by the EOG-proxy method (matched to STEW). Same format as the other family tables; the primary reading sits next to the sensitivity reading.
+
+| comparison (A = FM, B = classical view) | n | primary: diff | primary MDE | primary q | primary reading | sensitivity: diff | sensitivity MDE | sensitivity d_z | p | q (BH) | Holm | sensitivity reading | reading changed? |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1: labram - spectral | 34 | -0.122 | 0.075 | 0.000115 | A < B | -0.032 | 0.092 | -0.17 | 0.48 | 0.478 | 1 | indistinguishable | **yes** |
+| C1: labram - csp | 34 | +0.029 | 0.108 | 0.525 | indistinguishable | +0.171 | 0.134 | +0.63 | 0.00097 | 0.00388 | 0.0126 | A > B | **yes** |
+| C1: cbramod - spectral | 34 | -0.250 | 0.073 | 1.3e-07 | A < B | -0.167 | 0.072 | -1.15 | 1.3e-06 | 2.11e-05 | 2.11e-05 | A < B | no |
+| C1: cbramod - csp | 34 | -0.099 | 0.086 | 0.00501 | A < B | +0.036 | 0.104 | +0.17 | 0.38 | 0.433 | 1 | indistinguishable | **yes** |
+| C1: biot - spectral | 34 | -0.146 | 0.069 | 1.37e-05 | A < B | -0.076 | 0.070 | -0.54 | 0.003 | 0.008 | 0.033 | A < B | no |
+| C1: biot - csp | 34 | +0.005 | 0.107 | 0.905 | indistinguishable | +0.127 | 0.116 | +0.54 | 0.0058 | 0.0116 | 0.0522 | A > B | **yes** |
+| C1: reve - spectral | 34 | -0.129 | 0.096 | 0.000776 | A < B | -0.109 | 0.110 | -0.49 | 0.0096 | 0.0153 | 0.067 | indistinguishable | **yes** |
+| C1: reve - csp | 34 | +0.022 | 0.123 | 0.713 | indistinguishable | +0.094 | 0.177 | +0.26 | 0.14 | 0.184 | 0.692 | indistinguishable | no |
+| C2: labram - spectral | 29 | +0.026 | 0.082 | 0.392 | indistinguishable | +0.073 | 0.068 | +0.58 | 0.0067 | 0.0118 | 0.0532 | A > B | **yes** |
+| C2: labram - csp | 29 | +0.119 | 0.062 | 0.000193 | A > B | +0.077 | 0.056 | +0.75 | 0.0012 | 0.00392 | 0.0147 | A > B | no |
+| C2: cbramod - spectral | 29 | -0.056 | 0.067 | 0.0476 | indistinguishable | -0.018 | 0.049 | -0.20 | 0.37 | 0.433 | 1 | indistinguishable | no |
+| C2: cbramod - csp | 29 | +0.037 | 0.073 | 0.311 | indistinguishable | -0.015 | 0.049 | -0.16 | 0.47 | 0.478 | 1 | indistinguishable | no |
+| C2: biot - spectral | 29 | -0.093 | 0.064 | 0.00093 | A < B | -0.072 | 0.069 | -0.56 | 0.0042 | 0.00953 | 0.0417 | A < B | no |
+| C2: biot - csp | 29 | +0.000 | 0.135 | 0.905 | indistinguishable | -0.068 | 0.087 | -0.42 | 0.028 | 0.041 | 0.169 | indistinguishable | no |
+| C2: reve - spectral | 29 | +0.092 | 0.076 | 0.00412 | A > B | +0.092 | 0.051 | +0.96 | 0.00015 | 0.00118 | 0.00221 | A > B | no |
+| C2: reve - csp | 29 | +0.185 | 0.092 | 6.36e-05 | A > B | +0.095 | 0.062 | +0.83 | 0.00027 | 0.00143 | 0.00376 | A > B | no |
+
+Readings that change between the primary and the sensitivity arm: 6 of 16.
+
+**C1, matched cleaning (one line):** the spectral view is NOT above every frozen FM in C1: it is above CBraMod (0.167, MDE 0.072) and BIOT (0.076, MDE 0.070) and indistinguishable from LaBraM (0.032, MDE 0.092) and REVE (0.109, MDE 0.110); with the primary (ICLabel) cleaning it was above all four (LaBraM A < B, CBraMod A < B, BIOT A < B, REVE A < B). A0, sensitivity arm, readings by |diff| >= MDE and q < 0.05 in the added 16-comparison family.
 
 ### Balanced-flip controls of the sensitivity arm (frozen design: 20 repetitions, criterion |mean - 0.5| <= 0.03; descriptive)
 
@@ -347,4 +376,19 @@ EEGNet ERM, 6-value grid {1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2} (C1 and C2, 3 seed
 
 **T12 readings that change under the 6-value grids: 1 of 16 (cell, model, mode) rows.**
 
+
+
+## Part 6. Facts the writeup must not omit (each with its table and number)
+
+**(a) Random-init BIOT in C1 is above every pretrained FM.** *Table:* `PRE_E3_tables.md` T0 (frozen) and `E3_tables.md` T9 (fine-tuned); A0; harmonized extreme, COG-BCI to STEW. *Numbers:* random-init BIOT frozen **0.788** and LoRA fine-tuned **0.809** (full 0.785); the pretrained frozen FMs in C1 are LaBraM 0.677, CBraMod 0.549, BIOT 0.653, REVE 0.670; the best fine-tuned pretrained FM is REVE full 0.784 (LoRA 0.770). In the registered family F1 (`PRE_E3_tables.md`) pretrained BIOT is below its random-init control in C1 (-0.135, MDE 0.053, A < B) and in C2 (-0.044, MDE 0.028, A < B). **Scope check (stored results):** among the six primary and supporting cells (C1, C2, C3, C4, D1, D2) the best random-init frozen FM exceeds the best pretrained frozen FM only in C1; in the construct-mismatched secondary cells it also does in S2 (random-init biot 0.559 vs pretrained biot 0.556), S3 (random-init biot 0.718 vs pretrained labram 0.643), S4 (random-init labram 0.525 vs pretrained reve 0.525). Also in C1, random-init LaBraM (0.682) is numerically above every pretrained frozen FM (indistinguishable from pretrained LaBraM, -0.005, MDE 0.068; F1).
+
+**(b) EOG-proxy cleaning lowers the C1 classical views by more than their MDE (spectral, CSP) while the FMs and EEGNet stay within it.** *Table:* `SENSITIVITY_tables.md` S-A; A0; sensitivity analysis (COG-BCI cleaned by the STEW method, C1 source). *Numbers (primary to sensitivity AUC, difference, MDE):* classical spectral 0.799 to 0.727 (-0.072, MDE 0.061); classical csp 0.648 to 0.524 (-0.124, MDE 0.096) (both A < B at q < 0.05 in the 16-comparison sensitivity family); within the MDE: labram pretrained frozen probe 0.677 to 0.695 (+0.018, MDE 0.041); cbramod pretrained frozen probe 0.549 to 0.560 (+0.011, MDE 0.033); biot pretrained frozen probe 0.653 to 0.651 (-0.002, MDE 0.052); reve pretrained frozen probe 0.670 to 0.618 (-0.052, MDE 0.093); EEGNet ERM 0.686 to 0.665 (-0.021, MDE 0.096); classical riem 0.418 to 0.490 (+0.072, MDE 0.100). The spectral and CSP drops are not shared by the FMs or EEGNet. (C2: no unit changes by more than its MDE.)
+
+**(c) AUC minus balanced-accuracy gaps for the strong cross-dataset units.** *Table:* `SECONDARY_METRICS.md` (C1 and C2 sections); balanced accuracy at the source-fitted decision rule (argmax of the class-balanced probe or network); stored values only. *Numbers:* among the 23 C1 and C2 units with AUC >= 0.70 the gap is **+0.061 to +0.184** (median +0.097; 10 of 23 are +0.100 or more). Reference units: C1 spectral AUC 0.799, balanced accuracy 0.698 (+0.101); C2 EEGNet ERM 0.732 vs 0.632 (+0.101); C2 REVE frozen 0.734 vs 0.637 (+0.096); C1 random-init BIOT frozen 0.788 vs 0.691 (+0.097). Largest: C1 biot random-init lora fine-tuned (F5) 0.809 vs 0.625 (+0.184); C2 cbramod pretrained full fine-tuned (F5) 0.752 vs 0.582 (+0.169); C1 biot random-init full fine-tuned (F5) 0.785 vs 0.633 (+0.152). **Check against the decision text:** the decision names the range as +0.10 to +0.18; the stored values give the lower end of the range at about +0.06 (C1 EEGNet DANN +0.061, C1 LaBraM LoRA +0.065), so the range above is the one the writeup can cite.
+
+**(d) REVE full fine-tuning vs EEGNet ERM in C1 is NOT ESTABLISHED.** *Table:* `E3_tables.md` T12; A0 vs A0; descriptive, outside the registered families. *Number:* +0.098 against an MDE of 0.091 (margin 0.007), from dependent scores (statistical caveat above), no multiplicity control; it is unchanged under the 6-value learning-rate grids (`SENSITIVITY_tables.md` S-B).
+
+**(e) F6: no k > 0 gain above the MDE in any of the 24 AUC(k = 50) - AUC(0) comparisons, and personal adapters fall below k = 0 in C3.** *Tables:* `E3_tables.md` F6 and T11; A2 for k > 0, A0 reference at k = 0; LoRA, 5 seeds. *Numbers:* 24 of 24 AUC(k = 50) - AUC(0) comparisons are indistinguishable (largest: C2 BIOT pretrained +0.117, MDE 0.121; C2 REVE pretrained +0.046, MDE 0.049); in C3 the mean personal AUC at k = 50 is below the k = 0 reference for every arm (labram pre 0.664 -> 0.650; labram rand 0.637 -> 0.619; cbramod pre 0.680 -> 0.594; cbramod rand 0.665 -> 0.611; biot pre 0.605 -> 0.604; biot rand 0.632 -> 0.616; reve pre 0.738 -> 0.733; reve rand 0.639 -> 0.626); these drops are also within their MDEs (e.g. CBraMod pretrained -0.086, MDE 0.093). The personal-minus-exchanged gap (4 of 12 comparisons A > B at k = 50) arises from exchanged adapters falling below k = 0.
+
+**(f) SCDA premise change.** *Source:* `reports/phase5/DEVIATIONS.md` sections C and D; `PLAN.md` amendment 2026-11-07; implementation notes item 21; `PROGRESS.md`, Blocker B7. *Statement:* the planned comparison with Wang et al. 2024's SCDA numbers is dropped. Phase A did not reproduce those numbers (the full joint grid stayed about 24 to 30 points below them, no explanation in the literature, B7), and their labels and splits differ from Phase E's harmonized cells. The writeup states this plainly and does not compare against SCDA's numbers.
 

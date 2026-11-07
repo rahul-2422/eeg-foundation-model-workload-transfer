@@ -27,9 +27,11 @@ Frozen pre-registration: `reports/phaseE/PHASE_E_prereg.md` at commit `d79e33a` 
 - **F6 secondary split B** (support = session 1, query = session 2): not run (A15).
 - **F6 full fine-tuning** (item 17 d): not added.
 - **P5 forgetting measure:** not run (prereg Sec. 5).
-- **Macro-F1 on the natural distribution:** not reported for any unit, because per-epoch predictions were not stored; **balanced accuracy for E2 (P3 frozen) and F6 units** not reported for the same reason; **threshold-recalibration analysis for cross-dataset cells: unspecified, not run** (no method is defined in prereg Sec. 7 or `PROTOCOL.md`) (`SECONDARY_METRICS.md`, item 20 2). The open question is whether to recompute.
 - **Class-conditional mean alignment** (prereg Sec. 3, A2 only): not run in Phase E (not in any family).
 - **ds003838 and S-family secondary cells:** run at A0 as registered, descriptive only (construct-mismatched).
+
+- **Threshold-recalibration analysis for cross-dataset cells:** unspecified in prereg Sec. 7 and `PROTOCOL.md`; **"unspecified, not run"** (no method invented; `SECONDARY_METRICS.md`).
+- **Macro-F1 on the natural distribution (all units) and balanced accuracy for the E2 (P3 frozen) and F6 units: not computed: per-epoch predictions not stored; rerun cost not justified for a secondary metric (decision 2026-11-07).** Balanced accuracy and the AUC minus balanced-accuracy gap are reported from stored values for E1, classical, EEGNet and F5 units (`SECONDARY_METRICS.md`).
 
 ## C. Departures from the project plan and from `PLAN.md`
 | What the plan said | What happened | Source |
@@ -43,8 +45,8 @@ Frozen pre-registration: `reports/phaseE/PHASE_E_prereg.md` at commit `d79e33a` 
 | CBraMod 4.0M parameters | Released checkpoint has 4.92M; official release verified bit-identical; paper's count unexplained | `PROTOCOL.md` Sec. 17 correction; B13 (open, non-blocking) |
 | Gate 3P | PASS with documented exceptions (REVE/STEW mean pooling criterion 1; BIOT no pretraining benefit in 7 of 8 cells; CBraMod parameter count) | `reports/phaseD/GATE3P_results.md` |
 
-## D. Open scope gap (not decided here)
-`PLAN.md` Phase 5 asks for a statistical comparison with Wang et al.'s SCDA numbers and a statement, per model, of whether and how each model matches or beats SCDA at what level of target supervision. Phase E did not produce an SCDA comparison (C above). Either the writeup states this plainly as a changed premise, or a separate comparison is scoped. Item 4 of the 2026-10-29 decisions does not cover it (implementation notes item 20 4).
+## D. Changed premise: the SCDA comparison is dropped (decision 2026-11-07;  my decision; implementation notes item 21)
+`PLAN.md` Phase 5 asked for a statistical comparison with Wang et al. 2024's SCDA numbers and a per-model statement of whether each model matches or beats SCDA at what level of target supervision, and its Definition of done asked for a comparison against those numbers. **That comparison is dropped.** Reasons: (1) Phase A did not reproduce Wang et al.'s numbers (`PROGRESS.md`, Blocker B7, answered 2026-10-05: the full joint grid stayed about 24 to 30 points below them, and the literature offers no explanation); (2) their labels and splits differ from Phase E's harmonized cells (C1, C2 harmonized extreme; C3 MATB 3-class; D1, D2 within-dataset). The writeup states this plainly and does not compare against SCDA's numbers. A dated amendment was added to the Phase 5 text in `PLAN.md` (2026-11-07); the original text is unchanged. The `PLAN.md` Definition of done (3 models x 2 poolings x 4 calibration-sample counts x probe/fine-tuned, compared against SCDA) is superseded as listed in section C above. This closes the scope gap recorded earlier in this file.
 
 ## E. Sensitivity analyses added after the primary results (exploratory; cannot change a registered reading)
 - EOG-proxy cleaning on COG-BCI, C1 and C2, A0 (item 20 1 d): labeled "sensitivity".
