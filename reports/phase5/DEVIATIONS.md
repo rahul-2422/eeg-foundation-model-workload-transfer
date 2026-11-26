@@ -53,3 +53,11 @@ Frozen pre-registration: `reports/phaseE/PHASE_E_prereg.md` at commit `d79e33a` 
 - Learning-rate grid extension for C1 and C2 (item 20 3), including EEGNet ERM.
 - B14 diagnostic (item 18): sign test and activation patterns.
 - Exploratory midline-electrode check on ds003838 (+0.0128, not used for ranking; `DS003838_EXPLORATORY_montage.md` addendum).
+
+## F. CORAL and DANN alignment unit (logged 2026-11-26)
+
+**CORAL and DANN alignment unit.** PHASE_E_prereg.md line 36 names the target subject as the alignment unit for re-centering, Euclidean alignment and CORAL/DANN target-domain batches. The CORAL and DANN runs instead draw unlabeled target batches from all target subjects pooled (scripts/pe_eegnet.py header and lines 42-49; up to 100 epochs per subject, class-balanced using target labels the model never sees). Euclidean alignment and re-centering follow the subject-level unit (scripts/pe_classical.py:27-39). No result was rerun; the CORAL and DANN readings in F3 are reported as run, under this pooled unit.
+
+Prereg line 36, quoted exactly:
+
+> - **A1: unlabeled target data.** Target-subject epochs, without labels, are used (re-centering, Euclidean alignment, CORAL/DANN target-domain batches). The alignment unit is the **target subject, containing all classes** (`PROTOCOL.md` Sec. 10); never one recording (in COG-BCI and STEW one recording is one class).
