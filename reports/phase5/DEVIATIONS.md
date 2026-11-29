@@ -28,7 +28,7 @@ Frozen pre-registration: `reports/phaseE/PHASE_E_prereg.md` at commit `d79e33a` 
 - **F6 full fine-tuning** (item 17 d): not added.
 - **P5 forgetting measure:** not run (prereg Sec. 5).
 - **Class-conditional mean alignment** (prereg Sec. 3, A2 only): not run in Phase E (not in any family).
-- **ds003838 and S-family secondary cells:** run at A0 as registered, descriptive only (construct-mismatched).
+- **S-family (S1 to S4):** run at A0 and reported descriptively. The prereg (Sec. 7) said 'reported descriptively with FDR inside its own family' but named no S-family comparisons, so no tests or FDR correction were run.
 
 - **Threshold-recalibration analysis for cross-dataset cells:** unspecified in prereg Sec. 7 and `PROTOCOL.md`; **"unspecified, not run"** (no method invented; `SECONDARY_METRICS.md`).
 - **Macro-F1 on the natural distribution (all units) and balanced accuracy for the E2 (P3 frozen) and F6 units: not computed: per-epoch predictions not stored; rerun cost not justified for a secondary metric (decision 2026-11-07).** Balanced accuracy and the AUC minus balanced-accuracy gap are reported from stored values for E1, classical, EEGNet and F5 units (`SECONDARY_METRICS.md`).
