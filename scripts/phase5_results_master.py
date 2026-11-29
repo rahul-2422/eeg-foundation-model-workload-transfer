@@ -71,6 +71,7 @@ for r in [("T0 mean AUC by cell and method", "reports/phaseE/PRE_E3_tables.md", 
           ("Secondary metrics (balanced accuracy, AUC - bacc gap)", "SECONDARY_METRICS.md", "pe_secondary_metrics.py", "A0 / A1 as labeled", "per cell"),
           ("B14 diagnostic", "B14_diagnostic.md", "pe_b14_diag.py", "A0", "C1"),
           ("Sensitivity: EOG-proxy on COG-BCI; learning-rate grid", "SENSITIVITY_tables.md", "pe_sensitivity_report.py", "A0", "C1, C2"),
+          ("CI tables: 95% paired t intervals for F1-F6, T8, T12, S-A, S-A2 (descriptive; computed after the primary results; no reading changed)", "CI_tables.md", "pe_ci_tables.py", "as in the source tables", "as in the source tables"),
           ("Figures F5, F6, T12", "reports/phase5/figures/*.png", "phase5_figures.py", "as in the tables", "as in the tables")]:
     a("| " + " | ".join(r) + " |")
 a("\nAll scripts are in `scripts/`; all table files are in `reports/phaseE/` unless a path is given. Raw stored results: `reports/phaseE/*.pkl` (E1: `e1_w*.pkl`; classical: `classical_wA.pkl`; EEGNet: `eegnet_wB.pkl`; E2: `p3_wB.pkl`; controls: `controls_*.pkl`, `rebalanced_*.pkl`; E3: `e3_f5_w*.pkl`, `e3_f6_w*.pkl`; sensitivity: `eog_proxy/`, `lr_sens/`, `e3_lrs_w.pkl`).\n")

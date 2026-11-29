@@ -35,6 +35,7 @@ Frozen pre-registration: `reports/phaseE/PHASE_E_prereg.md` at commit `d79e33a` 
 - **Macro-F1 on the natural distribution (all units) and balanced accuracy for the E2 (P3 frozen) and F6 units: not computed: per-epoch predictions not stored; rerun cost not justified for a secondary metric (decision 2026-11-07).** Balanced accuracy and the AUC minus balanced-accuracy gap are reported from stored values for E1, classical, EEGNet and F5 units (`SECONDARY_METRICS.md`).
 - Negative controls for fine-tuned and LoRA-calibrated models (F5, F6): not run; the 98 registered control units (prereg Sec. 6) did not include them, although PHASE_E_prereg.md:87 says every reported unit has a control.
 - Efficiency ratios PE and SE (prereg Sec. 7, line 114): not computed.
+- Confidence intervals on paired differences (prereg Sec. 7, line 114): not computed in the primary analysis; computed afterwards from the stored per-subject scores (reports/phaseE/CI_tables.md, scripts/pe_ci_tables.py); no reading changed.
 
 ## C. Departures from the project plan and from `PLAN.md`
 | What the plan said | What happened | Source |
