@@ -25,6 +25,7 @@ Frozen pre-registration: `reports/phaseE/PHASE_E_prereg.md` at commit `d79e33a` 
 ## B. Registered items not run or not fully reported
 - **P4 pooled training** (prereg Sec. 5), its 3-subsample design and the full-data sensitivity run: not run (A15); future work.
 - **F6 secondary split B** (support = session 1, query = session 2): not run (A15).
+- P3 secondary split B (frozen probes) (support = session 1 prefix, query = session 2, k in {5, 10, 20}; prereg Sec. 5): run and stored (p3_wB.pkl); left out of the analysis tables; reported descriptively in a supplementary table.
 - **F6 full fine-tuning** (item 17 d): not added.
 - **P5 forgetting measure:** not run (prereg Sec. 5).
 - **Class-conditional mean alignment** (prereg Sec. 3, A2 only): not run in Phase E (not in any family).

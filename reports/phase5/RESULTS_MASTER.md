@@ -121,6 +121,7 @@ The logistic-regression retry rule (item 14) and the CSP fallback (item 15) do n
 | F1, F2a, F2b, F2c families | PRE_E3_tables.md | pe_preE3_tables.py | A0 | harmonized extreme (cross- and within-dataset), MATB graded, within-task load contrast |
 | F3 family (alignment) | PRE_E3_tables.md | pe_preE3_tables.py | A1 vs A0 | harmonized extreme, cross-dataset |
 | T4 and F4 (frozen label efficiency) | PRE_E3_tables.md | pe_preE3_tables.py | A2 (k > 0), A0 (k = 0) | C2, C3, D1 |
+| P3 split B, frozen label efficiency (descriptive, secondary split, outside the registered families) | P3_splitB_table.md | pe_p3_splitB_table.py | A2 (k > 0), A0 (k = 0) | C2, C3, D1 |
 | T6 sensitivity variants (pooling, normalization, REVE attention) | PRE_E3_tables.md | pe_preE3_tables.py | A0 | per cell |
 | T7 S1-S4 secondary | PRE_E3_tables.md | pe_preE3_tables.py | A0 | construct-mismatched |
 | T8 named comparators outside the families | PRE_E3_tables.md | pe_preE3_tables.py | A0 | per cell |
