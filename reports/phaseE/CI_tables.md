@@ -497,3 +497,175 @@ Access level: A0. Construct: harmonized extreme, cross-dataset (C1, C2). Pretrai
 | C2: reve - spectral | sensitivity | 29 | +0.092 | 0.051 | +0.055 | +0.128 |
 | C2: reve - csp | primary | 29 | +0.185 | 0.092 | +0.121 | +0.250 |
 | C2: reve - csp | sensitivity | 29 | +0.095 | 0.062 | +0.052 | +0.139 |
+
+## T10 (36 rows)
+Access level: A0. Constructs: C1, C2 harmonized extreme, cross-dataset; C3 MATB graded. Pretrained (A) minus random-init (B). Descriptive; the source table has no n column. Source: E3_tables.md.
+
+| cell | model | mode | n | mean diff (A - B) | MDE | 95% CI lower | 95% CI upper |
+|---|---|---|---|---|---|---|---|
+| C1 | labram | frozen | 34 | -0.005 | 0.068 | -0.053 | +0.043 |
+| C1 | labram | lora | 34 | +0.051 | 0.062 | +0.007 | +0.094 |
+| C1 | labram | full | 34 | +0.023 | 0.062 | -0.021 | +0.067 |
+| C1 | cbramod | frozen | 34 | -0.009 | 0.040 | -0.037 | +0.019 |
+| C1 | cbramod | lora | 34 | +0.152 | 0.075 | +0.099 | +0.205 |
+| C1 | cbramod | full | 34 | +0.120 | 0.051 | +0.084 | +0.156 |
+| C1 | biot | frozen | 34 | -0.135 | 0.053 | -0.172 | -0.098 |
+| C1 | biot | lora | 34 | -0.137 | 0.066 | -0.184 | -0.091 |
+| C1 | biot | full | 34 | -0.088 | 0.053 | -0.125 | -0.050 |
+| C1 | reve | frozen | 34 | +0.130 | 0.090 | +0.067 | +0.194 |
+| C1 | reve | lora | 34 | +0.195 | 0.082 | +0.137 | +0.252 |
+| C1 | reve | full | 34 | +0.176 | 0.090 | +0.112 | +0.239 |
+| C2 | labram | frozen | 29 | +0.007 | 0.027 | -0.012 | +0.026 |
+| C2 | labram | lora | 29 | +0.041 | 0.033 | +0.018 | +0.064 |
+| C2 | labram | full | 29 | +0.022 | 0.027 | +0.003 | +0.041 |
+| C2 | cbramod | frozen | 29 | -0.029 | 0.038 | -0.056 | -0.002 |
+| C2 | cbramod | lora | 29 | +0.097 | 0.043 | +0.066 | +0.128 |
+| C2 | cbramod | full | 29 | +0.123 | 0.048 | +0.089 | +0.157 |
+| C2 | biot | frozen | 29 | -0.044 | 0.028 | -0.063 | -0.024 |
+| C2 | biot | lora | 29 | -0.042 | 0.058 | -0.082 | -0.001 |
+| C2 | biot | full | 29 | -0.011 | 0.038 | -0.038 | +0.016 |
+| C2 | reve | frozen | 29 | +0.193 | 0.058 | +0.152 | +0.234 |
+| C2 | reve | lora | 29 | +0.150 | 0.057 | +0.110 | +0.190 |
+| C2 | reve | full | 29 | +0.120 | 0.047 | +0.087 | +0.153 |
+| C3 | labram | frozen | 29 | +0.053 | 0.023 | +0.037 | +0.069 |
+| C3 | labram | lora | 29 | +0.048 | 0.025 | +0.030 | +0.065 |
+| C3 | labram | full | 29 | +0.055 | 0.025 | +0.037 | +0.072 |
+| C3 | cbramod | frozen | 29 | -0.025 | 0.010 | -0.033 | -0.018 |
+| C3 | cbramod | lora | 29 | +0.018 | 0.026 | -0.000 | +0.036 |
+| C3 | cbramod | full | 29 | +0.035 | 0.019 | +0.022 | +0.049 |
+| C3 | biot | frozen | 29 | +0.000 | 0.020 | -0.014 | +0.014 |
+| C3 | biot | lora | 29 | -0.013 | 0.019 | -0.027 | +0.001 |
+| C3 | biot | full | 29 | -0.017 | 0.016 | -0.029 | -0.006 |
+| C3 | reve | frozen | 29 | +0.118 | 0.027 | +0.099 | +0.137 |
+| C3 | reve | lora | 29 | +0.097 | 0.032 | +0.074 | +0.119 |
+| C3 | reve | full | 29 | +0.087 | 0.025 | +0.069 | +0.105 |
+
+## S-A units (16 rows)
+Access level: A0. Construct: harmonized extreme, cross-dataset (C1, C2). Sensitivity arm (A) minus primary arm (B); the same comparisons as S-A, as printed in the unit table. Source: SENSITIVITY_tables.md.
+
+| cell | unit | n | mean diff (A - B) | MDE | 95% CI lower | 95% CI upper |
+|---|---|---|---|---|---|---|
+| C1 | labram pretrained frozen probe | 34 | +0.018 | 0.041 | -0.011 | +0.047 |
+| C1 | cbramod pretrained frozen probe | 34 | +0.011 | 0.033 | -0.012 | +0.034 |
+| C1 | biot pretrained frozen probe | 34 | -0.002 | 0.052 | -0.039 | +0.034 |
+| C1 | reve pretrained frozen probe | 34 | -0.052 | 0.093 | -0.118 | +0.013 |
+| C1 | classical spectral | 34 | -0.072 | 0.061 | -0.115 | -0.029 |
+| C1 | classical riem | 34 | +0.072 | 0.100 | +0.002 | +0.143 |
+| C1 | classical csp | 34 | -0.124 | 0.096 | -0.192 | -0.056 |
+| C1 | EEGNet ERM | 34 | -0.021 | 0.096 | -0.089 | +0.046 |
+| C2 | labram pretrained frozen probe | 29 | +0.025 | 0.044 | -0.006 | +0.056 |
+| C2 | cbramod pretrained frozen probe | 29 | +0.016 | 0.032 | -0.007 | +0.038 |
+| C2 | biot pretrained frozen probe | 29 | -0.001 | 0.065 | -0.047 | +0.044 |
+| C2 | reve pretrained frozen probe | 29 | -0.023 | 0.033 | -0.046 | +0.001 |
+| C2 | classical spectral | 29 | -0.022 | 0.047 | -0.055 | +0.011 |
+| C2 | classical riem | 29 | +0.005 | 0.083 | -0.054 | +0.064 |
+| C2 | classical csp | 29 | +0.067 | 0.079 | +0.012 | +0.122 |
+| C2 | EEGNet ERM | 29 | -0.008 | 0.032 | -0.031 | +0.014 |
+
+## S-A F1-type (32 rows)
+Access level: A0. Construct: harmonized extreme, cross-dataset (C1, C2). Pretrained frozen FM minus EEGNet ERM or the validation-chosen classical view, in each arm. Source: SENSITIVITY_tables.md.
+
+| cell | comparison | arm | n | mean diff (A - B) | MDE | 95% CI lower | 95% CI upper |
+|---|---|---|---|---|---|---|---|
+| C1 | labram - EEGNet ERM | primary | 34 | -0.009 | 0.082 | -0.067 | +0.049 |
+| C1 | labram - EEGNet ERM | sensitivity | 34 | +0.030 | 0.080 | -0.026 | +0.086 |
+| C1 | labram - riem (validation-chosen) | primary | 34 | +0.259 | 0.127 | +0.170 | +0.349 |
+| C1 | labram - riem (validation-chosen) | sensitivity | 34 | +0.205 | 0.124 | +0.117 | +0.292 |
+| C1 | cbramod - EEGNet ERM | primary | 34 | -0.137 | 0.078 | -0.192 | -0.082 |
+| C1 | cbramod - EEGNet ERM | sensitivity | 34 | -0.105 | 0.084 | -0.164 | -0.046 |
+| C1 | cbramod - riem (validation-chosen) | primary | 34 | +0.131 | 0.135 | +0.036 | +0.226 |
+| C1 | cbramod - riem (validation-chosen) | sensitivity | 34 | +0.070 | 0.127 | -0.020 | +0.159 |
+| C1 | biot - EEGNet ERM | primary | 34 | -0.033 | 0.079 | -0.089 | +0.022 |
+| C1 | biot - EEGNet ERM | sensitivity | 34 | -0.014 | 0.090 | -0.077 | +0.049 |
+| C1 | biot - riem (validation-chosen) | primary | 34 | +0.235 | 0.146 | +0.132 | +0.338 |
+| C1 | biot - riem (validation-chosen) | sensitivity | 34 | +0.161 | 0.129 | +0.070 | +0.252 |
+| C1 | reve - EEGNet ERM | primary | 34 | -0.016 | 0.090 | -0.079 | +0.047 |
+| C1 | reve - EEGNet ERM | sensitivity | 34 | -0.047 | 0.104 | -0.120 | +0.026 |
+| C1 | reve - riem (validation-chosen) | primary | 34 | +0.252 | 0.119 | +0.168 | +0.336 |
+| C1 | reve - riem (validation-chosen) | sensitivity | 34 | +0.128 | 0.114 | +0.047 | +0.208 |
+| C2 | labram - EEGNet ERM | primary | 29 | -0.065 | 0.043 | -0.095 | -0.034 |
+| C2 | labram - EEGNet ERM | sensitivity | 29 | -0.031 | 0.036 | -0.057 | -0.006 |
+| C2 | labram - spectral (validation-chosen) | primary | 29 | +0.026 | 0.082 | -0.032 | +0.084 |
+| C2 | labram - spectral (validation-chosen) | sensitivity | 29 | +0.073 | 0.068 | +0.025 | +0.122 |
+| C2 | cbramod - EEGNet ERM | primary | 29 | -0.147 | 0.042 | -0.177 | -0.117 |
+| C2 | cbramod - EEGNet ERM | sensitivity | 29 | -0.123 | 0.036 | -0.149 | -0.098 |
+| C2 | cbramod - spectral (validation-chosen) | primary | 29 | -0.056 | 0.067 | -0.104 | -0.009 |
+| C2 | cbramod - spectral (validation-chosen) | sensitivity | 29 | -0.018 | 0.049 | -0.053 | +0.016 |
+| C2 | biot - EEGNet ERM | primary | 29 | -0.184 | 0.098 | -0.253 | -0.115 |
+| C2 | biot - EEGNet ERM | sensitivity | 29 | -0.177 | 0.096 | -0.245 | -0.109 |
+| C2 | biot - spectral (validation-chosen) | primary | 29 | -0.093 | 0.064 | -0.138 | -0.048 |
+| C2 | biot - spectral (validation-chosen) | sensitivity | 29 | -0.072 | 0.069 | -0.121 | -0.023 |
+| C2 | reve - EEGNet ERM | primary | 29 | +0.001 | 0.038 | -0.025 | +0.028 |
+| C2 | reve - EEGNet ERM | sensitivity | 29 | -0.013 | 0.043 | -0.043 | +0.017 |
+| C2 | reve - spectral (validation-chosen) | primary | 29 | +0.092 | 0.076 | +0.038 | +0.146 |
+| C2 | reve - spectral (validation-chosen) | sensitivity | 29 | +0.092 | 0.051 | +0.055 | +0.128 |
+
+## S-B T12 (64 rows)
+Access level: A0 vs A0. Construct: harmonized extreme, cross-dataset (C1, C2). Exploratory learning-rate grid sensitivity. The source table prints no MDE: the MDE here is computed, and the check covers the difference and the MDE-only reading. Source: SENSITIVITY_tables.md.
+
+| cell | model | mode | comparison | n | mean diff (A - B) | MDE | 95% CI lower | 95% CI upper |
+|---|---|---|---|---|---|---|---|---|
+| C1 | labram | lora | vs EEGNet ERM, registered grid | 34 | +0.044 | 0.095 | -0.023 | +0.111 |
+| C1 | labram | lora | vs EEGNet ERM, 6-value grids | 34 | +0.041 | 0.093 | -0.025 | +0.106 |
+| C1 | labram | lora | vs spectral, registered grid | 34 | -0.068 | 0.070 | -0.118 | -0.019 |
+| C1 | labram | lora | vs spectral, 6-value FM grid | 34 | -0.072 | 0.070 | -0.121 | -0.022 |
+| C1 | labram | full | vs EEGNet ERM, registered grid | 34 | +0.039 | 0.093 | -0.027 | +0.104 |
+| C1 | labram | full | vs EEGNet ERM, 6-value grids | 34 | +0.039 | 0.093 | -0.027 | +0.104 |
+| C1 | labram | full | vs spectral, registered grid | 34 | -0.074 | 0.081 | -0.131 | -0.017 |
+| C1 | labram | full | vs spectral, 6-value FM grid | 34 | -0.074 | 0.081 | -0.131 | -0.017 |
+| C1 | cbramod | lora | vs EEGNet ERM, registered grid | 34 | +0.070 | 0.097 | +0.002 | +0.138 |
+| C1 | cbramod | lora | vs EEGNet ERM, 6-value grids | 34 | +0.068 | 0.080 | +0.011 | +0.125 |
+| C1 | cbramod | lora | vs spectral, registered grid | 34 | -0.043 | 0.084 | -0.102 | +0.016 |
+| C1 | cbramod | lora | vs spectral, 6-value FM grid | 34 | -0.045 | 0.074 | -0.097 | +0.008 |
+| C1 | cbramod | full | vs EEGNet ERM, registered grid | 34 | +0.071 | 0.083 | +0.012 | +0.130 |
+| C1 | cbramod | full | vs EEGNet ERM, 6-value grids | 34 | +0.071 | 0.083 | +0.012 | +0.130 |
+| C1 | cbramod | full | vs spectral, registered grid | 34 | -0.042 | 0.077 | -0.096 | +0.012 |
+| C1 | cbramod | full | vs spectral, 6-value FM grid | 34 | -0.042 | 0.077 | -0.096 | +0.012 |
+| C1 | biot | lora | vs EEGNet ERM, registered grid | 34 | -0.015 | 0.088 | -0.077 | +0.048 |
+| C1 | biot | lora | vs EEGNet ERM, 6-value grids | 34 | -0.010 | 0.098 | -0.078 | +0.059 |
+| C1 | biot | lora | vs spectral, registered grid | 34 | -0.127 | 0.055 | -0.166 | -0.088 |
+| C1 | biot | lora | vs spectral, 6-value FM grid | 34 | -0.122 | 0.055 | -0.161 | -0.083 |
+| C1 | biot | full | vs EEGNet ERM, registered grid | 34 | +0.011 | 0.098 | -0.058 | +0.080 |
+| C1 | biot | full | vs EEGNet ERM, 6-value grids | 34 | +0.011 | 0.098 | -0.058 | +0.080 |
+| C1 | biot | full | vs spectral, registered grid | 34 | -0.101 | 0.059 | -0.143 | -0.060 |
+| C1 | biot | full | vs spectral, 6-value FM grid | 34 | -0.101 | 0.059 | -0.143 | -0.060 |
+| C1 | reve | lora | vs EEGNet ERM, registered grid | 34 | +0.084 | 0.090 | +0.020 | +0.148 |
+| C1 | reve | lora | vs EEGNet ERM, 6-value grids | 34 | +0.084 | 0.090 | +0.020 | +0.148 |
+| C1 | reve | lora | vs spectral, registered grid | 34 | -0.028 | 0.077 | -0.083 | +0.026 |
+| C1 | reve | lora | vs spectral, 6-value FM grid | 34 | -0.028 | 0.077 | -0.083 | +0.026 |
+| C1 | reve | full | vs EEGNet ERM, registered grid | 34 | +0.098 | 0.091 | +0.034 | +0.162 |
+| C1 | reve | full | vs EEGNet ERM, 6-value grids | 34 | +0.098 | 0.091 | +0.034 | +0.162 |
+| C1 | reve | full | vs spectral, registered grid | 34 | -0.014 | 0.078 | -0.069 | +0.040 |
+| C1 | reve | full | vs spectral, 6-value FM grid | 34 | -0.014 | 0.078 | -0.069 | +0.040 |
+| C2 | labram | lora | vs EEGNet ERM, registered grid | 29 | -0.024 | 0.036 | -0.049 | +0.002 |
+| C2 | labram | lora | vs EEGNet ERM, 6-value grids | 29 | -0.024 | 0.035 | -0.049 | +0.001 |
+| C2 | labram | lora | vs spectral, registered grid | 29 | +0.067 | 0.079 | +0.011 | +0.123 |
+| C2 | labram | lora | vs spectral, 6-value FM grid | 29 | +0.067 | 0.078 | +0.012 | +0.122 |
+| C2 | labram | full | vs EEGNet ERM, registered grid | 29 | -0.026 | 0.041 | -0.055 | +0.004 |
+| C2 | labram | full | vs EEGNet ERM, 6-value grids | 29 | -0.026 | 0.041 | -0.055 | +0.004 |
+| C2 | labram | full | vs spectral, registered grid | 29 | +0.065 | 0.071 | +0.015 | +0.116 |
+| C2 | labram | full | vs spectral, 6-value FM grid | 29 | +0.065 | 0.071 | +0.015 | +0.116 |
+| C2 | cbramod | lora | vs EEGNet ERM, registered grid | 29 | -0.007 | 0.042 | -0.037 | +0.022 |
+| C2 | cbramod | lora | vs EEGNet ERM, 6-value grids | 29 | -0.007 | 0.042 | -0.037 | +0.022 |
+| C2 | cbramod | lora | vs spectral, registered grid | 29 | +0.083 | 0.075 | +0.031 | +0.136 |
+| C2 | cbramod | lora | vs spectral, 6-value FM grid | 29 | +0.083 | 0.075 | +0.031 | +0.136 |
+| C2 | cbramod | full | vs EEGNet ERM, registered grid | 29 | +0.019 | 0.040 | -0.009 | +0.047 |
+| C2 | cbramod | full | vs EEGNet ERM, 6-value grids | 29 | +0.019 | 0.040 | -0.009 | +0.047 |
+| C2 | cbramod | full | vs spectral, registered grid | 29 | +0.110 | 0.082 | +0.052 | +0.168 |
+| C2 | cbramod | full | vs spectral, 6-value FM grid | 29 | +0.110 | 0.082 | +0.052 | +0.168 |
+| C2 | biot | lora | vs EEGNet ERM, registered grid | 29 | -0.129 | 0.073 | -0.181 | -0.077 |
+| C2 | biot | lora | vs EEGNet ERM, 6-value grids | 29 | -0.141 | 0.073 | -0.192 | -0.090 |
+| C2 | biot | lora | vs spectral, registered grid | 29 | -0.038 | 0.057 | -0.078 | +0.002 |
+| C2 | biot | lora | vs spectral, 6-value FM grid | 29 | -0.050 | 0.060 | -0.093 | -0.008 |
+| C2 | biot | full | vs EEGNet ERM, registered grid | 29 | -0.114 | 0.057 | -0.155 | -0.074 |
+| C2 | biot | full | vs EEGNet ERM, 6-value grids | 29 | -0.115 | 0.054 | -0.153 | -0.077 |
+| C2 | biot | full | vs spectral, registered grid | 29 | -0.023 | 0.055 | -0.062 | +0.015 |
+| C2 | biot | full | vs spectral, 6-value FM grid | 29 | -0.024 | 0.058 | -0.065 | +0.017 |
+| C2 | reve | lora | vs EEGNet ERM, registered grid | 29 | +0.012 | 0.032 | -0.011 | +0.035 |
+| C2 | reve | lora | vs EEGNet ERM, 6-value grids | 29 | +0.012 | 0.032 | -0.011 | +0.035 |
+| C2 | reve | lora | vs spectral, registered grid | 29 | +0.103 | 0.073 | +0.052 | +0.155 |
+| C2 | reve | lora | vs spectral, 6-value FM grid | 29 | +0.103 | 0.073 | +0.052 | +0.155 |
+| C2 | reve | full | vs EEGNet ERM, registered grid | 29 | +0.008 | 0.037 | -0.018 | +0.034 |
+| C2 | reve | full | vs EEGNet ERM, 6-value grids | 29 | +0.008 | 0.037 | -0.018 | +0.034 |
+| C2 | reve | full | vs spectral, registered grid | 29 | +0.099 | 0.065 | +0.053 | +0.145 |
+| C2 | reve | full | vs spectral, 6-value FM grid | 29 | +0.099 | 0.065 | +0.053 | +0.145 |
