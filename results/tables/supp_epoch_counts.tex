@@ -28,6 +28,8 @@ ds003838, memory vs listening & all & 102,852 & 65 \\
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
 \item Epochs are 2 s, 14 channels, 128 Hz. Counts are those of the epoch store used by every model. The two COG-BCI tasks share recordings (MATB difficult is in both), so their epochs are not to be added.
+\item Source of the per-class counts: data/epoch\_store/$<$task$>$/meta.npz, outside the tagged repository.
+\item COG-BCI's extreme label is imbalanced because the rest recording is short.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

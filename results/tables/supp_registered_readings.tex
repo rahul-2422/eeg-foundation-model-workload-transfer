@@ -5,7 +5,7 @@
 \item Reading: A $>$ B or A $<$ B needs \textbar{}difference\textbar{} $\geq$ MDE and Benjamini-Hochberg q $<$ 0.05 within the family; otherwise indistinguishable. p: paired Wilcoxon signed-rank test.
 \item Marg.: marginal reading, a registered A $>$ B or A $<$ B whose \textbar{}difference\textbar{} is within 25\% above its MDE (a screening aid, not a registered rule).
 \item 95\% paired t intervals were computed after the primary results from scores that are not independent, so they are likely too narrow; they do not enter the reading.
-\item $^{\ddagger}$ The upper endpoint is negative and rounds to zero: it is stored as $-$0.000 and no further digits are stored.
+\item $^{\ddagger}$ The upper endpoint is negative and rounds to zero: the interval table stores $-$0.000. Shown to six decimals, recomputed for these two intervals only from the same stored per-subject scores.
 \item 32 of the 162 indistinguishable readings have an interval that excludes zero (by the printed sign).
 \end{TableNotes}
 \begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{4.6cm}rrlrrrlc@{}}
@@ -92,7 +92,7 @@ F2b & C4 & CBraMod - EEGNet & 65 & $-$0.082 & [$-$0.092, $-$0.071] & 0.015 & 3.8
 F2b & C4 & BIOT - EEGNet & 65 & $-$0.042 & [$-$0.056, $-$0.029] & 0.019 & 1.4e-07 & 2.31e-07 & A $<$ B &  \\
 F2b & C4 & REVE - EEGNet & 65 & $-$0.028 & [$-$0.036, $-$0.020] & 0.011 & 3.3e-08 & 6.58e-08 & A $<$ B &  \\
 F2b & C4 & LaBraM - CBraMod & 65 & +0.030 & [+0.022, +0.039] & 0.012 & 5.9e-08 & 1.07e-07 & A $>$ B &  \\
-F2b & C4 & LaBraM - BIOT & 65 & $-$0.009 & [$-$0.018, $-$0.000]$^{\ddagger}$ & 0.012 & 0.029 & 0.031 & indistinguishable &  \\
+F2b & C4 & LaBraM - BIOT & 65 & $-$0.009 & [$-$0.018, $-$0.000301]$^{\ddagger}$ & 0.012 & 0.029 & 0.031 & indistinguishable &  \\
 F2b & C4 & LaBraM - REVE & 65 & $-$0.023 & [$-$0.031, $-$0.016] & 0.011 & 3.2e-07 & 4.74e-07 & A $<$ B &  \\
 F2b & C4 & CBraMod - BIOT & 65 & $-$0.039 & [$-$0.049, $-$0.029] & 0.014 & 5e-10 & 1.51e-09 & A $<$ B &  \\
 F2b & C4 & CBraMod - REVE & 65 & $-$0.053 & [$-$0.060, $-$0.047] & 0.009 & 2.4e-12 & 2.76e-11 & A $<$ B &  \\
@@ -149,7 +149,7 @@ F3 & C2 & Euclidean alignment + CSP - CSP & 29 & $-$0.011 & [$-$0.025, +0.002] &
 F3 & C2 & re-centering + Riemannian - Riemannian & 29 & +0.012 & [$-$0.002, +0.027] & 0.020 & 0.041 & 0.105 & indistinguishable &  \\
 F3 & C2 & Euclidean alignment + LaBraM probe - LaBraM probe (no alignment) & 29 & $-$0.018 & [$-$0.063, +0.027] & 0.064 & 0.29 & 0.417 & indistinguishable &  \\
 F3 & C2 & Euclidean alignment + CBraMod probe - CBraMod probe (no alignment) & 29 & $-$0.034 & [$-$0.054, $-$0.014] & 0.029 & 0.0036 & 0.0218 & A $<$ B & yes \\
-F3 & C2 & Euclidean alignment + BIOT probe - BIOT probe (no alignment) & 29 & $-$0.022 & [$-$0.044, $-$0.000]$^{\ddagger}$ & 0.031 & 0.031 & 0.0943 & indistinguishable &  \\
+F3 & C2 & Euclidean alignment + BIOT probe - BIOT probe (no alignment) & 29 & $-$0.022 & [$-$0.044, $-$0.000230]$^{\ddagger}$ & 0.031 & 0.031 & 0.0943 & indistinguishable &  \\
 F3 & C2 & Euclidean alignment + REVE probe - REVE probe (no alignment) & 29 & $-$0.050 & [$-$0.076, $-$0.024] & 0.037 & 0.00077 & 0.0132 & A $<$ B &  \\
 F3 & C2 & CORAL-EEGNet - EEGNet & 29 & $-$0.016 & [$-$0.026, $-$0.006] & 0.014 & 0.0076 & 0.0341 & A $<$ B & yes \\
 F3 & C2 & DANN-EEGNet - EEGNet & 29 & $-$0.008 & [$-$0.019, +0.003] & 0.016 & 0.22 & 0.363 & indistinguishable &  \\

@@ -154,16 +154,16 @@ def figS2_progression():
         ("Phase A", "7 Oct 2026", ["*Gate 2: reproduce the dataset authors' result", "fail"], [("2026-10-07", pr, "## 2026-10-07 (cont.) — Arm 2 n-back complete: Gate 2 FAILS decisively")]),
         ("Phase A", "9 Oct 2026", ["*Gate 2 failure traced to a", "recording-identity confound"], [("2026-10-09", pr, "## 2026-10-09 — A2b diagnostics: P1 not supported, P2 strongly confirmed")]),
         ("Phase B", "10 Oct 2026", ["*Evaluation protocol frozen"], [("2026-10-10", pr, "## 2026-10-10 (cont.) — Phase B day 1: `PROTOCOL.md` frozen")]),
-        ("Phase C", "15 Oct 2026", ["*Dataset decision: Neuro2021 dropped", "as a duplicate of COG-BCI"], [("2026-10-15", pr, "Neuro2021 is dropped from the study.")]),
-        ("Phase C", "15 Oct 2026", ["*Dataset decision: ds003838 added"], [("2026-10-15", pr, "**ds003838:** Section 14 amendment applied (within-task load contrast).")]),
+        ("Phase C", "15 Oct 2026", ["*Dataset decisions: Neuro2021 dropped", "as a duplicate of COG-BCI; ds003838 added"],
+         [("2026-10-15", pr, "Neuro2021 is dropped from the study."), ("2026-10-15", pr, "**ds003838:** Section 14 amendment applied (within-task load contrast).")]),
         ("Phases C, D", "", ["*Model decision: REVE added;", "foundation models integrated"], [("", dv, "REVE-Base added (Phase C/D)")]),
         ("Phase E", "18 Oct 2026", ["*Phase E plan frozen"], [("2026-10-18", fz, "(d79e33a), 2026-10-18")]),
         ("Phase E", "19 Oct 2026", ["*Stop 1: a probe fit failed to converge", "one retry rule added"], [("2026-10-19", dv, "| A4 | 2026-10-19 | **Escalation 1")]),
         ("Phase E", "20 Oct 2026", ["*Stop 2: a stage exceeded twice its run-time estimate", "restarted before review"], [("2026-10-20", dv, "| A6 | 2026-10-20 | **E1b run-time trigger exceeded**")]),
         ("Phase E", "21 Oct 2026", ["*Stop 3: negative-control crossings", "frozen results left unchanged"], [("2026-10-21", dv, "| A7 | 2026-10-21 | **Escalation 2")]),
         ("Phase E", "22 Oct 2026", ["*Supplementary rebalanced control", "added afterwards and labeled as such"], [("2026-10-22", dv, "| A8 | 2026-10-22 | **Supplementary rebalanced control**")]),
-        ("Phase E", "22 Oct 2026", ["*Go-ahead for fine-tuning and LoRA calibration", "with stated rules"], [("2026-10-22", dv, "| A11 | 2026-10-22 | **E3 approved under rules**")]),
-        ("Phase E", "23 to 28 Oct 2026", ["*Fine-tuning and LoRA calibration run"], [("2026-10-23", pr, "**E3 launched 2026-10-23 00:11.**"), ("2026-10-28", pr, "## 2026-10-28 — E3 complete (F5, F6); stop")]),
+        ("Phase E", "22 to 28 Oct 2026", ["*Fine-tuning and LoRA calibration:", "go-ahead 22 Oct, run 23 to 28 Oct"],
+         [("2026-10-22", dv, "| A11 | 2026-10-22 | **E3 approved under rules**"), ("2026-10-23", pr, "**E3 launched 2026-10-23 00:11.**"), ("2026-10-28", pr, "## 2026-10-28 — E3 complete (F5, F6); stop")]),
         ("Phase E", "29 Oct 2026", ["*Sensitivity analyses after the primary results", "matched cleaning; learning-rate grid extension"],
          [("2026-10-29", pr, "**EOG-proxy sensitivity arm done**"), ("2026-10-29", pr, "**Learning-rate grid sensitivity done**")]),
         ("Phase 5", "29 Oct 2026", ["*Write-up inputs written: results master file,", "methods draft, deviations log, reporting checklist"],
@@ -173,7 +173,7 @@ def figS2_progression():
          [("2026-11-25", "git tag results-v1", "Frozen results for the paper (RESULTS_MASTER.md)"), ("2026-11-27", "git tag results-v1.1", "Results v1 with corrected 1.5 summary; numbers unchanged"),
           ("2026-11-29", "git tag results-v1.2", "Results v1.2: CI tables from stored scores added; numbers and readings unchanged")]),
     ]
-    base, gap = 0.84, 0.24; heights = [max(base, 0.31 * len(st[2]) + 0.3) for st in steps]; c = Canvas(0.3 + sum(heights) + gap * (len(steps) - 1)); y, rows = 0.15, []
+    base, gap = 0.80, 0.22; heights = [max(base, 0.31 * len(st[2]) + 0.2) for st in steps]; c = Canvas(0.3 + sum(heights) + gap * (len(steps) - 1)); y, rows = 0.15, []
     for i, (ph, label, lines, sources) in enumerate(steps):
         h = heights[i]; heavy = "frozen" in lines[0] or lines[0].startswith("*Results tagged")
         c.text(0.4, y + h / 2, ph, fontweight="bold"); c.box(3.2, y, 10.2, h, lines, edge=INK if heavy else INK2, lw=1.4 if heavy else 0.8)

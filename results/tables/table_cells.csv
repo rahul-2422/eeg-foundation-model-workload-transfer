@@ -1,11 +1,11 @@
 cell,protocol,label,train,test,access,ft,status
 C1,COG-BCI to STEW,extreme label (rest vs demanding task),29 (COG-BCI),34 (STEW),none; unlabeled target data,fine-tuning,primary
 C2,STEW to COG-BCI,extreme label (rest vs demanding task),34 (STEW),29 (COG-BCI),none; unlabeled target data; labeled target epochs,fine-tuning; LoRA calibration,primary
-C3,"COG-BCI, leave one subject out","MATB easy, medium, difficult: within-task graded load, 3 classes",the other subjects of 29,"29, one at a time",none; labeled target epochs,fine-tuning; LoRA calibration,primary‡
-C4,"ds003838, leave one subject out",memory vs listening: within-task load contrast,the other subjects of 65,"65, one at a time",none,not run,primary‡
+C3,"COG-BCI, leave one subject out","MATB easy, medium, difficult: within-task graded load, 3 classes",the other subjects of 29,"29, one at a time",none; labeled target epochs,fine-tuning; LoRA calibration,"within-dataset, own family"
+C4,"ds003838, leave one subject out",memory vs listening: within-task load contrast,the other subjects of 65,"65, one at a time",none,not run,"within-dataset, own family"
 D1,"COG-BCI, leave one subject out",extreme label (rest vs demanding task),the other subjects of 29,"29, one at a time",none; labeled target epochs,LoRA calibration,supporting
 D2,"STEW, leave one subject out",extreme label: rest vs SIMKAP,the other subjects of 34,"34, one at a time",none,not run,supporting
-S1,ds003838 to COG-BCI,memory vs listening mapped to low and high; construct mismatched,65 (ds003838),29 (COG-BCI),none,not run,secondary
-S2,COG-BCI to ds003838,memory vs listening mapped to low and high; construct mismatched,29 (COG-BCI),65 (ds003838),none,not run,secondary
-S3,ds003838 to STEW,memory vs listening mapped to low and high; construct mismatched,65 (ds003838),34 (STEW),none,not run,secondary
-S4,STEW to ds003838,memory vs listening mapped to low and high; construct mismatched,34 (STEW),65 (ds003838),none,not run,secondary
+S1,ds003838 to COG-BCI,"ds003838 memory vs listening on one side, the extreme label of COG-BCI or STEW on the other; construct-mismatched (memory mapped to high, listening to low)",65 (ds003838),29 (COG-BCI),none,not run,secondary
+S2,COG-BCI to ds003838,"ds003838 memory vs listening on one side, the extreme label of COG-BCI or STEW on the other; construct-mismatched (memory mapped to high, listening to low)",29 (COG-BCI),65 (ds003838),none,not run,secondary
+S3,ds003838 to STEW,"ds003838 memory vs listening on one side, the extreme label of COG-BCI or STEW on the other; construct-mismatched (memory mapped to high, listening to low)",65 (ds003838),34 (STEW),none,not run,secondary
+S4,STEW to ds003838,"ds003838 memory vs listening on one side, the extreme label of COG-BCI or STEW on the other; construct-mismatched (memory mapped to high, listening to low)",34 (STEW),65 (ds003838),none,not run,secondary

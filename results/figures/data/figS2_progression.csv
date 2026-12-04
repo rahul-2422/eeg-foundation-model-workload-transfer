@@ -5,21 +5,21 @@ order,phase,item,value,source,quote
 3,Phase A,Gate 2: reproduce the dataset authors' result fail,2026-10-07,PROGRESS.md,## 2026-10-07 (cont.) — Arm 2 n-back complete: Gate 2 FAILS decisively
 4,Phase A,Gate 2 failure traced to a recording-identity confound,2026-10-09,PROGRESS.md,"## 2026-10-09 — A2b diagnostics: P1 not supported, P2 strongly confirmed"
 5,Phase B,Evaluation protocol frozen,2026-10-10,PROGRESS.md,## 2026-10-10 (cont.) — Phase B day 1: `PROTOCOL.md` frozen
-6,Phase C,Dataset decision: Neuro2021 dropped as a duplicate of COG-BCI,2026-10-15,PROGRESS.md,Neuro2021 is dropped from the study.
-7,Phase C,Dataset decision: ds003838 added,2026-10-15,PROGRESS.md,**ds003838:** Section 14 amendment applied (within-task load contrast).
-8,"Phases C, D",Model decision: REVE added; foundation models integrated,,reports/phase5/DEVIATIONS.md,REVE-Base added (Phase C/D)
-9,Phase E,Phase E plan frozen,2026-10-18,reports/phaseE/FROZEN_VERSION.md,"(d79e33a), 2026-10-18"
-10,Phase E,Stop 1: a probe fit failed to converge one retry rule added,2026-10-19,reports/phase5/DEVIATIONS.md,| A4 | 2026-10-19 | **Escalation 1
-11,Phase E,Stop 2: a stage exceeded twice its run-time estimate restarted before review,2026-10-20,reports/phase5/DEVIATIONS.md,| A6 | 2026-10-20 | **E1b run-time trigger exceeded**
-12,Phase E,Stop 3: negative-control crossings frozen results left unchanged,2026-10-21,reports/phase5/DEVIATIONS.md,| A7 | 2026-10-21 | **Escalation 2
-13,Phase E,Supplementary rebalanced control added afterwards and labeled as such,2026-10-22,reports/phase5/DEVIATIONS.md,| A8 | 2026-10-22 | **Supplementary rebalanced control**
-14,Phase E,Go-ahead for fine-tuning and LoRA calibration with stated rules,2026-10-22,reports/phase5/DEVIATIONS.md,| A11 | 2026-10-22 | **E3 approved under rules**
-15,Phase E,Fine-tuning and LoRA calibration run,2026-10-23,PROGRESS.md,**E3 launched 2026-10-23 00:11.**
-15,Phase E,Fine-tuning and LoRA calibration run,2026-10-28,PROGRESS.md,"## 2026-10-28 — E3 complete (F5, F6); stop"
-16,Phase E,Sensitivity analyses after the primary results matched cleaning; learning-rate grid extension,2026-10-29,PROGRESS.md,**EOG-proxy sensitivity arm done**
-16,Phase E,Sensitivity analyses after the primary results matched cleaning; learning-rate grid extension,2026-10-29,PROGRESS.md,**Learning-rate grid sensitivity done**
-17,Phase 5,"Write-up inputs written: results master file, methods draft, deviations log, reporting checklist",2026-10-29,PROGRESS.md,"- **Phase 5 inputs**: `reports/phase5/{RESULTS_MASTER,DEVIATIONS}.md`"
-18,Phase 5,Comparison with the published SCDA numbers dropped,2026-11-07,reports/phase5/DEVIATIONS.md,## D. Changed premise: the SCDA comparison is dropped (decision 2026-11-07
-19,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-25,git tag results-v1,Frozen results for the paper (RESULTS_MASTER.md)
-19,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-27,git tag results-v1.1,Results v1 with corrected 1.5 summary; numbers unchanged
-19,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-29,git tag results-v1.2,Results v1.2: CI tables from stored scores added; numbers and readings unchanged
+6,Phase C,Dataset decisions: Neuro2021 dropped as a duplicate of COG-BCI; ds003838 added,2026-10-15,PROGRESS.md,Neuro2021 is dropped from the study.
+6,Phase C,Dataset decisions: Neuro2021 dropped as a duplicate of COG-BCI; ds003838 added,2026-10-15,PROGRESS.md,**ds003838:** Section 14 amendment applied (within-task load contrast).
+7,"Phases C, D",Model decision: REVE added; foundation models integrated,,reports/phase5/DEVIATIONS.md,REVE-Base added (Phase C/D)
+8,Phase E,Phase E plan frozen,2026-10-18,reports/phaseE/FROZEN_VERSION.md,"(d79e33a), 2026-10-18"
+9,Phase E,Stop 1: a probe fit failed to converge one retry rule added,2026-10-19,reports/phase5/DEVIATIONS.md,| A4 | 2026-10-19 | **Escalation 1
+10,Phase E,Stop 2: a stage exceeded twice its run-time estimate restarted before review,2026-10-20,reports/phase5/DEVIATIONS.md,| A6 | 2026-10-20 | **E1b run-time trigger exceeded**
+11,Phase E,Stop 3: negative-control crossings frozen results left unchanged,2026-10-21,reports/phase5/DEVIATIONS.md,| A7 | 2026-10-21 | **Escalation 2
+12,Phase E,Supplementary rebalanced control added afterwards and labeled as such,2026-10-22,reports/phase5/DEVIATIONS.md,| A8 | 2026-10-22 | **Supplementary rebalanced control**
+13,Phase E,"Fine-tuning and LoRA calibration: go-ahead 22 Oct, run 23 to 28 Oct",2026-10-22,reports/phase5/DEVIATIONS.md,| A11 | 2026-10-22 | **E3 approved under rules**
+13,Phase E,"Fine-tuning and LoRA calibration: go-ahead 22 Oct, run 23 to 28 Oct",2026-10-23,PROGRESS.md,**E3 launched 2026-10-23 00:11.**
+13,Phase E,"Fine-tuning and LoRA calibration: go-ahead 22 Oct, run 23 to 28 Oct",2026-10-28,PROGRESS.md,"## 2026-10-28 — E3 complete (F5, F6); stop"
+14,Phase E,Sensitivity analyses after the primary results matched cleaning; learning-rate grid extension,2026-10-29,PROGRESS.md,**EOG-proxy sensitivity arm done**
+14,Phase E,Sensitivity analyses after the primary results matched cleaning; learning-rate grid extension,2026-10-29,PROGRESS.md,**Learning-rate grid sensitivity done**
+15,Phase 5,"Write-up inputs written: results master file, methods draft, deviations log, reporting checklist",2026-10-29,PROGRESS.md,"- **Phase 5 inputs**: `reports/phase5/{RESULTS_MASTER,DEVIATIONS}.md`"
+16,Phase 5,Comparison with the published SCDA numbers dropped,2026-11-07,reports/phase5/DEVIATIONS.md,## D. Changed premise: the SCDA comparison is dropped (decision 2026-11-07
+17,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-25,git tag results-v1,Frozen results for the paper (RESULTS_MASTER.md)
+17,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-27,git tag results-v1.1,Results v1 with corrected 1.5 summary; numbers unchanged
+17,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-29,git tag results-v1.2,Results v1.2: CI tables from stored scores added; numbers and readings unchanged

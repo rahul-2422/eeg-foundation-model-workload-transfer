@@ -1,0 +1,145 @@
+cell,model,initialization,mode,adapter,auc_k0,auc_k5,auc_k10,auc_k20,auc_k50,k_not_in_earlier_table
+C2,LaBraM,pretrained,frozen probe,personal,0.691,0.697,0.694,0.693,0.710,
+C2,LaBraM,pretrained,frozen probe,exchanged,,0.637,0.652,0.637,0.608,5 10
+C2,LaBraM,pretrained,frozen probe,target-only,,0.650,0.661,0.670,0.697,5 10 20
+C2,LaBraM,pretrained,LoRA,personal,0.728,0.740,0.742,0.746,0.753,
+C2,LaBraM,pretrained,LoRA,exchanged,,0.671,0.690,0.688,0.666,5 20
+C2,LaBraM,pretrained,LoRA,target-only,,0.657,0.656,0.680,0.706,5 10 20
+C2,CBraMod,pretrained,frozen probe,personal,0.589,0.577,0.577,0.579,0.590,
+C2,CBraMod,pretrained,frozen probe,exchanged,,0.581,0.580,0.583,0.577,5 10
+C2,CBraMod,pretrained,frozen probe,target-only,,0.520,0.521,0.529,0.553,5 10 20
+C2,CBraMod,pretrained,LoRA,personal,0.734,0.751,0.760,0.769,0.751,
+C2,CBraMod,pretrained,LoRA,exchanged,,0.685,0.686,0.671,0.650,5 20
+C2,CBraMod,pretrained,LoRA,target-only,,0.506,0.522,0.535,0.588,5 10 20
+C2,BIOT,pretrained,frozen probe,personal,0.541,0.678,0.690,0.712,0.722,
+C2,BIOT,pretrained,frozen probe,exchanged,,0.616,0.621,0.626,0.623,5 10
+C2,BIOT,pretrained,frozen probe,target-only,,0.695,0.704,0.720,0.724,5 10 20
+C2,BIOT,pretrained,LoRA,personal,0.605,0.700,0.707,0.719,0.722,
+C2,BIOT,pretrained,LoRA,exchanged,,0.632,0.653,0.660,0.643,5 20
+C2,BIOT,pretrained,LoRA,target-only,,0.686,0.704,0.720,0.722,5 10 20
+C2,REVE,pretrained,frozen probe,personal,0.743,0.769,0.776,0.788,0.817,
+C2,REVE,pretrained,frozen probe,exchanged,,0.748,0.749,0.744,0.736,5 10
+C2,REVE,pretrained,frozen probe,target-only,,0.723,0.750,0.766,0.808,5 10 20
+C2,REVE,pretrained,LoRA,personal,0.744,0.749,0.757,0.766,0.790,
+C2,REVE,pretrained,LoRA,exchanged,,0.730,0.745,0.749,0.732,5 20
+C2,REVE,pretrained,LoRA,target-only,,0.667,0.703,0.736,0.792,5 10 20
+C3,LaBraM,pretrained,frozen probe,personal,0.660,0.617,0.616,0.615,0.617,
+C3,LaBraM,pretrained,frozen probe,exchanged,,0.614,0.617,0.603,0.582,5 10
+C3,LaBraM,pretrained,frozen probe,target-only,,0.561,0.576,0.588,0.600,5 10 20
+C3,LaBraM,pretrained,LoRA,personal,0.664,0.637,0.645,0.657,0.650,
+C3,LaBraM,pretrained,LoRA,exchanged,,0.627,0.634,0.634,0.614,5 20
+C3,LaBraM,pretrained,LoRA,target-only,,0.532,0.562,0.579,0.604,5 10 20
+C3,CBraMod,pretrained,frozen probe,personal,0.572,0.569,0.569,0.566,0.566,
+C3,CBraMod,pretrained,frozen probe,exchanged,,0.562,0.561,0.561,0.563,5 10
+C3,CBraMod,pretrained,frozen probe,target-only,,0.512,0.519,0.522,0.530,5 10 20
+C3,CBraMod,pretrained,LoRA,personal,0.680,0.615,0.619,0.620,0.594,
+C3,CBraMod,pretrained,LoRA,exchanged,,0.533,0.532,0.533,0.545,5 20
+C3,CBraMod,pretrained,LoRA,target-only,,0.502,0.504,0.510,0.589,5 10 20
+C3,BIOT,pretrained,frozen probe,personal,0.603,0.549,0.545,0.570,0.585,
+C3,BIOT,pretrained,frozen probe,exchanged,,0.554,0.550,0.548,0.543,5 10
+C3,BIOT,pretrained,frozen probe,target-only,,0.531,0.533,0.563,0.579,5 10 20
+C3,BIOT,pretrained,LoRA,personal,0.605,0.585,0.583,0.594,0.604,
+C3,BIOT,pretrained,LoRA,exchanged,,0.552,0.550,0.570,0.553,5 20
+C3,BIOT,pretrained,LoRA,target-only,,0.530,0.538,0.558,0.594,5 10 20
+C3,REVE,pretrained,frozen probe,personal,0.711,0.728,0.731,0.739,0.737,
+C3,REVE,pretrained,frozen probe,exchanged,,0.709,0.711,0.708,0.706,5 10
+C3,REVE,pretrained,frozen probe,target-only,,0.600,0.610,0.647,0.665,5 10 20
+C3,REVE,pretrained,LoRA,personal,0.738,0.718,0.727,0.738,0.733,
+C3,REVE,pretrained,LoRA,exchanged,,0.687,0.697,0.697,0.687,5 20
+C3,REVE,pretrained,LoRA,target-only,,0.578,0.591,0.628,0.659,5 10 20
+D1,LaBraM,pretrained,frozen probe,personal,0.729,0.724,0.727,0.723,0.734,
+D1,LaBraM,pretrained,frozen probe,exchanged,,0.680,0.691,0.670,0.644,5 10
+D1,LaBraM,pretrained,frozen probe,target-only,,0.651,0.661,0.674,0.700,5 10 20
+D1,LaBraM,pretrained,LoRA,personal,0.797,0.781,0.781,0.797,0.800,
+D1,LaBraM,pretrained,LoRA,exchanged,,0.723,0.741,0.734,0.717,5 20
+D1,LaBraM,pretrained,LoRA,target-only,,0.632,0.633,0.653,0.686,5 10 20
+D1,CBraMod,pretrained,frozen probe,personal,0.612,0.605,0.605,0.606,0.613,
+D1,CBraMod,pretrained,frozen probe,exchanged,,0.606,0.606,0.606,0.606,5 10
+D1,CBraMod,pretrained,frozen probe,target-only,,0.519,0.520,0.528,0.552,5 10 20
+D1,CBraMod,pretrained,LoRA,personal,0.808,0.793,0.780,0.774,0.752,
+D1,CBraMod,pretrained,LoRA,exchanged,,0.708,0.713,0.710,0.653,5 20
+D1,CBraMod,pretrained,LoRA,target-only,,0.511,0.528,0.550,0.629,5 10 20
+D1,BIOT,pretrained,frozen probe,personal,0.718,0.726,0.728,0.737,0.735,
+D1,BIOT,pretrained,frozen probe,exchanged,,0.654,0.664,0.665,0.644,5 10
+D1,BIOT,pretrained,frozen probe,target-only,,0.698,0.709,0.720,0.727,5 10 20
+D1,BIOT,pretrained,LoRA,personal,0.710,0.728,0.732,0.735,0.741,
+D1,BIOT,pretrained,LoRA,exchanged,,0.684,0.704,0.703,0.671,5 20
+D1,BIOT,pretrained,LoRA,target-only,,0.678,0.689,0.703,0.719,5 10 20
+D1,REVE,pretrained,frozen probe,personal,0.797,0.818,0.824,0.831,0.852,
+D1,REVE,pretrained,frozen probe,exchanged,,0.797,0.798,0.798,0.785,5 10
+D1,REVE,pretrained,frozen probe,target-only,,0.701,0.728,0.756,0.801,5 10 20
+D1,REVE,pretrained,LoRA,personal,0.825,0.819,0.829,0.832,0.828,
+D1,REVE,pretrained,LoRA,exchanged,,0.791,0.795,0.792,0.758,5 20
+D1,REVE,pretrained,LoRA,target-only,,0.663,0.694,0.733,0.789,5 10 20
+C2,LaBraM,randomly initialized,frozen probe,personal,0.685,0.674,0.675,0.684,0.664,
+C2,LaBraM,randomly initialized,frozen probe,exchanged,,0.670,0.671,0.662,0.640,5 10
+C2,LaBraM,randomly initialized,frozen probe,target-only,,0.605,0.626,0.650,0.639,5 10 20
+C2,LaBraM,randomly initialized,LoRA,personal,0.680,0.678,0.678,0.684,0.680,
+C2,LaBraM,randomly initialized,LoRA,exchanged,,0.670,0.672,0.677,0.673,5 20
+C2,LaBraM,randomly initialized,LoRA,target-only,,0.549,0.562,0.582,0.618,5 10 20
+C2,CBraMod,randomly initialized,frozen probe,personal,0.622,0.642,0.645,0.640,0.632,
+C2,CBraMod,randomly initialized,frozen probe,exchanged,,0.621,0.623,0.623,0.607,5 10
+C2,CBraMod,randomly initialized,frozen probe,target-only,,0.611,0.620,0.626,0.620,5 10 20
+C2,CBraMod,randomly initialized,LoRA,personal,0.633,0.641,0.657,0.663,0.663,
+C2,CBraMod,randomly initialized,LoRA,exchanged,,0.613,0.633,0.639,0.623,5 20
+C2,CBraMod,randomly initialized,LoRA,target-only,,0.594,0.604,0.617,0.628,5 10 20
+C2,BIOT,randomly initialized,frozen probe,personal,0.585,0.614,0.649,0.671,0.686,
+C2,BIOT,randomly initialized,frozen probe,exchanged,,0.580,0.588,0.594,0.585,5 10
+C2,BIOT,randomly initialized,frozen probe,target-only,,0.633,0.678,0.695,0.704,5 10 20
+C2,BIOT,randomly initialized,LoRA,personal,0.639,0.649,0.641,0.651,0.676,
+C2,BIOT,randomly initialized,LoRA,exchanged,,0.602,0.598,0.607,0.563,5 20
+C2,BIOT,randomly initialized,LoRA,target-only,,0.596,0.607,0.625,0.650,5 10 20
+C2,REVE,randomly initialized,frozen probe,personal,0.559,0.566,0.563,0.564,0.573,
+C2,REVE,randomly initialized,frozen probe,exchanged,,0.561,0.567,0.570,0.566,5 10
+C2,REVE,randomly initialized,frozen probe,target-only,,0.541,0.539,0.549,0.561,5 10 20
+C2,REVE,randomly initialized,LoRA,personal,0.610,0.598,0.607,0.608,0.612,
+C2,REVE,randomly initialized,LoRA,exchanged,,0.596,0.606,0.606,0.606,5 20
+C2,REVE,randomly initialized,LoRA,target-only,,0.530,0.526,0.530,0.542,5 10 20
+C3,LaBraM,randomly initialized,frozen probe,personal,0.623,0.594,0.595,0.592,0.584,
+C3,LaBraM,randomly initialized,frozen probe,exchanged,,0.589,0.596,0.591,0.582,5 10
+C3,LaBraM,randomly initialized,frozen probe,target-only,,0.543,0.560,0.570,0.572,5 10 20
+C3,LaBraM,randomly initialized,LoRA,personal,0.637,0.622,0.629,0.634,0.619,
+C3,LaBraM,randomly initialized,LoRA,exchanged,,0.612,0.618,0.622,0.608,5 20
+C3,LaBraM,randomly initialized,LoRA,target-only,,0.502,0.510,0.519,0.554,5 10 20
+C3,CBraMod,randomly initialized,frozen probe,personal,0.588,0.588,0.585,0.591,0.589,
+C3,CBraMod,randomly initialized,frozen probe,exchanged,,0.573,0.572,0.575,0.571,5 10
+C3,CBraMod,randomly initialized,frozen probe,target-only,,0.545,0.550,0.568,0.573,5 10 20
+C3,CBraMod,randomly initialized,LoRA,personal,0.665,0.608,0.615,0.625,0.611,
+C3,CBraMod,randomly initialized,LoRA,exchanged,,0.558,0.565,0.574,0.562,5 20
+C3,CBraMod,randomly initialized,LoRA,target-only,,0.530,0.543,0.563,0.574,5 10 20
+C3,BIOT,randomly initialized,frozen probe,personal,0.615,0.566,0.585,0.594,0.605,
+C3,BIOT,randomly initialized,frozen probe,exchanged,,0.550,0.548,0.549,0.557,5 10
+C3,BIOT,randomly initialized,frozen probe,target-only,,0.536,0.565,0.585,0.601,5 10 20
+C3,BIOT,randomly initialized,LoRA,personal,0.632,0.620,0.636,0.637,0.616,
+C3,BIOT,randomly initialized,LoRA,exchanged,,0.606,0.613,0.614,0.589,5 20
+C3,BIOT,randomly initialized,LoRA,target-only,,0.543,0.571,0.579,0.583,5 10 20
+C3,REVE,randomly initialized,frozen probe,personal,0.587,0.580,0.575,0.575,0.576,
+C3,REVE,randomly initialized,frozen probe,exchanged,,0.575,0.573,0.573,0.572,5 10
+C3,REVE,randomly initialized,frozen probe,target-only,,0.530,0.536,0.543,0.557,5 10 20
+C3,REVE,randomly initialized,LoRA,personal,0.639,0.625,0.628,0.631,0.626,
+C3,REVE,randomly initialized,LoRA,exchanged,,0.618,0.625,0.629,0.623,5 20
+C3,REVE,randomly initialized,LoRA,target-only,,0.521,0.523,0.525,0.539,5 10 20
+D1,LaBraM,randomly initialized,frozen probe,personal,0.673,0.675,0.679,0.686,0.679,
+D1,LaBraM,randomly initialized,frozen probe,exchanged,,0.664,0.666,0.660,0.648,5 10
+D1,LaBraM,randomly initialized,frozen probe,target-only,,0.613,0.632,0.654,0.651,5 10 20
+D1,LaBraM,randomly initialized,LoRA,personal,0.664,0.659,0.663,0.670,0.665,
+D1,LaBraM,randomly initialized,LoRA,exchanged,,0.653,0.659,0.661,0.660,5 20
+D1,LaBraM,randomly initialized,LoRA,target-only,,0.531,0.541,0.559,0.589,5 10 20
+D1,CBraMod,randomly initialized,frozen probe,personal,0.636,0.660,0.664,0.660,0.650,
+D1,CBraMod,randomly initialized,frozen probe,exchanged,,0.635,0.637,0.639,0.628,5 10
+D1,CBraMod,randomly initialized,frozen probe,target-only,,0.610,0.620,0.626,0.621,5 10 20
+D1,CBraMod,randomly initialized,LoRA,personal,0.716,0.692,0.703,0.699,0.685,
+D1,CBraMod,randomly initialized,LoRA,exchanged,,0.653,0.667,0.670,0.649,5 20
+D1,CBraMod,randomly initialized,LoRA,target-only,,0.587,0.596,0.614,0.624,5 10 20
+D1,BIOT,randomly initialized,frozen probe,personal,0.706,0.692,0.708,0.713,0.720,
+D1,BIOT,randomly initialized,frozen probe,exchanged,,0.647,0.652,0.657,0.622,5 10
+D1,BIOT,randomly initialized,frozen probe,target-only,,0.625,0.664,0.691,0.706,5 10 20
+D1,BIOT,randomly initialized,LoRA,personal,0.706,0.713,0.719,0.721,0.725,
+D1,BIOT,randomly initialized,LoRA,exchanged,,0.676,0.687,0.685,0.660,5 20
+D1,BIOT,randomly initialized,LoRA,target-only,,0.609,0.620,0.643,0.675,5 10 20
+D1,REVE,randomly initialized,frozen probe,personal,0.604,0.614,0.614,0.616,0.619,
+D1,REVE,randomly initialized,frozen probe,exchanged,,0.607,0.613,0.616,0.615,5 10
+D1,REVE,randomly initialized,frozen probe,target-only,,0.565,0.563,0.582,0.591,5 10 20
+D1,REVE,randomly initialized,LoRA,personal,0.670,0.670,0.677,0.677,0.674,
+D1,REVE,randomly initialized,LoRA,exchanged,,0.662,0.667,0.674,0.668,5 20
+D1,REVE,randomly initialized,LoRA,target-only,,0.546,0.546,0.552,0.569,5 10 20

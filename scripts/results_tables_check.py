@@ -74,10 +74,12 @@ for r in d:
         n1, n2 = re.findall(r"train (\d+), test (\d+)", row[3])[0]; ok = r["train"].startswith(n1) and r["test"].startswith(n2) and r["status"] == "primary" and "unlabeled" in r["access"]
     else:
         n = re.findall(r"\d+", sec1["D1,"][3] if c[0] == "D" else row[3]); n = n[1] if c == "D2" else n[0]
-        ok = r["test"].startswith(n) and r["train"].endswith(f"of {n}") and r["status"].rstrip("‡") == ("supporting" if c[0] == "D" else "primary")
+        ok = r["test"].startswith(n) and r["train"].endswith(f"of {n}") and r["status"] == ("supporting" if c[0] == "D" else "within-dataset, own family")
     ok = ok and ("unlabeled" in r["access"]) == (c in ("C1", "C2")) and ("labeled target epochs" in r["access"].replace("unlabeled target data", "")) == (c in ("C2", "C3", "D1"))
     ok = ok and ("fine-tuning" in r["ft"]) == (c in ("C1", "C2", "C3")) and ("LoRA calibration" in r["ft"]) == (c in ("C2", "C3", "D1"))
+    if c.startswith("S"): ok = ok and r["label"] == "ds003838 memory vs listening on one side, the extreme label of COG-BCI or STEW on the other; construct-mismatched (memory mapped to high, listening to low)"
     note("table_cells", ok, c)
+assert "memory-vs-listening mapped to low/high" in prereg and re.search(r'\("T4", "ds003838, memory vs listening", "ds003838", \["listening", "memory"\]\)', open(os.path.join(HERE, "results_tables.py")).read())
 for quote in ("**F3** (A1, cells C1 and C2)", "**F5** (fine-tuned vs frozen, A0, only if E3 runs; cells C1, C2, C3)", "**F6** (A2, fine-tuned label efficiency, only if E3 runs; cells C2, C3, D1)", "**P3 for frozen probes (E2, family F4)** on the COG-BCI targets C2, C3, D1"):
     assert quote in prereg
 
@@ -88,7 +90,7 @@ expected = {"LaBraM": ("labram", "0563b6c", "5.8M", "braindecode__labram-pretrai
             "BIOT": ("biot", "7e9aabf", "3.19M", "braindecode__biot-pretrained-six-datasets-18chs", ["5M MGH", "SHHS", "CHB-MIT, IIIC, TUAB"]), "REVE-Base": ("reve", "dc2a075", "69M", "brain-bzh__reve-base", ["60,000 hours", "92 datasets"])}
 if not os.path.isdir(os.path.join(ROOT, "data", "fm_weights")): print("table_models weight checks skipped: data/fm_weights not present")
 for r in (d if os.path.isdir(os.path.join(ROOT, "data", "fm_weights")) else []):
-    key, rev, params, folder, facts = expected[r["model"]]; path = os.path.join(ROOT, "data", "fm_weights", folder)
+    key, rev, params, folder, facts = expected["REVE-Base" if r["model"] == "REVE" else r["model"]]; path = os.path.join(ROOT, "data", "fm_weights", folder)
     meta = open(os.path.join(path, ".cache/huggingface/download/model.safetensors.metadata")).readline()
     with safe_open(os.path.join(path, "model.safetensors"), "np") as f: stored = sum(int(np.prod(f.get_slice(k).get_shape())) for k in f.keys())
     loaded = sum(p.numel() for p in A.build(key, True, 0).parameters())
@@ -98,27 +100,27 @@ for r in (d if os.path.isdir(os.path.join(ROOT, "data", "fm_weights")) else []):
     pool = re.search(r'PRIMARY_POOL = \{(.*?)\}', src("scripts/pe_cells.py"))[1]; pool = json.loads("{" + pool + "}")[key]
     ok = meta.startswith(rev) and f"@ {rev}" in r["weights"] and shown == round(count / 1e6, digits) and r["params"].startswith(params) and r["pooling"] == {"mean": "mean", "flat": "flatten"}[pool]
     ok = ok and int(r["size"].replace(",", "")) == (mean if pool == "mean" else flat).shape[1]
+    ok = ok and (key not in ("labram", "cbramod") or r["scaling"] == "signal in units of 100 microvolts") and (key != "cbramod" or r["channels"] == "fixed channel order (headset layout)")
+    if key == "reve": ok = ok and r["model"] == "REVE" and r["weights"].startswith("REVE-Base, ") and r["channels"] == "3D electrode coordinates from the released position table"
     if key == "reve": ok = ok and "befa5b5" in r["weights"] and open(os.path.join(ROOT, "data/fm_weights/brain-bzh__reve-positions/.cache/huggingface/download/model.safetensors.metadata")).readline().startswith("befa5b5")
     note("table_models", ok, r["model"] + f" stored {stored} loaded {loaded}")
+bib = open(os.path.join(ROOT, "references.bib")).read(); tx = open(os.path.join(T, "table_models.tex")).read(); keys = re.findall(r"\\citep\{(\w+)\}", tx)
+note("table_models", keys == ["jiang2024", "wang2025cbramod", "yang2023", "yang2023biotrepo", "elouahidi2025"] and all("{" + k + "," in bib for k in keys), f"citation keys {keys}")
 
 d = data("table_auc_no_target_data"); t0 = sect(PRE, "## T0."); assert len(d) == len(t0) - 2
 for r, s in zip(d, t0[1:-1]):
+    note("table_auc_no_target_data", "REVE-Base" not in r["method"], "REVE row label")
     note("table_auc_no_target_data", canon(r["method"]).replace("pre", "").replace("rand", "") in canon(s[0]), f"name {r['method']} / {s[0]}"); same("table_auc_no_target_data", [r[c] for c in CELLS], s[1:], s[0])
     for i, c in enumerate(CELLS): note("table_auc_no_target_data", ("‡" in r[c]) == (s[0] == f"classical: {t0[-1][i + 1]}") and ("†" in r[c]) == ("†" in s[i + 1]), f"mark {s[0]} {c}")
 
-d = data("table_fine_tuning"); t9 = {(r[0], r[1], r[2]): r for r in sect(E3, "## T9.")[1:]}; t0r = {r[0]: r for r in t0[1:]}; c12 = cirows("T12")
-t12 = {(r[0], r[1], r[2]): r for r in sect(E3, "## T12.")[1:]}
+d = data("table_fine_tuning"); t9 = {(r[0], r[1], r[2]): r for r in sect(E3, "## T9.")[1:]}; t0r = {r[0]: r for r in t0[1:]}
+assert len(d) == 10 and [(r["model"], r["init"]) for r in d[8:]] == [("EEGNet", "-"), ("spectral pipeline", "-")]
 for r in d:
-    c = r["cell"]
-    if r["part"].startswith("a"):
-        if r["init"] == "reference": same("table_fine_tuning", [r["frozen"]], [t0r["EEGNet ERM" if r["model"] == "EEGNet" else "classical: spectral"][CELLS.index(c) + 1]], f"ref {c}")
-        else: s = t9[(r["model"].lower(), "pre" if r["init"] == "pretrained" else "rand", c)]; same("table_fine_tuning", [r["frozen"], r["lora"], r["full"]], s[3:6], f"{c} {r['model']}")
-    else:
-        m, mode = r["model"].lower(), MODES[r["init"].split(", ")[1]]; s = c12[(canon(c), canon(m), canon(mode), canon("vs EEGNet ERM"))]
-        same("table_fine_tuning", [r["diff"], r["lower"], r["upper"], r["mde"]], [s["mean diff (A - B)"], s["95% CI lower"], s["95% CI upper"], s["MDE"]], f"{c} {m} {mode}")
-        e = re.match(r"(\S+) \(.*MDE ([\d.]+)\)", t12[(c, m, mode)][4]); same("table_fine_tuning", [r["diff"], r["mde"]], list(e.groups()), f"E3 {c} {m} {mode}")
-        note("table_fine_tuning", ("†" in r["diff"]) == ((c, m, mode) == ("C1", "reve", "full")), "flag")
-assert len(d) == 54
+    for c in ("C1", "C2", "C3"):
+        got = [r[f"{c}_{k}"] for k in ("frozen", "lora", "full")]
+        if r["init"] == "-": same("table_fine_tuning", got, [t0r["EEGNet ERM" if r["model"] == "EEGNet" else "classical: spectral"][CELLS.index(c) + 1], "", ""], f"{c} {r['model']}")
+        else: same("table_fine_tuning", got, t9[(r["model"].lower(), "pre" if r["init"] == "pretrained" else "rand", c)][3:6], f"{c} {r['model']} {r['init']}")
+assert len({(r["model"], r["init"]) for r in d[:8]}) == 8
 
 # ---------------------------------------------------------------- supplement
 def plain(s): return s.replace("**", "").replace("`", "").replace("*", "")
@@ -163,12 +165,28 @@ assert (len(a), len(rb) - 1, len(sc)) == (98, 16, 16) and len(d) == 130
 for r, s in zip(d, s_all):
     note("supp_negative_controls", (r["set"], r["cell"], r["mean"], r["sd"]) == (s[0], s[1], s[3], s[4]) and canon(r["method"]) == canon(s[2]) and r["passed"] == ("no" if s[0] == "registered" and (s[1], s[2]) in (("D2", "cls:csp"), ("D2", "cls:spectral")) else "yes"), f"{s[:3]} {r['method']}")
 
+def scores():
+    import pickle
+    from scipy.stats import t as tdist
+    load = lambda n: pickle.loads(open(os.path.join(ROOT, PE + n), "rb").read())
+    e1 = {**load("e1_wA.pkl"), **load("e1_wB.pkl")}; cl = load("classical_wA.pkl")
+    fm = lambda c, m: np.mean([e1[(c, m, "pre", s)]["prim"]["auc"] for s in range(3)], 0); ea = np.mean([cl[("C2", "ea_biot", s)]["auc"] for s in range(3)], 0)
+    out = {}
+    for key, x in ((("F2b", "C4"), fm("C4", "labram") - fm("C4", "biot")), (("F3", "C2"), ea - fm("C2", "biot"))):
+        assert not np.isnan(x).any(); out[key] = f"{x.mean() + tdist.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x)):+.6f}"
+    return out
+
+
+EXACT = scores()
 d = data("supp_registered_readings"); i = 0; rm = src("reports/phase5/RESULTS_MASTER.md").split("## Part 4.")[1].split("## Part 5.")[0]; nm = 0; out = ind = 0
 for f in ("F1", "F2a", "F2b", "F2c", "F3", "F4", "F5", "F6"):
     s = sect(E3 if f in ("F5", "F6") else PRE, f"### {f} (")[1:]; c = cirows(f); line = re.search(rf"- \*\*{f}:\*\* (.*)", rm)[1]
     for row in s:
         r = d[i]; i += 1; cell, comp = row[0].split(": ", 1); k = c[(canon(row[0]),)]; marg = f"{row[0]}: diff" in line; nm += marg
-        same("supp_registered_readings", [r["n"], r["diff"], r["ci"], r["mde"], r["p"], r["q"], r["reading"]], [row[1], row[2], iv(k), row[3], row[5], row[6], row[8]], row[0])
+        want = iv(k)
+        if "‡" in r["ci"]:
+            hi = EXACT[(f, cell)]; note("supp_registered_readings", k["95% CI upper"] == "-0.000" and f"{float(hi):+.3f}" == "-0.000", f"{row[0]}: {hi} does not round to the stored -0.000"); want = f"[{k['95% CI lower']}, {hi}]"; print("independent endpoint", f, row[0], hi)
+        same("supp_registered_readings", [r["n"], r["diff"], r["ci"], r["mde"], r["p"], r["q"], r["reading"]], [row[1], row[2], want, row[3], row[5], row[6], row[8]], row[0])
         note("supp_registered_readings", r["family"] == f and r["cell"] == cell and canon(r["comparison"]) == canon(comp) and (r["marginal"] == "yes") == marg, f"label {row[0]} / {r['comparison']}")
         if row[8] == "indistinguishable": ind += 1; out += k["95% CI upper"].startswith("-") or (k["95% CI lower"].startswith("+") and k["95% CI lower"] != "+0.000")
 assert i == len(d) == 294
@@ -212,8 +230,25 @@ for s in sect(SENS, "### S-A2.")[1:]:
 assert len(d) == len(rows) == 16 + 32 + 32
 for r, s in zip(d, rows):
     same("supp_matched_cleaning", [r[k] for k in ("part", "cell", "arm", "primary_auc", "matched_auc", "n", "diff", "ci", "mde", "q", "reading")], [s[i] for i in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11)], f"{s[0]} {s[1]} {s[2]}")
-    marg = s[0] != "x" and s[11].startswith("A ") and abs(float(s[7])) < 1.25 * float(s[9])
+    marg = s[11] in ("A > B", "A < B") and abs(float(s[7])) < 1.25 * float(s[9])
     note("supp_matched_cleaning", canon(r["comparison"]) == canon(s[2]) and (r["marginal"] == "yes") == marg, f"label or marginal {r['comparison']} / {s[2]}")
+
+part5 = src("reports/phase5/RESULTS_MASTER.md").split("## Part 5.")[1]
+for h, b in tables(SENS):
+    if "sensitivity family" in h or "F1-type" in h or "S-A2" in h:
+        for row in b[1:]: note("supp_matched_cleaning", "| " + " | ".join(row) + " |" in part5, f"RESULTS_MASTER Part 5 copy differs: {row[:2]}")
+ANCHORS = [(("1", "C1", "spectral", "matched minus primary"), "-0.072", "0.061", "yes"), (("2", "C2", "labram-spectral", "matched"), "+0.073", "0.068", "yes"), (("3", "C2", "labram-spectral", "matched"), "+0.073", "0.068", "yes"),
+           (("3", "C1", "biot-spectral", "matched"), "-0.076", "0.070", "yes"), (("3", "C1", "biot-csp", "matched"), "+0.127", "0.116", "yes"), (("3", "C1", "cbramod-csp", "primary"), "-0.099", "0.086", "yes"),
+           (("1", "C1", "csp", "matched minus primary"), "-0.124", "0.096", ""), (("3", "C1", "labram-csp", "matched"), "+0.171", "0.134", "")]
+def short(x): return re.sub(r"pipeline|probe|frozen|pretrained|validationchosen|[ ,()]", "", x.lower().replace(" - ", "-"))
+for (part, cell, comp, arm), diff, mde, flag in ANCHORS:
+    m = [r for r in d if (r["part"], r["cell"], r["arm"]) == (part, cell, arm) and r["diff"] == diff and r["mde"] == mde and all(w in r["comparison"].lower() for w in comp.split("-"))]
+    got = m[0]["marginal"] if len(m) == 1 else f"{len(m)} rows"
+    note("supp_matched_cleaning", got == flag, f"anchor {part} {cell} {comp} {arm}: marginal {got!r}, expected {flag!r}")
+    print("anchor", "ok  " if got == flag else "FAIL", f"part {part} {cell} {comp} {arm}: diff {diff}, MDE {mde}, marginal {'yes' if got == 'yes' else 'no'}")
+print("marginal rows in supp_matched_cleaning:")
+for r in d:
+    if r["marginal"]: print("   part", r["part"], r["cell"], r["comparison"], "|", r["arm"], r["diff"], r["mde"], r["reading"])
 
 d = data("supp_lr_grid_extension"); res = sect(SENS, "## S-B.", "groups")[1:]; rd = sect(SENS, "### T12 readings under")[1:]; c = cirows("S-B T12")
 for r, s in zip(d[:len(res)], res):
@@ -250,14 +285,30 @@ assert n == len(long) == 624
 import io, contextlib
 import results_tables as PT
 with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):      # rebuild elsewhere: the check writes nothing in the repository
-    shutil.copy(os.path.join(T, "calibration_means.csv"), tmp); PT.TABLES = tmp
+    S = os.path.join(ROOT, "results", "supplementary_data"); shutil.copy(os.path.join(T, "calibration_means.csv"), tmp); PT.TABLES = tmp; PT.SUPP = os.path.join(tmp, "supp")
     skipped = []
     for f in PT.ALL:
         try: f()
         except FileNotFoundError as e:                       # generators that read data/ (not published)
             if os.path.isdir(os.path.join(ROOT, "data")): raise
             skipped.append(f.__name__)
+    PT.supplementary_data()
     note_det = [f for f in os.listdir(T) if f.split(".")[0] not in skipped and open(os.path.join(T, f)).read() != open(os.path.join(tmp, f)).read()]
+    note_det += [f for f in os.listdir(S) if open(os.path.join(S, f)).read() != open(os.path.join(PT.SUPP, f)).read()]
+# supplementary data against the checked table CSVs: every field of every row
+readme = open(os.path.join(S, "README.md")).read()
+for name in PT.LONG:
+    a = data(name); b = list(csv.DictReader(open(os.path.join(S, name + ".csv")))); assert len(a) == len(b) and f"## {name}.csv" in readme
+    for x, y in zip(a, b):
+        flat = " ".join(strip(v) for v in x.values()); ok = not any(m in v for v in y.values() for m in "†‡§")
+        for k, v in y.items():
+            if k.startswith("reading_") and k != "reading_changed": ok = ok and (v == "" or {"indistinguishable": "ind.", "A > B": "A>B", "A < B": "A<B"}[v] in flat)
+            elif k not in ("not_established", "k_not_in_earlier_table"): ok = ok and (v == "" or v in flat)
+        vals = {strip(v) for v in x.values()}
+        ok = ok and all(strip(v) in {"", "-"} | set(y.values()) for kk, v in x.items() if kk not in ("ci", "ci4", "ci6", "d4", "d6"))
+        for kk, sfx in (("ci", ""), ("ci4", "_4values"), ("ci6", "_6values")):
+            if kk in x and x[kk]: ok = ok and strip(x[kk]) == f"[{y['ci_lower' + sfx]}, {y['ci_upper' + sfx]}]"
+        note(name, ok, f"supplementary data row differs: {list(y.values())[:3]}")
 from matplotlib.textpath import TextPath
 from matplotlib.font_manager import FontProperties
 import matplotlib
@@ -297,7 +348,8 @@ for f in PT.ALL:
     pages = h / HEIGHT
     fit.append((name, len(L["rows"]), len(L["cols"]), total / CM, h / CM, "yes" if total <= WIDTH and pages <= 1 else ("no: too wide" if total > WIDTH else f"no: about {int(np.ceil(pages))} pages (longtable)")))
     tx = open(os.path.join(T, name + ".tex")).read()
-    bad = [l for l in tx.splitlines() if l.endswith(r"\\") and not l.startswith(r"\caption") and len(re.findall(r"(?<!\\)&", l)) != len(L["cols"]) - 1]
+    span = lambda l: len(re.findall(r"(?<!\\)&", l)) + 1 + sum(int(n) - 1 for n in re.findall(r"\\multicolumn\{(\d+)\}", l))
+    bad = [l for l in tx.splitlines() if l.endswith(r"\\") and not l.startswith(r"\caption") and span(l) != len(L["cols"])]
     braces = len(re.findall(r"(?<!\\)\{", tx)) - len(re.findall(r"(?<!\\)\}", tx))
     note(name, not bad and braces == 0 and all(ord(ch) < 128 for ch in tx) and tx.count("$") % 2 == 0 and "|" not in tx.replace(r"\textbar", ""), f"LaTeX structure: {len(bad)} rows with wrong column count, brace balance {braces}")
     codes = re.findall(r"\b(?:E[0-9]b?|P[1-5]|T[0-9]{1,2}|S-A2?|S-B|random-init|Gate \w+)\b", re.sub(r"F1, F2, AFz", "", tx))

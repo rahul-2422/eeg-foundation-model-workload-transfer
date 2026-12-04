@@ -2,78 +2,31 @@
 \begin{table}[htbp]
 \centering
 \begin{threeparttable}
-\caption{Fine-tuning in C1 to C3: mean per-subject AUC (part a) and fine-tuned foundation model minus EEGNet (part b).}\label{tab:table_fine_tuning}
-\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llllrrrrrrr@{}}
+\caption{Fine-tuning in C1 to C3: mean per-subject ROC-AUC without target data.}\label{tab:table_fine_tuning}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
 \toprule
-Part & Cell & Model & Initialization or mode & Frozen probe & LoRA & Full & Diff. & 95\% CI low & 95\% CI high & MDE \\
+ &  & \multicolumn{3}{c}{C1} & \multicolumn{3}{c}{C2} & \multicolumn{3}{c}{C3} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Model & Initialization & Frozen & LoRA & Full & Frozen & LoRA & Full & Frozen & LoRA & Full \\
 \midrule
-a: mean AUC & C1 & LaBraM & pretrained & 0.677 & 0.730 & 0.725 &  &  &  &  \\
-a: mean AUC & C1 & LaBraM & randomly initialized & 0.682 & 0.680 & 0.702 &  &  &  &  \\
-a: mean AUC & C1 & CBraMod & pretrained & 0.549 & 0.756 & 0.757 &  &  &  &  \\
-a: mean AUC & C1 & CBraMod & randomly initialized & 0.558 & 0.604 & 0.637 &  &  &  &  \\
-a: mean AUC & C1 & BIOT & pretrained & 0.653 & 0.672 & 0.697 &  &  &  &  \\
-a: mean AUC & C1 & BIOT & randomly initialized & 0.788 & 0.809 & 0.785 &  &  &  &  \\
-a: mean AUC & C1 & REVE & pretrained & 0.670 & 0.770 & 0.784 &  &  &  &  \\
-a: mean AUC & C1 & REVE & randomly initialized & 0.540 & 0.575 & 0.608 &  &  &  &  \\
-a: mean AUC & C1 & EEGNet & reference & 0.686 &  &  &  &  &  &  \\
-a: mean AUC & C1 & spectral pipeline & reference & 0.799 &  &  &  &  &  &  \\
+LaBraM & pretrained & 0.677 & 0.730 & 0.725 & 0.668 & 0.708 & 0.707 & 0.661 & 0.671 & 0.666 \\
+LaBraM & randomly initialized & 0.682 & 0.680 & 0.702 & 0.661 & 0.667 & 0.685 & 0.607 & 0.623 & 0.612 \\
+CBraMod & pretrained & 0.549 & 0.756 & 0.757 & 0.585 & 0.725 & 0.752 & 0.578 & 0.689 & 0.698 \\
+CBraMod & randomly initialized & 0.558 & 0.604 & 0.637 & 0.614 & 0.628 & 0.629 & 0.603 & 0.671 & 0.663 \\
+BIOT & pretrained & 0.653 & 0.672 & 0.697 & 0.548 & 0.603 & 0.618 & 0.617 & 0.617 & 0.611 \\
+BIOT & randomly initialized & 0.788 & 0.809 & 0.785 & 0.592 & 0.645 & 0.629 & 0.617 & 0.630 & 0.628 \\
+REVE & pretrained & 0.670 & 0.770 & 0.784 & 0.734 & 0.744 & 0.740 & 0.714 & 0.738 & 0.732 \\
+REVE & randomly initialized & 0.540 & 0.575 & 0.608 & 0.541 & 0.595 & 0.620 & 0.596 & 0.641 & 0.646 \\
 \midrule
-a: mean AUC & C2 & LaBraM & pretrained & 0.668 & 0.708 & 0.707 &  &  &  &  \\
-a: mean AUC & C2 & LaBraM & randomly initialized & 0.661 & 0.667 & 0.685 &  &  &  &  \\
-a: mean AUC & C2 & CBraMod & pretrained & 0.585 & 0.725 & 0.752 &  &  &  &  \\
-a: mean AUC & C2 & CBraMod & randomly initialized & 0.614 & 0.628 & 0.629 &  &  &  &  \\
-a: mean AUC & C2 & BIOT & pretrained & 0.548 & 0.603 & 0.618 &  &  &  &  \\
-a: mean AUC & C2 & BIOT & randomly initialized & 0.592 & 0.645 & 0.629 &  &  &  &  \\
-a: mean AUC & C2 & REVE & pretrained & 0.734 & 0.744 & 0.740 &  &  &  &  \\
-a: mean AUC & C2 & REVE & randomly initialized & 0.541 & 0.595 & 0.620 &  &  &  &  \\
-a: mean AUC & C2 & EEGNet & reference & 0.732 &  &  &  &  &  &  \\
-a: mean AUC & C2 & spectral pipeline & reference & 0.641 &  &  &  &  &  &  \\
-\midrule
-a: mean AUC & C3 & LaBraM & pretrained & 0.661 & 0.671 & 0.666 &  &  &  &  \\
-a: mean AUC & C3 & LaBraM & randomly initialized & 0.607 & 0.623 & 0.612 &  &  &  &  \\
-a: mean AUC & C3 & CBraMod & pretrained & 0.578 & 0.689 & 0.698 &  &  &  &  \\
-a: mean AUC & C3 & CBraMod & randomly initialized & 0.603 & 0.671 & 0.663 &  &  &  &  \\
-a: mean AUC & C3 & BIOT & pretrained & 0.617 & 0.617 & 0.611 &  &  &  &  \\
-a: mean AUC & C3 & BIOT & randomly initialized & 0.617 & 0.630 & 0.628 &  &  &  &  \\
-a: mean AUC & C3 & REVE & pretrained & 0.714 & 0.738 & 0.732 &  &  &  &  \\
-a: mean AUC & C3 & REVE & randomly initialized & 0.596 & 0.641 & 0.646 &  &  &  &  \\
-a: mean AUC & C3 & EEGNet & reference & 0.726 &  &  &  &  &  &  \\
-a: mean AUC & C3 & spectral pipeline & reference & 0.621 &  &  &  &  &  &  \\
-\midrule
-b: minus EEGNet & C1 & LaBraM & pretrained, LoRA &  &  &  & +0.044 & $-$0.023 & +0.111 & 0.095 \\
-b: minus EEGNet & C1 & LaBraM & pretrained, full fine-tuning &  &  &  & +0.039 & $-$0.027 & +0.104 & 0.093 \\
-b: minus EEGNet & C1 & CBraMod & pretrained, LoRA &  &  &  & +0.070 & +0.002 & +0.138 & 0.097 \\
-b: minus EEGNet & C1 & CBraMod & pretrained, full fine-tuning &  &  &  & +0.071 & +0.012 & +0.130 & 0.083 \\
-b: minus EEGNet & C1 & BIOT & pretrained, LoRA &  &  &  & $-$0.015 & $-$0.077 & +0.048 & 0.088 \\
-b: minus EEGNet & C1 & BIOT & pretrained, full fine-tuning &  &  &  & +0.011 & $-$0.058 & +0.080 & 0.098 \\
-b: minus EEGNet & C1 & REVE & pretrained, LoRA &  &  &  & +0.084 & +0.020 & +0.148 & 0.090 \\
-b: minus EEGNet & C1 & REVE & pretrained, full fine-tuning &  &  &  & +0.098$^{\dagger}$ & +0.034 & +0.162 & 0.091 \\
-\midrule
-b: minus EEGNet & C2 & LaBraM & pretrained, LoRA &  &  &  & $-$0.024 & $-$0.049 & +0.002 & 0.036 \\
-b: minus EEGNet & C2 & LaBraM & pretrained, full fine-tuning &  &  &  & $-$0.026 & $-$0.055 & +0.004 & 0.041 \\
-b: minus EEGNet & C2 & CBraMod & pretrained, LoRA &  &  &  & $-$0.007 & $-$0.037 & +0.022 & 0.042 \\
-b: minus EEGNet & C2 & CBraMod & pretrained, full fine-tuning &  &  &  & +0.019 & $-$0.009 & +0.047 & 0.040 \\
-b: minus EEGNet & C2 & BIOT & pretrained, LoRA &  &  &  & $-$0.129 & $-$0.181 & $-$0.077 & 0.073 \\
-b: minus EEGNet & C2 & BIOT & pretrained, full fine-tuning &  &  &  & $-$0.114 & $-$0.155 & $-$0.074 & 0.057 \\
-b: minus EEGNet & C2 & REVE & pretrained, LoRA &  &  &  & +0.012 & $-$0.011 & +0.035 & 0.032 \\
-b: minus EEGNet & C2 & REVE & pretrained, full fine-tuning &  &  &  & +0.008 & $-$0.018 & +0.034 & 0.037 \\
-\midrule
-b: minus EEGNet & C3 & LaBraM & pretrained, LoRA &  &  &  & $-$0.055 & $-$0.073 & $-$0.038 & 0.025 \\
-b: minus EEGNet & C3 & LaBraM & pretrained, full fine-tuning &  &  &  & $-$0.060 & $-$0.078 & $-$0.042 & 0.025 \\
-b: minus EEGNet & C3 & CBraMod & pretrained, LoRA &  &  &  & $-$0.037 & $-$0.056 & $-$0.019 & 0.027 \\
-b: minus EEGNet & C3 & CBraMod & pretrained, full fine-tuning &  &  &  & $-$0.028 & $-$0.049 & $-$0.007 & 0.030 \\
-b: minus EEGNet & C3 & BIOT & pretrained, LoRA &  &  &  & $-$0.110 & $-$0.135 & $-$0.084 & 0.036 \\
-b: minus EEGNet & C3 & BIOT & pretrained, full fine-tuning &  &  &  & $-$0.115 & $-$0.138 & $-$0.093 & 0.032 \\
-b: minus EEGNet & C3 & REVE & pretrained, LoRA &  &  &  & +0.012 & $-$0.011 & +0.035 & 0.032 \\
-b: minus EEGNet & C3 & REVE & pretrained, full fine-tuning &  &  &  & +0.006 & $-$0.015 & +0.027 & 0.030 \\
+EEGNet & - & \multicolumn{3}{c}{0.686} & \multicolumn{3}{c}{0.732} & \multicolumn{3}{c}{0.726} \\
+spectral pipeline & - & \multicolumn{3}{c}{0.799} & \multicolumn{3}{c}{0.641} & \multicolumn{3}{c}{0.621} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
-\item No target data in any row. Fine-tuned arms use 5 seeds, frozen probes 3. Reference rows give the EEGNet and spectral-pipeline AUC without target data in the Frozen probe column; neither is a probe.
+\item Frozen: frozen probe (3 seeds). LoRA and Full: fine-tuned (5 seeds). No target data in any row.
+\item EEGNet and the spectral pipeline have one value per cell (no fine-tuning), printed across the three columns; in the CSV it stands in the frozen column.
 \item C1: COG-BCI to STEW; C2: STEW to COG-BCI; C3: COG-BCI MATB, 3-class (macro-averaged one-versus-rest AUC).
-\item Part b is descriptive: these comparisons are outside the registered families, are read by the MDE alone and have no multiplicity control. It exists for pretrained models only.
-\item $^{\dagger}$ REVE full fine-tuning in C1 exceeds its MDE by a small margin and is not established.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
