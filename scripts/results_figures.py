@@ -50,9 +50,9 @@ def pkls(*names):
 
 
 def save(fig, name, rows):
-    os.makedirs(DATA, exist_ok=True)
+    sub, base = os.path.split(name); dd = os.path.join(OUT, sub, "data"); os.makedirs(dd, exist_ok=True)
     fig.savefig(os.path.join(OUT, name + ".pdf"), metadata={"CreationDate": None}); fig.savefig(os.path.join(OUT, name + ".png"), dpi=300); plt.close(fig)
-    with open(os.path.join(DATA, name + ".csv"), "w", newline="") as f:
+    with open(os.path.join(dd, base + ".csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n"); w.writeheader(); w.writerows(rows)
     print(name, len(rows), "rows")
 
@@ -114,10 +114,10 @@ def fig1_design():
     c.text(0.6, 10.65, "Fine-tuning ran in C1 to C3; LoRA calibration ran in C2, C3 and D1")
     for i, m in enumerate(FMS):
         x = 0.6 + i * 4.13; name, col, _ = METHODS[m]
-        c.box(x, 10.95, 1.85, 1.0, ["*" + name, "pretrained"], edge=col, lw=2)
-        c.box(x + 2.0, 10.95, 1.85, 1.0, ["*" + name, "randomly init."], edge=col, lw=1)
+        c.box(x, 10.95, 1.85, 1.15, ["*" + name, "pretrained"], edge=col, lw=2)
+        c.box(x + 2.0, 10.95, 1.85, 1.15, ["*" + name, "randomly", "initialized"], edge=col, lw=1)
         c.ax.patches[-1].set_linestyle((0, (3, 2)))
-    c.text(0.6, 12.4, "Task-specific comparators")
+    c.text(0.6, 12.45, "Task-specific comparators")
     for i, (m, sub) in enumerate((("spectral", "pipeline"), ("riem", "pipeline"), ("csp", "pipeline"), ("eegnet", "supervised network"))):
         name, col, _ = METHODS[m]; x = 0.6 + i * 4.13                  # comparators: square neutral box with a coloured left bar
         c.ax.add_patch(Rectangle((x, 12.7), 3.85, 0.95, fc="#f3f2ef", ec=INK2, lw=0.6)); c.ax.add_patch(Rectangle((x, 12.7), 0.3, 0.95, fc=col, ec="none"))
@@ -169,11 +169,13 @@ def figS2_progression():
         ("Phase 5", "29 Oct 2026", ["*Write-up inputs written: results master file,", "methods draft, deviations log, reporting checklist"],
          [("2026-10-29", pr, "- **Phase 5 inputs**: `reports/phase5/{RESULTS_MASTER,DEVIATIONS}.md`")]),
         ("Phase 5", "7 Nov 2026", ["*Comparison with the published SCDA", "numbers dropped"], [("2026-11-07", dv, "## D. Changed premise: the SCDA comparison is dropped (decision 2026-11-07")]),
-        ("Phase 5", "26 Nov 2026 (UTC)", ["*Tag results-v1:", "results frozen for the paper"], [("2026-11-26", "git tag results-v1", "Frozen results for the paper (RESULTS_MASTER.md)")]),
+        ("Phase 5", "25 to 29 Nov 2026", ["*Results tagged for the paper", "results-v1 (25 Nov)", "results-v1.1: corrected summary line (27 Nov)", "results-v1.2: confidence intervals, not yet pushed (29 Nov)"],
+         [("2026-11-25", "git tag results-v1", "Frozen results for the paper (RESULTS_MASTER.md)"), ("2026-11-27", "git tag results-v1.1", "Results v1 with corrected 1.5 summary; numbers unchanged"),
+          ("2026-11-29", "git tag results-v1.2", "Results v1.2: CI tables from stored scores added; numbers and readings unchanged")]),
     ]
-    h, gap = 0.84, 0.24; c = Canvas(0.2 + len(steps) * (h + gap) - gap + 0.1); y, rows = 0.15, []
+    base, gap = 0.84, 0.24; heights = [max(base, 0.31 * len(st[2]) + 0.3) for st in steps]; c = Canvas(0.3 + sum(heights) + gap * (len(steps) - 1)); y, rows = 0.15, []
     for i, (ph, label, lines, sources) in enumerate(steps):
-        heavy = "frozen" in lines[0] or lines[0].startswith("*Tag")
+        h = heights[i]; heavy = "frozen" in lines[0] or lines[0].startswith("*Results tagged")
         c.text(0.4, y + h / 2, ph, fontweight="bold"); c.box(3.2, y, 10.2, h, lines, edge=INK if heavy else INK2, lw=1.4 if heavy else 0.8)
         c.text(13.8, y + h / 2, label or "no single date stated", color=INK if label else INK2)
         if i < len(steps) - 1: c.arrow(8.3, y + h, 8.3, y + h + gap)
@@ -235,7 +237,7 @@ def forest(name_, paired, height):
             rows.append(dict(panel=letter, comparison="foundation model - EEGNet" if p == 0 else "pretrained - random init", cell=cell, model=m, mode=md, status="registered" if kind == "reg" else "descriptive",
                              diff=r["mean diff (A - B)"], mde=r["MDE"], ci_lower=r["95% CI lower"], ci_upper=r["95% CI upper"], flag="; ".join(flag), source=src))
         panel(ax, letter, dy=3)
-    axes[0].set_xlabel("AUC difference: foundation model minus EEGNet"); axes[1].set_xlabel("AUC difference: pretrained minus random init")
+    axes[0].set_xlabel("AUC difference:\nfoundation model minus EEGNet", labelpad=1); axes[1].set_xlabel("AUC difference:\npretrained minus randomly initialized", labelpad=1)
     tr = matplotlib.transforms.blended_transform_factory(fig.transFigure, axes[0].transData)
     for kind, yy, key in layout:
         if kind == "head": axes[0].text(0.008, yy, key, transform=tr, va="center", fontweight="bold", fontsize=7); continue
@@ -340,7 +342,7 @@ def unit_style(unit):
     """(method key, variant) from a unit name of SECONDARY_METRICS.md / the CI tables"""
     u = unit.lower()
     key = next((k for k in FMS if u.startswith(k) or u == "ea_" + k), None) or ("eegnet" if "eegnet" in u else "spectral" if "spectral" in u else "riem" if "riem" in u else "csp")
-    variant = "unlabeled target" if (u.startswith(("ea_", "recenter")) or "coral" in u or "dann" in u) else "random init" if "random-init" in u else "default"
+    variant = "unlabeled target" if (u.startswith(("ea_", "recenter")) or "coral" in u or "dann" in u) else "randomly initialized" if "random-init" in u else "default"
     return key, variant
 
 
@@ -376,12 +378,12 @@ def fig4_fragility():
     ax.set_xlim(0.55, 0.85); ax.set_ylim(0.55, 0.85); ax.set_aspect("equal", adjustable="box"); ax.grid(True)
     for cell, r in pts:
         key, variant = unit_style(r["unit"]); _, col, mk = METHODS[key]; x, y = float(r["mean balanced accuracy"]), float(r["mean AUC"])
-        ax.plot([x], [y], marker=mk, ms=5.5, lw=0, mec=col, mew=1.2, mfc="white" if variant == "random init" else col)
+        ax.plot([x], [y], marker=mk, ms=5.5, lw=0, mec=col, mew=1.2, mfc="white" if variant == "randomly initialized" else col)
         if variant == "unlabeled target": ax.plot([x], [y], marker=".", ms=3, color=INK, lw=0)
         rows.append(dict(panel="b", cell=cell, unit=r["unit"], subject="", quantity="auc;bacc;gap", value=f"{r['mean AUC']};{r['mean balanced accuracy']};{r['AUC - bacc gap']}", flag="", source="SECONDARY_METRICS.md"))
     ax.set_xlabel("mean balanced accuracy"); ax.set_ylabel("mean AUC")
     used = {unit_style(r["unit"])[0] for _, r in pts}
-    ax.legend(handles=[mh(k) for k in METHODS if k in used] + [Line2D([], [], marker="o", color=INK2, mfc="white", lw=0, ms=5, label="random init"),
+    ax.legend(handles=[mh(k) for k in METHODS if k in used] + [Line2D([], [], marker="o", color=INK2, mfc="white", lw=0, ms=5, label="randomly\ninitialized"),
                        Line2D([], [], marker=".", color=INK, lw=0, ms=5, label="black centre dot: uses\nunlabeled target data")],
               loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False, handletextpad=0.3)
     panel(ax, "b", dx=-42, dy=0)

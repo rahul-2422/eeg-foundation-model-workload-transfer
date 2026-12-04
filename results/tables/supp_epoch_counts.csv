@@ -1,0 +1,14 @@
+task,cls,epochs,subjects
+"COG-BCI, MATB 3-class",easy,"12,963",29
+"COG-BCI, MATB 3-class",medium,"12,963",29
+"COG-BCI, MATB 3-class",difficult,"12,963",29
+"COG-BCI, MATB 3-class",all,"38,889",29
+"COG-BCI, extreme label",low (eyes-open rest),"2,551",29
+"COG-BCI, extreme label",high (MATB difficult and 2-back),"27,659",29
+"COG-BCI, extreme label",all,"30,210",29
+"STEW, extreme label",rest,"2,012",34
+"STEW, extreme label",SIMKAP,"1,754",34
+"STEW, extreme label",all,"3,766",34
+"ds003838, memory vs listening",listening,"34,170",65
+"ds003838, memory vs listening",memory,"68,682",65
+"ds003838, memory vs listening",all,"102,852",65

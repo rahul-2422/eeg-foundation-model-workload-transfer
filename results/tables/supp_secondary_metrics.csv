@@ -1,0 +1,187 @@
+cell,unit,access,auc,bacc,gap,subjects
+C1,"LaBraM, pretrained, frozen probe",none,0.677,0.596,+0.081,34
+C1,"LaBraM, randomly initialized, frozen probe",none,0.682,0.570,+0.112,34
+C1,"CBraMod, pretrained, frozen probe",none,0.549,0.536,+0.013,34
+C1,"CBraMod, randomly initialized, frozen probe",none,0.558,0.533,+0.025,34
+C1,"BIOT, pretrained, frozen probe",none,0.653,0.535,+0.118,34
+C1,"BIOT, randomly initialized, frozen probe",none,0.788,0.691,+0.097,34
+C1,"REVE, pretrained, frozen probe",none,0.670,0.613,+0.057,34
+C1,"REVE, randomly initialized, frozen probe",none,0.540,0.524,+0.016,34
+C1,spectral pipeline,none,0.799,0.698,+0.101,34
+C1,Riemannian pipeline,none,0.418,0.457,-0.040,34
+C1,CSP pipeline,none,0.648,0.582,+0.066,34
+C1,EEGNet,none,0.686,0.582,+0.105,34
+C1,Euclidean alignment + Riemannian pipeline,unlabeled,0.474,0.491,-0.018,34
+C1,Euclidean alignment + CSP pipeline,unlabeled,0.650,0.583,+0.068,34
+C1,re-centering + Riemannian pipeline,unlabeled,0.417,0.442,-0.025,34
+C1,Euclidean alignment + LaBraM probe,unlabeled,0.671,0.607,+0.064,34
+C1,Euclidean alignment + CBraMod probe,unlabeled,0.543,0.529,+0.014,34
+C1,Euclidean alignment + BIOT probe,unlabeled,0.613,0.532,+0.080,34
+C1,Euclidean alignment + REVE probe,unlabeled,0.645,0.607,+0.038,34
+C1,EEGNet with CORAL,unlabeled,0.711,0.644,+0.067,34
+C1,EEGNet with DANN,unlabeled,0.726,0.665,+0.061,34
+C1,"LaBraM, pretrained, LoRA",none,0.730,0.665,+0.065,34
+C1,"LaBraM, pretrained, full fine-tuning",none,0.725,0.651,+0.073,34
+C1,"LaBraM, randomly initialized, LoRA",none,0.680,0.596,+0.084,34
+C1,"LaBraM, randomly initialized, full fine-tuning",none,0.702,0.611,+0.091,34
+C1,"CBraMod, pretrained, LoRA",none,0.756,0.627,+0.129,34
+C1,"CBraMod, pretrained, full fine-tuning",none,0.757,0.657,+0.100,34
+C1,"CBraMod, randomly initialized, LoRA",none,0.604,0.559,+0.045,34
+C1,"CBraMod, randomly initialized, full fine-tuning",none,0.637,0.581,+0.056,34
+C1,"BIOT, pretrained, LoRA",none,0.672,0.541,+0.130,34
+C1,"BIOT, pretrained, full fine-tuning",none,0.697,0.554,+0.143,34
+C1,"BIOT, randomly initialized, LoRA",none,0.809,0.625,+0.184,34
+C1,"BIOT, randomly initialized, full fine-tuning",none,0.785,0.633,+0.152,34
+C1,"REVE, pretrained, LoRA",none,0.770,0.667,+0.103,34
+C1,"REVE, pretrained, full fine-tuning",none,0.784,0.675,+0.109,34
+C1,"REVE, randomly initialized, LoRA",none,0.575,0.547,+0.029,34
+C1,"REVE, randomly initialized, full fine-tuning",none,0.608,0.562,+0.047,34
+C2,"LaBraM, pretrained, frozen probe",none,0.668,0.565,+0.103,29
+C2,"LaBraM, randomly initialized, frozen probe",none,0.661,0.568,+0.092,29
+C2,"CBraMod, pretrained, frozen probe",none,0.585,0.561,+0.024,29
+C2,"CBraMod, randomly initialized, frozen probe",none,0.614,0.545,+0.069,29
+C2,"BIOT, pretrained, frozen probe",none,0.548,0.506,+0.042,29
+C2,"BIOT, randomly initialized, frozen probe",none,0.592,0.507,+0.085,29
+C2,"REVE, pretrained, frozen probe",none,0.734,0.637,+0.096,29
+C2,"REVE, randomly initialized, frozen probe",none,0.541,0.529,+0.012,29
+C2,spectral pipeline,none,0.641,0.568,+0.073,29
+C2,Riemannian pipeline,none,0.592,0.505,+0.087,29
+C2,CSP pipeline,none,0.548,0.500,+0.048,29
+C2,EEGNet,none,0.732,0.632,+0.101,29
+C2,Euclidean alignment + Riemannian pipeline,unlabeled,0.595,0.572,+0.023,29
+C2,Euclidean alignment + CSP pipeline,unlabeled,0.537,0.500,+0.037,29
+C2,re-centering + Riemannian pipeline,unlabeled,0.605,0.599,+0.006,29
+C2,Euclidean alignment + LaBraM probe,unlabeled,0.650,0.588,+0.062,29
+C2,Euclidean alignment + CBraMod probe,unlabeled,0.551,0.537,+0.014,29
+C2,Euclidean alignment + BIOT probe,unlabeled,0.526,0.500,+0.026,29
+C2,Euclidean alignment + REVE probe,unlabeled,0.683,0.625,+0.059,29
+C2,EEGNet with CORAL,unlabeled,0.717,0.632,+0.084,29
+C2,EEGNet with DANN,unlabeled,0.724,0.635,+0.089,29
+C2,"LaBraM, pretrained, LoRA",none,0.708,0.637,+0.072,29
+C2,"LaBraM, pretrained, full fine-tuning",none,0.707,0.631,+0.076,29
+C2,"LaBraM, randomly initialized, LoRA",none,0.667,0.569,+0.099,29
+C2,"LaBraM, randomly initialized, full fine-tuning",none,0.685,0.587,+0.098,29
+C2,"CBraMod, pretrained, LoRA",none,0.725,0.602,+0.123,29
+C2,"CBraMod, pretrained, full fine-tuning",none,0.752,0.582,+0.169,29
+C2,"CBraMod, randomly initialized, LoRA",none,0.628,0.544,+0.083,29
+C2,"CBraMod, randomly initialized, full fine-tuning",none,0.629,0.547,+0.081,29
+C2,"BIOT, pretrained, LoRA",none,0.603,0.503,+0.100,29
+C2,"BIOT, pretrained, full fine-tuning",none,0.618,0.523,+0.095,29
+C2,"BIOT, randomly initialized, LoRA",none,0.645,0.544,+0.101,29
+C2,"BIOT, randomly initialized, full fine-tuning",none,0.629,0.541,+0.088,29
+C2,"REVE, pretrained, LoRA",none,0.744,0.648,+0.097,29
+C2,"REVE, pretrained, full fine-tuning",none,0.740,0.659,+0.081,29
+C2,"REVE, randomly initialized, LoRA",none,0.595,0.542,+0.053,29
+C2,"REVE, randomly initialized, full fine-tuning",none,0.620,0.562,+0.058,29
+C3,"LaBraM, pretrained, frozen probe",none,0.661,0.456,+0.205,29
+C3,"LaBraM, randomly initialized, frozen probe",none,0.607,0.408,+0.200,29
+C3,"CBraMod, pretrained, frozen probe",none,0.578,0.400,+0.178,29
+C3,"CBraMod, randomly initialized, frozen probe",none,0.603,0.421,+0.182,29
+C3,"BIOT, pretrained, frozen probe",none,0.617,0.418,+0.199,29
+C3,"BIOT, randomly initialized, frozen probe",none,0.617,0.418,+0.199,29
+C3,"REVE, pretrained, frozen probe",none,0.714,0.512,+0.202,29
+C3,"REVE, randomly initialized, frozen probe",none,0.596,0.417,+0.179,29
+C3,spectral pipeline,none,0.621,0.427,+0.194,29
+C3,Riemannian pipeline,none,0.739,0.529,+0.211,29
+C3,CSP pipeline,none,0.716,0.494,+0.222,29
+C3,EEGNet,none,0.726,0.508,+0.219,29
+C3,"LaBraM, pretrained, LoRA",none,0.671,0.468,+0.203,29
+C3,"LaBraM, pretrained, full fine-tuning",none,0.666,0.475,+0.191,29
+C3,"LaBraM, randomly initialized, LoRA",none,0.623,0.416,+0.208,29
+C3,"LaBraM, randomly initialized, full fine-tuning",none,0.612,0.411,+0.201,29
+C3,"CBraMod, pretrained, LoRA",none,0.689,0.454,+0.235,29
+C3,"CBraMod, pretrained, full fine-tuning",none,0.698,0.467,+0.231,29
+C3,"CBraMod, randomly initialized, LoRA",none,0.671,0.466,+0.206,29
+C3,"CBraMod, randomly initialized, full fine-tuning",none,0.663,0.458,+0.205,29
+C3,"BIOT, pretrained, LoRA",none,0.617,0.391,+0.225,29
+C3,"BIOT, pretrained, full fine-tuning",none,0.611,0.405,+0.206,29
+C3,"BIOT, randomly initialized, LoRA",none,0.630,0.421,+0.209,29
+C3,"BIOT, randomly initialized, full fine-tuning",none,0.628,0.417,+0.211,29
+C3,"REVE, pretrained, LoRA",none,0.738,0.532,+0.206,29
+C3,"REVE, pretrained, full fine-tuning",none,0.732,0.531,+0.201,29
+C3,"REVE, randomly initialized, LoRA",none,0.641,0.446,+0.195,29
+C3,"REVE, randomly initialized, full fine-tuning",none,0.646,0.456,+0.190,29
+C4,"LaBraM, pretrained, frozen probe",none,0.550,0.533,+0.018,65
+C4,"LaBraM, randomly initialized, frozen probe",none,0.521,0.514,+0.007,65
+C4,"CBraMod, pretrained, frozen probe",none,0.520,0.515,+0.006,65
+C4,"CBraMod, randomly initialized, frozen probe",none,0.532,0.523,+0.010,65
+C4,"BIOT, pretrained, frozen probe",none,0.560,0.535,+0.024,65
+C4,"BIOT, randomly initialized, frozen probe",none,0.556,0.534,+0.022,65
+C4,"REVE, pretrained, frozen probe",none,0.574,0.550,+0.024,65
+C4,"REVE, randomly initialized, frozen probe",none,0.531,0.522,+0.010,65
+C4,spectral pipeline,none,0.575,0.545,+0.030,65
+C4,Riemannian pipeline,none,0.590,0.552,+0.038,65
+C4,CSP pipeline,none,0.548,0.522,+0.025,65
+C4,EEGNet,none,0.602,0.566,+0.036,65
+D1,"LaBraM, pretrained, frozen probe",none,0.722,0.652,+0.070,29
+D1,"LaBraM, randomly initialized, frozen probe",none,0.657,0.608,+0.049,29
+D1,"CBraMod, pretrained, frozen probe",none,0.613,0.583,+0.030,29
+D1,"CBraMod, randomly initialized, frozen probe",none,0.632,0.592,+0.040,29
+D1,"BIOT, pretrained, frozen probe",none,0.725,0.641,+0.084,29
+D1,"BIOT, randomly initialized, frozen probe",none,0.714,0.625,+0.089,29
+D1,"REVE, pretrained, frozen probe",none,0.787,0.698,+0.089,29
+D1,"REVE, randomly initialized, frozen probe",none,0.613,0.576,+0.037,29
+D1,spectral pipeline,none,0.725,0.648,+0.077,29
+D1,Riemannian pipeline,none,0.738,0.668,+0.069,29
+D1,CSP pipeline,none,0.684,0.629,+0.055,29
+D1,EEGNet,none,0.813,0.703,+0.111,29
+D2,"LaBraM, pretrained, frozen probe",none,0.826,0.739,+0.086,34
+D2,"LaBraM, randomly initialized, frozen probe",none,0.748,0.674,+0.074,34
+D2,"CBraMod, pretrained, frozen probe",none,0.689,0.634,+0.055,34
+D2,"CBraMod, randomly initialized, frozen probe",none,0.721,0.656,+0.065,34
+D2,"BIOT, pretrained, frozen probe",none,0.847,0.757,+0.090,34
+D2,"BIOT, randomly initialized, frozen probe",none,0.868,0.778,+0.090,34
+D2,"REVE, pretrained, frozen probe",none,0.875,0.778,+0.097,34
+D2,"REVE, randomly initialized, frozen probe",none,0.687,0.631,+0.056,34
+D2,spectral pipeline,none,0.864,0.777,+0.087,34
+D2,Riemannian pipeline,none,0.812,0.734,+0.078,34
+D2,CSP pipeline,none,0.837,0.764,+0.073,34
+D2,EEGNet,none,0.882,0.785,+0.097,34
+S1,"LaBraM, pretrained, frozen probe",none,0.634,0.590,+0.043,29
+S1,"LaBraM, randomly initialized, frozen probe",none,0.567,0.550,+0.017,29
+S1,"CBraMod, pretrained, frozen probe",none,0.512,0.510,+0.002,29
+S1,"CBraMod, randomly initialized, frozen probe",none,0.524,0.519,+0.004,29
+S1,"BIOT, pretrained, frozen probe",none,0.642,0.599,+0.044,29
+S1,"BIOT, randomly initialized, frozen probe",none,0.636,0.591,+0.045,29
+S1,"REVE, pretrained, frozen probe",none,0.542,0.528,+0.013,29
+S1,"REVE, randomly initialized, frozen probe",none,0.511,0.511,-0.000,29
+S1,spectral pipeline,none,0.638,0.588,+0.050,29
+S1,Riemannian pipeline,none,0.587,0.554,+0.033,29
+S1,CSP pipeline,none,0.604,0.567,+0.037,29
+S1,EEGNet,none,0.608,0.583,+0.026,29
+S2,"LaBraM, pretrained, frozen probe",none,0.540,0.525,+0.015,65
+S2,"LaBraM, randomly initialized, frozen probe",none,0.526,0.517,+0.009,65
+S2,"CBraMod, pretrained, frozen probe",none,0.514,0.510,+0.004,65
+S2,"CBraMod, randomly initialized, frozen probe",none,0.521,0.514,+0.007,65
+S2,"BIOT, pretrained, frozen probe",none,0.556,0.529,+0.027,65
+S2,"BIOT, randomly initialized, frozen probe",none,0.559,0.532,+0.027,65
+S2,"REVE, pretrained, frozen probe",none,0.543,0.526,+0.017,65
+S2,"REVE, randomly initialized, frozen probe",none,0.518,0.512,+0.006,65
+S2,spectral pipeline,none,0.530,0.517,+0.014,65
+S2,Riemannian pipeline,none,0.548,0.526,+0.022,65
+S2,CSP pipeline,none,0.517,0.510,+0.007,65
+S2,EEGNet,none,0.556,0.529,+0.027,65
+S3,"LaBraM, pretrained, frozen probe",none,0.643,0.570,+0.072,34
+S3,"LaBraM, randomly initialized, frozen probe",none,0.584,0.544,+0.040,34
+S3,"CBraMod, pretrained, frozen probe",none,0.499,0.500,-0.001,34
+S3,"CBraMod, randomly initialized, frozen probe",none,0.492,0.497,-0.005,34
+S3,"BIOT, pretrained, frozen probe",none,0.531,0.509,+0.021,34
+S3,"BIOT, randomly initialized, frozen probe",none,0.718,0.600,+0.118,34
+S3,"REVE, pretrained, frozen probe",none,0.508,0.504,+0.004,34
+S3,"REVE, randomly initialized, frozen probe",none,0.494,0.494,+0.000,34
+S3,spectral pipeline,none,0.552,0.538,+0.014,34
+S3,Riemannian pipeline,none,0.498,0.495,+0.003,34
+S3,CSP pipeline,none,0.474,0.483,-0.009,34
+S3,EEGNet,none,0.517,0.508,+0.009,34
+S4,"LaBraM, pretrained, frozen probe",none,0.525,0.507,+0.017,65
+S4,"LaBraM, randomly initialized, frozen probe",none,0.525,0.507,+0.018,65
+S4,"CBraMod, pretrained, frozen probe",none,0.500,0.500,+0.001,65
+S4,"CBraMod, randomly initialized, frozen probe",none,0.498,0.499,-0.001,65
+S4,"BIOT, pretrained, frozen probe",none,0.512,0.500,+0.012,65
+S4,"BIOT, randomly initialized, frozen probe",none,0.524,0.501,+0.023,65
+S4,"REVE, pretrained, frozen probe",none,0.525,0.508,+0.017,65
+S4,"REVE, randomly initialized, frozen probe",none,0.489,0.496,-0.007,65
+S4,spectral pipeline,none,0.517,0.505,+0.012,65
+S4,Riemannian pipeline,none,0.519,0.500,+0.019,65
+S4,CSP pipeline,none,0.498,0.500,-0.002,65
+S4,EEGNet,none,0.535,0.516,+0.019,65

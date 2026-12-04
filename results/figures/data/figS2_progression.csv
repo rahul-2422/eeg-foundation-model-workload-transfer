@@ -20,4 +20,6 @@ order,phase,item,value,source,quote
 16,Phase E,Sensitivity analyses after the primary results matched cleaning; learning-rate grid extension,2026-10-29,PROGRESS.md,**Learning-rate grid sensitivity done**
 17,Phase 5,"Write-up inputs written: results master file, methods draft, deviations log, reporting checklist",2026-10-29,PROGRESS.md,"- **Phase 5 inputs**: `reports/phase5/{RESULTS_MASTER,DEVIATIONS}.md`"
 18,Phase 5,Comparison with the published SCDA numbers dropped,2026-11-07,reports/phase5/DEVIATIONS.md,## D. Changed premise: the SCDA comparison is dropped (decision 2026-11-07
-19,Phase 5,Tag results-v1: results frozen for the paper,2026-11-26,git tag results-v1,Frozen results for the paper (RESULTS_MASTER.md)
+19,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-25,git tag results-v1,Frozen results for the paper (RESULTS_MASTER.md)
+19,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-27,git tag results-v1.1,Results v1 with corrected 1.5 summary; numbers unchanged
+19,Phase 5,"Results tagged for the paper results-v1 (25 Nov) results-v1.1: corrected summary line (27 Nov) results-v1.2: confidence intervals, not yet pushed (29 Nov)",2026-11-29,git tag results-v1.2,Results v1.2: CI tables from stored scores added; numbers and readings unchanged

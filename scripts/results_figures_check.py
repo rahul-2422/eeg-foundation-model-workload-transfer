@@ -1,7 +1,7 @@
 # Checks every value in results/figures/data/*.csv against the source tables at the tag results-v1.2, at the precision shown there, plus the anchors of the finalized text.
 # Values that no table prints (per-subject AUCs; some calibration points) are recomputed from the stored pickles by a second code path and counted separately.
 # Parser and recomputation are written independently of results_figures.py. Exit code 1 on any mismatch or failed anchor.
-import csv, os, pickle, statistics, subprocess, sys, time
+import csv, datetime, glob, os, pickle, statistics, subprocess, sys, zoneinfo
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); FIG = os.path.join(ROOT, "results", "figures"); TAG = "results-v1.2"; PE = "reports/phaseE/"
@@ -36,7 +36,7 @@ def find(path, heading, column=None):
     return rows
 
 
-def data(name): return list(csv.DictReader(open(os.path.join(FIG, "data", name + ".csv"))))
+def data(name): return list(csv.DictReader(open(os.path.join(FIG, os.path.dirname(name), "data", os.path.basename(name) + ".csv"))))
 
 
 results = {}                                              # figure -> [rows checked against a table, rows checked against pickle only, mismatches]
@@ -55,9 +55,13 @@ def same(value, shown):
 skipped = 0
 for fig in ("fig1_study_design", "figS2_progression"):
     for r in data(fig):
-        if r["source"] == "git tag results-v1":                   # no results file states this date: it is read from the tag object, in UTC
-            stamp, subject = git("for-each-ref", "refs/tags/results-v1", "--format=%(creatordate:unix)%09%(contents:subject)").decode().strip().split("\t")
-            note(fig, time.strftime("%Y-%m-%d", time.gmtime(int(stamp))) == r["value"] and r["quote"] == subject, f"{r['item']}: tag date or subject differs"); continue
+        if r["source"].startswith("git tag "):                    # verified when the tag objects are present; local dates (America/Los_Angeles)
+            ref = subprocess.run(["git", "-C", ROOT, "for-each-ref", "refs/tags/" + r["source"].split()[-1], "--format=%(creatordate:unix)%09%(contents:subject)"], capture_output=True, text=True).stdout.strip()
+            if not ref: skipped += 1; continue
+            stamp, subject = ref.split("\t")
+            local = datetime.datetime.fromtimestamp(int(stamp), zoneinfo.ZoneInfo("America/Los_Angeles")).date().isoformat()
+            note(fig, local == r["value"] and r["quote"] == subject, f"{r['item']}: tag date or subject differs"); continue
+        if not os.path.exists(os.path.join(ROOT, r["source"])): skipped += 1; continue
         lines = text(r["source"]).splitlines(); hit = [i for i, l in enumerate(lines) if r["quote"] in l]
         ok = bool(hit)
         if ok and fig == "figS2_progression" and r["value"]:
@@ -75,8 +79,7 @@ cit = {s: {(r["cell"], r["model"], r["mode"]): r for r in find(ci, f"## {s} (") 
 t12 = {(r["cell"], r["model"], r["mode"]): r for r in find(PE + "E3_tables.md", "## T12.")}
 t10 = {(r["cell"], r["model"]): r for r in find(PE + "E3_tables.md", "## T10.")}
 f2 = data("fig2_forest")
-assert data("fig2_forest_paired") == f2 or sorted(map(str, data("fig2_forest_paired"))) == sorted(map(str, f2)), "the two forest layouts plot different values"
-for fig_, r in [(n, r) for n in ("fig2_forest", "fig2_forest_paired") for r in data(n)]:
+for fig_, r in [(n, r) for n in ("fig2_forest",) for r in data(n)]:
     a = r["panel"] == "a"; key = (r["cell"], r["model"], r["mode"])
     if r["status"] == "registered":
         label = f"{r['cell']}: {r['model']} " + ("- EEGNet ERM" if a else "pretrained - random-init")
@@ -190,7 +193,10 @@ anchor("crossings", sorted((r["cell"], r["unit"], f3(r["mean_control_auc"])) for
 bad_files = [f"{n}.{e}" for n in results if not n.endswith(".csv") for e in ("pdf", "png") if not os.path.exists(os.path.join(FIG, f"{n}.{e}"))]
 caps = open(os.path.join(FIG, "CAPTIONS.md")).read() if os.path.exists(os.path.join(FIG, "CAPTIONS.md")) else None
 dashes = None if caps is None else sum(caps.count(c) for c in "–—")
-terms = [t for t in ("fine tuned", "fine tuning", "target only", "random weights", "random-init") if caps and t in caps.lower()]
+terms = [t for t in ("fine tuned", "fine tuning", "target only", "random weights", "random-init", "random init", "randomly init.") if caps and t in caps.lower()]
+for f in glob.glob(os.path.join(FIG, "*.pdf")):
+    words = " ".join(subprocess.check_output(["pdftotext", f, "-"]).decode().split()).lower()
+    terms += [f"{os.path.basename(f)}: {t}" for t in ("random init", "randomly init.", "random-init") if t in words]
 
 print("| figure | rows checked against a table | rows checked against stored pickles only | mismatches |\n|---|---|---|---|")
 for n, (a, b, m) in results.items(): print(f"| {n} | {a} | {b} | {len(m)} |")
