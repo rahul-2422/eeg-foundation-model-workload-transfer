@@ -279,12 +279,12 @@ def supp_families():
 def supp_calibration_split2():
     src = table_with(PE + "P3_splitB_table.md", "personal k=5")
     keys = [k for k in src[0] if k not in ("cell", "model", "init")]
-    rows = [dict(cell=r["cell"], model=r["model"], init="pretrained" if r["init"] == "pretrained" else "random", **{k: r[k] for k in keys}) for r in src]
+    rows = [dict(cell=r["cell"], model=r["model"], init="pretrained" if r["init"] == "pretrained" else "randomly initialized", **{k: r[k] for k in keys}) for r in src]
     short = {"personal": "pers.", "exchanged": "exch.", "target-only": "target-only"}
     write("supp_calibration_split2", "Frozen-probe calibration on the secondary split (support from session 1, query session 2).",
-          [("cell", "Cell", "l"), ("model", "Model", "l"), ("init", "Init.", "l")] + [(k, k if k == "k=0" else f"{short[k.split()[0]]} {k.split()[1][2:]}", "r") for k in keys], rows,
+          [("cell", "Cell", "l"), ("model", "Model", "l"), ("init", "Initialization", "l")] + [(k, k if k == "k=0" else f"{short[k.split()[0]]} {k.split()[1][2:]}", "r") for k in keys], rows,
           ["Descriptive; secondary split; not a registered comparison. Mean per-subject ROC-AUC over 29 subjects, three seeds averaged within each subject first.",
-           "Column heads: adapter type and k, the labeled epochs per class. pers.: the held-out subject's own support; exch.: another subject's support; target-only: a new head on the same k epochs. k=0 uses no target labels. Init. random means randomly initialized.",
+           "Column heads: adapter type and k, the labeled epochs per class. pers.: the held-out subject's own support; exch.: another subject's support; target-only: a new head on the same k epochs. k=0 uses no target labels.",
            "C2: STEW to COG-BCI; C3: COG-BCI MATB, 3-class; D1: within COG-BCI."], sep=2, group="cell")
 
 
@@ -443,12 +443,12 @@ def supp_calibration_means():
     src = list(csv.DictReader(open(os.path.join(TABLES, "calibration_means.csv")))); rows = {}
     for r in src:
         key = (r["cell"], r["model"], r["initialization"], r["mode"], r["adapter"])
-        row = rows.setdefault(key, dict(cell=key[0], model=key[1], init="pretrained" if key[2] == "pretrained" else "random", mode=key[3], adapter=key[4], **{f"k{k}": "-" for k in (0, 5, 10, 20, 50)}))
+        row = rows.setdefault(key, dict(cell=key[0], model=key[1], init="pretrained" if key[2] == "pretrained" else "randomly initialized", mode=key[3], adapter=key[4], **{f"k{k}": "-" for k in (0, 5, 10, 20, 50)}))
         row["k" + r["k"]] = r["table_value"] if r["table_value"] else f"{float(r['mean_auc']):.3f}†"
     write("supp_calibration_means", "Mean per-subject AUC at every number k of labeled target epochs per class (primary split).",
-          [("cell", "Cell", "l"), ("model", "Model", "l"), ("init", "Init.", "l"), ("mode", "Mode", "l"), ("adapter", "Adapter", "l")] + [(f"k{k}", f"k = {k}", "r") for k in (0, 5, 10, 20, 50)], list(rows.values()),
+          [("cell", "Cell", "l"), ("model", "Model", "l"), ("init", "Initialization", "l"), ("mode", "Mode", "l"), ("adapter", "Adapter", "l")] + [(f"k{k}", f"k = {k}", "r") for k in (0, 5, 10, 20, 50)], list(rows.values()),
           ["† Not printed in any earlier results table; read from the stored per-subject results (seeds averaged within subject first) and rounded here.",
-           "k = 0 uses no target labels and is shared by the three adapter types, so it is listed once, under personal. Init. random means randomly initialized.",
+           "k = 0 uses no target labels and is shared by the three adapter types, so it is listed once, under personal.",
            "personal: the held-out subject's own labels; exchanged: another subject's labels; target-only: a new model on the same k epochs. Descriptive means without error bars.",
            "C2: STEW to COG-BCI; C3: COG-BCI MATB, 3-class; D1: within COG-BCI."], long=True, size="footnotesize", sep=4, group="cell")
 

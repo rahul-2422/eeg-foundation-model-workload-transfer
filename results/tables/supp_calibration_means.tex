@@ -3,18 +3,18 @@
 \begin{ThreePartTable}
 \begin{TableNotes}[flushleft]\footnotesize
 \item $^{\dagger}$ Not printed in any earlier results table; read from the stored per-subject results (seeds averaged within subject first) and rounded here.
-\item k = 0 uses no target labels and is shared by the three adapter types, so it is listed once, under personal. Init. random means randomly initialized.
+\item k = 0 uses no target labels and is shared by the three adapter types, so it is listed once, under personal.
 \item personal: the held-out subject's own labels; exchanged: another subject's labels; target-only: a new model on the same k epochs. Descriptive means without error bars.
 \item C2: STEW to COG-BCI; C3: COG-BCI MATB, 3-class; D1: within COG-BCI.
 \end{TableNotes}
 \begin{longtable}{@{}lllllrrrrr@{}}
 \caption{Mean per-subject AUC at every number k of labeled target epochs per class (primary split).}\label{tab:supp_calibration_means}\\
 \toprule
-Cell & Model & Init. & Mode & Adapter & k = 0 & k = 5 & k = 10 & k = 20 & k = 50 \\
+Cell & Model & Initialization & Mode & Adapter & k = 0 & k = 5 & k = 10 & k = 20 & k = 50 \\
 \midrule
 \endfirsthead
 \toprule
-Cell & Model & Init. & Mode & Adapter & k = 0 & k = 5 & k = 10 & k = 20 & k = 50 \\
+Cell & Model & Initialization & Mode & Adapter & k = 0 & k = 5 & k = 10 & k = 20 & k = 50 \\
 \midrule
 \endhead
 \bottomrule
@@ -97,80 +97,80 @@ D1 & REVE & pretrained & LoRA & personal & 0.825 & 0.819 & 0.829 & 0.832 & 0.828
 D1 & REVE & pretrained & LoRA & exchanged & - & 0.791$^{\dagger}$ & 0.795 & 0.792$^{\dagger}$ & 0.758 \\
 D1 & REVE & pretrained & LoRA & target-only & - & 0.663$^{\dagger}$ & 0.694$^{\dagger}$ & 0.733$^{\dagger}$ & 0.789 \\
 \midrule
-C2 & LaBraM & random & frozen probe & personal & 0.685 & 0.674 & 0.675 & 0.684 & 0.664 \\
-C2 & LaBraM & random & frozen probe & exchanged & - & 0.670$^{\dagger}$ & 0.671$^{\dagger}$ & 0.662 & 0.640 \\
-C2 & LaBraM & random & frozen probe & target-only & - & 0.605$^{\dagger}$ & 0.626$^{\dagger}$ & 0.650$^{\dagger}$ & 0.639 \\
-C2 & LaBraM & random & LoRA & personal & 0.680 & 0.678 & 0.678 & 0.684 & 0.680 \\
-C2 & LaBraM & random & LoRA & exchanged & - & 0.670$^{\dagger}$ & 0.672 & 0.677$^{\dagger}$ & 0.673 \\
-C2 & LaBraM & random & LoRA & target-only & - & 0.549$^{\dagger}$ & 0.562$^{\dagger}$ & 0.582$^{\dagger}$ & 0.618 \\
-C2 & CBraMod & random & frozen probe & personal & 0.622 & 0.642 & 0.645 & 0.640 & 0.632 \\
-C2 & CBraMod & random & frozen probe & exchanged & - & 0.621$^{\dagger}$ & 0.623$^{\dagger}$ & 0.623 & 0.607 \\
-C2 & CBraMod & random & frozen probe & target-only & - & 0.611$^{\dagger}$ & 0.620$^{\dagger}$ & 0.626$^{\dagger}$ & 0.620 \\
-C2 & CBraMod & random & LoRA & personal & 0.633 & 0.641 & 0.657 & 0.663 & 0.663 \\
-C2 & CBraMod & random & LoRA & exchanged & - & 0.613$^{\dagger}$ & 0.633 & 0.639$^{\dagger}$ & 0.623 \\
-C2 & CBraMod & random & LoRA & target-only & - & 0.594$^{\dagger}$ & 0.604$^{\dagger}$ & 0.617$^{\dagger}$ & 0.628 \\
-C2 & BIOT & random & frozen probe & personal & 0.585 & 0.614 & 0.649 & 0.671 & 0.686 \\
-C2 & BIOT & random & frozen probe & exchanged & - & 0.580$^{\dagger}$ & 0.588$^{\dagger}$ & 0.594 & 0.585 \\
-C2 & BIOT & random & frozen probe & target-only & - & 0.633$^{\dagger}$ & 0.678$^{\dagger}$ & 0.695$^{\dagger}$ & 0.704 \\
-C2 & BIOT & random & LoRA & personal & 0.639 & 0.649 & 0.641 & 0.651 & 0.676 \\
-C2 & BIOT & random & LoRA & exchanged & - & 0.602$^{\dagger}$ & 0.598 & 0.607$^{\dagger}$ & 0.563 \\
-C2 & BIOT & random & LoRA & target-only & - & 0.596$^{\dagger}$ & 0.607$^{\dagger}$ & 0.625$^{\dagger}$ & 0.650 \\
-C2 & REVE & random & frozen probe & personal & 0.559 & 0.566 & 0.563 & 0.564 & 0.573 \\
-C2 & REVE & random & frozen probe & exchanged & - & 0.561$^{\dagger}$ & 0.567$^{\dagger}$ & 0.570 & 0.566 \\
-C2 & REVE & random & frozen probe & target-only & - & 0.541$^{\dagger}$ & 0.539$^{\dagger}$ & 0.549$^{\dagger}$ & 0.561 \\
-C2 & REVE & random & LoRA & personal & 0.610 & 0.598 & 0.607 & 0.608 & 0.612 \\
-C2 & REVE & random & LoRA & exchanged & - & 0.596$^{\dagger}$ & 0.606 & 0.606$^{\dagger}$ & 0.606 \\
-C2 & REVE & random & LoRA & target-only & - & 0.530$^{\dagger}$ & 0.526$^{\dagger}$ & 0.530$^{\dagger}$ & 0.542 \\
+C2 & LaBraM & randomly initialized & frozen probe & personal & 0.685 & 0.674 & 0.675 & 0.684 & 0.664 \\
+C2 & LaBraM & randomly initialized & frozen probe & exchanged & - & 0.670$^{\dagger}$ & 0.671$^{\dagger}$ & 0.662 & 0.640 \\
+C2 & LaBraM & randomly initialized & frozen probe & target-only & - & 0.605$^{\dagger}$ & 0.626$^{\dagger}$ & 0.650$^{\dagger}$ & 0.639 \\
+C2 & LaBraM & randomly initialized & LoRA & personal & 0.680 & 0.678 & 0.678 & 0.684 & 0.680 \\
+C2 & LaBraM & randomly initialized & LoRA & exchanged & - & 0.670$^{\dagger}$ & 0.672 & 0.677$^{\dagger}$ & 0.673 \\
+C2 & LaBraM & randomly initialized & LoRA & target-only & - & 0.549$^{\dagger}$ & 0.562$^{\dagger}$ & 0.582$^{\dagger}$ & 0.618 \\
+C2 & CBraMod & randomly initialized & frozen probe & personal & 0.622 & 0.642 & 0.645 & 0.640 & 0.632 \\
+C2 & CBraMod & randomly initialized & frozen probe & exchanged & - & 0.621$^{\dagger}$ & 0.623$^{\dagger}$ & 0.623 & 0.607 \\
+C2 & CBraMod & randomly initialized & frozen probe & target-only & - & 0.611$^{\dagger}$ & 0.620$^{\dagger}$ & 0.626$^{\dagger}$ & 0.620 \\
+C2 & CBraMod & randomly initialized & LoRA & personal & 0.633 & 0.641 & 0.657 & 0.663 & 0.663 \\
+C2 & CBraMod & randomly initialized & LoRA & exchanged & - & 0.613$^{\dagger}$ & 0.633 & 0.639$^{\dagger}$ & 0.623 \\
+C2 & CBraMod & randomly initialized & LoRA & target-only & - & 0.594$^{\dagger}$ & 0.604$^{\dagger}$ & 0.617$^{\dagger}$ & 0.628 \\
+C2 & BIOT & randomly initialized & frozen probe & personal & 0.585 & 0.614 & 0.649 & 0.671 & 0.686 \\
+C2 & BIOT & randomly initialized & frozen probe & exchanged & - & 0.580$^{\dagger}$ & 0.588$^{\dagger}$ & 0.594 & 0.585 \\
+C2 & BIOT & randomly initialized & frozen probe & target-only & - & 0.633$^{\dagger}$ & 0.678$^{\dagger}$ & 0.695$^{\dagger}$ & 0.704 \\
+C2 & BIOT & randomly initialized & LoRA & personal & 0.639 & 0.649 & 0.641 & 0.651 & 0.676 \\
+C2 & BIOT & randomly initialized & LoRA & exchanged & - & 0.602$^{\dagger}$ & 0.598 & 0.607$^{\dagger}$ & 0.563 \\
+C2 & BIOT & randomly initialized & LoRA & target-only & - & 0.596$^{\dagger}$ & 0.607$^{\dagger}$ & 0.625$^{\dagger}$ & 0.650 \\
+C2 & REVE & randomly initialized & frozen probe & personal & 0.559 & 0.566 & 0.563 & 0.564 & 0.573 \\
+C2 & REVE & randomly initialized & frozen probe & exchanged & - & 0.561$^{\dagger}$ & 0.567$^{\dagger}$ & 0.570 & 0.566 \\
+C2 & REVE & randomly initialized & frozen probe & target-only & - & 0.541$^{\dagger}$ & 0.539$^{\dagger}$ & 0.549$^{\dagger}$ & 0.561 \\
+C2 & REVE & randomly initialized & LoRA & personal & 0.610 & 0.598 & 0.607 & 0.608 & 0.612 \\
+C2 & REVE & randomly initialized & LoRA & exchanged & - & 0.596$^{\dagger}$ & 0.606 & 0.606$^{\dagger}$ & 0.606 \\
+C2 & REVE & randomly initialized & LoRA & target-only & - & 0.530$^{\dagger}$ & 0.526$^{\dagger}$ & 0.530$^{\dagger}$ & 0.542 \\
 \midrule
-C3 & LaBraM & random & frozen probe & personal & 0.623 & 0.594 & 0.595 & 0.592 & 0.584 \\
-C3 & LaBraM & random & frozen probe & exchanged & - & 0.589$^{\dagger}$ & 0.596$^{\dagger}$ & 0.591 & 0.582 \\
-C3 & LaBraM & random & frozen probe & target-only & - & 0.543$^{\dagger}$ & 0.560$^{\dagger}$ & 0.570$^{\dagger}$ & 0.572 \\
-C3 & LaBraM & random & LoRA & personal & 0.637 & 0.622 & 0.629 & 0.634 & 0.619 \\
-C3 & LaBraM & random & LoRA & exchanged & - & 0.612$^{\dagger}$ & 0.618 & 0.622$^{\dagger}$ & 0.608 \\
-C3 & LaBraM & random & LoRA & target-only & - & 0.502$^{\dagger}$ & 0.510$^{\dagger}$ & 0.519$^{\dagger}$ & 0.554 \\
-C3 & CBraMod & random & frozen probe & personal & 0.588 & 0.588 & 0.585 & 0.591 & 0.589 \\
-C3 & CBraMod & random & frozen probe & exchanged & - & 0.573$^{\dagger}$ & 0.572$^{\dagger}$ & 0.575 & 0.571 \\
-C3 & CBraMod & random & frozen probe & target-only & - & 0.545$^{\dagger}$ & 0.550$^{\dagger}$ & 0.568$^{\dagger}$ & 0.573 \\
-C3 & CBraMod & random & LoRA & personal & 0.665 & 0.608 & 0.615 & 0.625 & 0.611 \\
-C3 & CBraMod & random & LoRA & exchanged & - & 0.558$^{\dagger}$ & 0.565 & 0.574$^{\dagger}$ & 0.562 \\
-C3 & CBraMod & random & LoRA & target-only & - & 0.530$^{\dagger}$ & 0.543$^{\dagger}$ & 0.563$^{\dagger}$ & 0.574 \\
-C3 & BIOT & random & frozen probe & personal & 0.615 & 0.566 & 0.585 & 0.594 & 0.605 \\
-C3 & BIOT & random & frozen probe & exchanged & - & 0.550$^{\dagger}$ & 0.548$^{\dagger}$ & 0.549 & 0.557 \\
-C3 & BIOT & random & frozen probe & target-only & - & 0.536$^{\dagger}$ & 0.565$^{\dagger}$ & 0.585$^{\dagger}$ & 0.601 \\
-C3 & BIOT & random & LoRA & personal & 0.632 & 0.620 & 0.636 & 0.637 & 0.616 \\
-C3 & BIOT & random & LoRA & exchanged & - & 0.606$^{\dagger}$ & 0.613 & 0.614$^{\dagger}$ & 0.589 \\
-C3 & BIOT & random & LoRA & target-only & - & 0.543$^{\dagger}$ & 0.571$^{\dagger}$ & 0.579$^{\dagger}$ & 0.583 \\
-C3 & REVE & random & frozen probe & personal & 0.587 & 0.580 & 0.575 & 0.575 & 0.576 \\
-C3 & REVE & random & frozen probe & exchanged & - & 0.575$^{\dagger}$ & 0.573$^{\dagger}$ & 0.573 & 0.572 \\
-C3 & REVE & random & frozen probe & target-only & - & 0.530$^{\dagger}$ & 0.536$^{\dagger}$ & 0.543$^{\dagger}$ & 0.557 \\
-C3 & REVE & random & LoRA & personal & 0.639 & 0.625 & 0.628 & 0.631 & 0.626 \\
-C3 & REVE & random & LoRA & exchanged & - & 0.618$^{\dagger}$ & 0.625 & 0.629$^{\dagger}$ & 0.623 \\
-C3 & REVE & random & LoRA & target-only & - & 0.521$^{\dagger}$ & 0.523$^{\dagger}$ & 0.525$^{\dagger}$ & 0.539 \\
+C3 & LaBraM & randomly initialized & frozen probe & personal & 0.623 & 0.594 & 0.595 & 0.592 & 0.584 \\
+C3 & LaBraM & randomly initialized & frozen probe & exchanged & - & 0.589$^{\dagger}$ & 0.596$^{\dagger}$ & 0.591 & 0.582 \\
+C3 & LaBraM & randomly initialized & frozen probe & target-only & - & 0.543$^{\dagger}$ & 0.560$^{\dagger}$ & 0.570$^{\dagger}$ & 0.572 \\
+C3 & LaBraM & randomly initialized & LoRA & personal & 0.637 & 0.622 & 0.629 & 0.634 & 0.619 \\
+C3 & LaBraM & randomly initialized & LoRA & exchanged & - & 0.612$^{\dagger}$ & 0.618 & 0.622$^{\dagger}$ & 0.608 \\
+C3 & LaBraM & randomly initialized & LoRA & target-only & - & 0.502$^{\dagger}$ & 0.510$^{\dagger}$ & 0.519$^{\dagger}$ & 0.554 \\
+C3 & CBraMod & randomly initialized & frozen probe & personal & 0.588 & 0.588 & 0.585 & 0.591 & 0.589 \\
+C3 & CBraMod & randomly initialized & frozen probe & exchanged & - & 0.573$^{\dagger}$ & 0.572$^{\dagger}$ & 0.575 & 0.571 \\
+C3 & CBraMod & randomly initialized & frozen probe & target-only & - & 0.545$^{\dagger}$ & 0.550$^{\dagger}$ & 0.568$^{\dagger}$ & 0.573 \\
+C3 & CBraMod & randomly initialized & LoRA & personal & 0.665 & 0.608 & 0.615 & 0.625 & 0.611 \\
+C3 & CBraMod & randomly initialized & LoRA & exchanged & - & 0.558$^{\dagger}$ & 0.565 & 0.574$^{\dagger}$ & 0.562 \\
+C3 & CBraMod & randomly initialized & LoRA & target-only & - & 0.530$^{\dagger}$ & 0.543$^{\dagger}$ & 0.563$^{\dagger}$ & 0.574 \\
+C3 & BIOT & randomly initialized & frozen probe & personal & 0.615 & 0.566 & 0.585 & 0.594 & 0.605 \\
+C3 & BIOT & randomly initialized & frozen probe & exchanged & - & 0.550$^{\dagger}$ & 0.548$^{\dagger}$ & 0.549 & 0.557 \\
+C3 & BIOT & randomly initialized & frozen probe & target-only & - & 0.536$^{\dagger}$ & 0.565$^{\dagger}$ & 0.585$^{\dagger}$ & 0.601 \\
+C3 & BIOT & randomly initialized & LoRA & personal & 0.632 & 0.620 & 0.636 & 0.637 & 0.616 \\
+C3 & BIOT & randomly initialized & LoRA & exchanged & - & 0.606$^{\dagger}$ & 0.613 & 0.614$^{\dagger}$ & 0.589 \\
+C3 & BIOT & randomly initialized & LoRA & target-only & - & 0.543$^{\dagger}$ & 0.571$^{\dagger}$ & 0.579$^{\dagger}$ & 0.583 \\
+C3 & REVE & randomly initialized & frozen probe & personal & 0.587 & 0.580 & 0.575 & 0.575 & 0.576 \\
+C3 & REVE & randomly initialized & frozen probe & exchanged & - & 0.575$^{\dagger}$ & 0.573$^{\dagger}$ & 0.573 & 0.572 \\
+C3 & REVE & randomly initialized & frozen probe & target-only & - & 0.530$^{\dagger}$ & 0.536$^{\dagger}$ & 0.543$^{\dagger}$ & 0.557 \\
+C3 & REVE & randomly initialized & LoRA & personal & 0.639 & 0.625 & 0.628 & 0.631 & 0.626 \\
+C3 & REVE & randomly initialized & LoRA & exchanged & - & 0.618$^{\dagger}$ & 0.625 & 0.629$^{\dagger}$ & 0.623 \\
+C3 & REVE & randomly initialized & LoRA & target-only & - & 0.521$^{\dagger}$ & 0.523$^{\dagger}$ & 0.525$^{\dagger}$ & 0.539 \\
 \midrule
-D1 & LaBraM & random & frozen probe & personal & 0.673 & 0.675 & 0.679 & 0.686 & 0.679 \\
-D1 & LaBraM & random & frozen probe & exchanged & - & 0.664$^{\dagger}$ & 0.666$^{\dagger}$ & 0.660 & 0.648 \\
-D1 & LaBraM & random & frozen probe & target-only & - & 0.613$^{\dagger}$ & 0.632$^{\dagger}$ & 0.654$^{\dagger}$ & 0.651 \\
-D1 & LaBraM & random & LoRA & personal & 0.664 & 0.659 & 0.663 & 0.670 & 0.665 \\
-D1 & LaBraM & random & LoRA & exchanged & - & 0.653$^{\dagger}$ & 0.659 & 0.661$^{\dagger}$ & 0.660 \\
-D1 & LaBraM & random & LoRA & target-only & - & 0.531$^{\dagger}$ & 0.541$^{\dagger}$ & 0.559$^{\dagger}$ & 0.589 \\
-D1 & CBraMod & random & frozen probe & personal & 0.636 & 0.660 & 0.664 & 0.660 & 0.650 \\
-D1 & CBraMod & random & frozen probe & exchanged & - & 0.635$^{\dagger}$ & 0.637$^{\dagger}$ & 0.639 & 0.628 \\
-D1 & CBraMod & random & frozen probe & target-only & - & 0.610$^{\dagger}$ & 0.620$^{\dagger}$ & 0.626$^{\dagger}$ & 0.621 \\
-D1 & CBraMod & random & LoRA & personal & 0.716 & 0.692 & 0.703 & 0.699 & 0.685 \\
-D1 & CBraMod & random & LoRA & exchanged & - & 0.653$^{\dagger}$ & 0.667 & 0.670$^{\dagger}$ & 0.649 \\
-D1 & CBraMod & random & LoRA & target-only & - & 0.587$^{\dagger}$ & 0.596$^{\dagger}$ & 0.614$^{\dagger}$ & 0.624 \\
-D1 & BIOT & random & frozen probe & personal & 0.706 & 0.692 & 0.708 & 0.713 & 0.720 \\
-D1 & BIOT & random & frozen probe & exchanged & - & 0.647$^{\dagger}$ & 0.652$^{\dagger}$ & 0.657 & 0.622 \\
-D1 & BIOT & random & frozen probe & target-only & - & 0.625$^{\dagger}$ & 0.664$^{\dagger}$ & 0.691$^{\dagger}$ & 0.706 \\
-D1 & BIOT & random & LoRA & personal & 0.706 & 0.713 & 0.719 & 0.721 & 0.725 \\
-D1 & BIOT & random & LoRA & exchanged & - & 0.676$^{\dagger}$ & 0.687 & 0.685$^{\dagger}$ & 0.660 \\
-D1 & BIOT & random & LoRA & target-only & - & 0.609$^{\dagger}$ & 0.620$^{\dagger}$ & 0.643$^{\dagger}$ & 0.675 \\
-D1 & REVE & random & frozen probe & personal & 0.604 & 0.614 & 0.614 & 0.616 & 0.619 \\
-D1 & REVE & random & frozen probe & exchanged & - & 0.607$^{\dagger}$ & 0.613$^{\dagger}$ & 0.616 & 0.615 \\
-D1 & REVE & random & frozen probe & target-only & - & 0.565$^{\dagger}$ & 0.563$^{\dagger}$ & 0.582$^{\dagger}$ & 0.591 \\
-D1 & REVE & random & LoRA & personal & 0.670 & 0.670 & 0.677 & 0.677 & 0.674 \\
-D1 & REVE & random & LoRA & exchanged & - & 0.662$^{\dagger}$ & 0.667 & 0.674$^{\dagger}$ & 0.668 \\
-D1 & REVE & random & LoRA & target-only & - & 0.546$^{\dagger}$ & 0.546$^{\dagger}$ & 0.552$^{\dagger}$ & 0.569 \\
+D1 & LaBraM & randomly initialized & frozen probe & personal & 0.673 & 0.675 & 0.679 & 0.686 & 0.679 \\
+D1 & LaBraM & randomly initialized & frozen probe & exchanged & - & 0.664$^{\dagger}$ & 0.666$^{\dagger}$ & 0.660 & 0.648 \\
+D1 & LaBraM & randomly initialized & frozen probe & target-only & - & 0.613$^{\dagger}$ & 0.632$^{\dagger}$ & 0.654$^{\dagger}$ & 0.651 \\
+D1 & LaBraM & randomly initialized & LoRA & personal & 0.664 & 0.659 & 0.663 & 0.670 & 0.665 \\
+D1 & LaBraM & randomly initialized & LoRA & exchanged & - & 0.653$^{\dagger}$ & 0.659 & 0.661$^{\dagger}$ & 0.660 \\
+D1 & LaBraM & randomly initialized & LoRA & target-only & - & 0.531$^{\dagger}$ & 0.541$^{\dagger}$ & 0.559$^{\dagger}$ & 0.589 \\
+D1 & CBraMod & randomly initialized & frozen probe & personal & 0.636 & 0.660 & 0.664 & 0.660 & 0.650 \\
+D1 & CBraMod & randomly initialized & frozen probe & exchanged & - & 0.635$^{\dagger}$ & 0.637$^{\dagger}$ & 0.639 & 0.628 \\
+D1 & CBraMod & randomly initialized & frozen probe & target-only & - & 0.610$^{\dagger}$ & 0.620$^{\dagger}$ & 0.626$^{\dagger}$ & 0.621 \\
+D1 & CBraMod & randomly initialized & LoRA & personal & 0.716 & 0.692 & 0.703 & 0.699 & 0.685 \\
+D1 & CBraMod & randomly initialized & LoRA & exchanged & - & 0.653$^{\dagger}$ & 0.667 & 0.670$^{\dagger}$ & 0.649 \\
+D1 & CBraMod & randomly initialized & LoRA & target-only & - & 0.587$^{\dagger}$ & 0.596$^{\dagger}$ & 0.614$^{\dagger}$ & 0.624 \\
+D1 & BIOT & randomly initialized & frozen probe & personal & 0.706 & 0.692 & 0.708 & 0.713 & 0.720 \\
+D1 & BIOT & randomly initialized & frozen probe & exchanged & - & 0.647$^{\dagger}$ & 0.652$^{\dagger}$ & 0.657 & 0.622 \\
+D1 & BIOT & randomly initialized & frozen probe & target-only & - & 0.625$^{\dagger}$ & 0.664$^{\dagger}$ & 0.691$^{\dagger}$ & 0.706 \\
+D1 & BIOT & randomly initialized & LoRA & personal & 0.706 & 0.713 & 0.719 & 0.721 & 0.725 \\
+D1 & BIOT & randomly initialized & LoRA & exchanged & - & 0.676$^{\dagger}$ & 0.687 & 0.685$^{\dagger}$ & 0.660 \\
+D1 & BIOT & randomly initialized & LoRA & target-only & - & 0.609$^{\dagger}$ & 0.620$^{\dagger}$ & 0.643$^{\dagger}$ & 0.675 \\
+D1 & REVE & randomly initialized & frozen probe & personal & 0.604 & 0.614 & 0.614 & 0.616 & 0.619 \\
+D1 & REVE & randomly initialized & frozen probe & exchanged & - & 0.607$^{\dagger}$ & 0.613$^{\dagger}$ & 0.616 & 0.615 \\
+D1 & REVE & randomly initialized & frozen probe & target-only & - & 0.565$^{\dagger}$ & 0.563$^{\dagger}$ & 0.582$^{\dagger}$ & 0.591 \\
+D1 & REVE & randomly initialized & LoRA & personal & 0.670 & 0.670 & 0.677 & 0.677 & 0.674 \\
+D1 & REVE & randomly initialized & LoRA & exchanged & - & 0.662$^{\dagger}$ & 0.667 & 0.674$^{\dagger}$ & 0.668 \\
+D1 & REVE & randomly initialized & LoRA & target-only & - & 0.546$^{\dagger}$ & 0.546$^{\dagger}$ & 0.552$^{\dagger}$ & 0.569 \\
 \end{longtable}
 \end{ThreePartTable}
 \endgroup

@@ -149,7 +149,7 @@ for r in d:
 
 d = data("supp_calibration_split2"); b = sect(PE + "P3_splitB_table.md", "#", "personal k=5"); assert len(d) == len(b) - 1
 for r, s in zip(d, b[1:]):
-    v = list(r.values()); same("supp_calibration_split2", v[:2] + ["random-init" if v[2] == "random" else v[2]] + v[3:], s, " ".join(s[:3]))
+    v = list(r.values()); same("supp_calibration_split2", v[:2] + ["random-init" if v[2] == "randomly initialized" else v[2]] + v[3:], s, " ".join(s[:3]))
 
 d = data("supp_input_variants"); b = sect(PRE, "## T6."); assert len(d) == len(b) - 1
 for r, s in zip(d, b[1:]): v = list(r.values()); note("supp_input_variants", v[0] == s[0] and canon(v[1]) == s[1] and v[2:] == s[2:], " ".join(s[:2]))
