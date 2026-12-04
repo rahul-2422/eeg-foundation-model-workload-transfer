@@ -1,108 +1,108 @@
-panel,cell,unit,subject,quantity,value,source
-a,C1,riem,sub03,auc,0.069112,classical_wA.pkl
-a,C1,riem,sub05,auc,0.625295,classical_wA.pkl
-a,C1,riem,sub07,auc,0.655093,classical_wA.pkl
-a,C1,riem,sub08,auc,0.210112,classical_wA.pkl
-a,C1,riem,sub09,auc,0.448487,classical_wA.pkl
-a,C1,riem,sub10,auc,0.058803,classical_wA.pkl
-a,C1,riem,sub11,auc,0.088854,classical_wA.pkl
-a,C1,riem,sub12,auc,0.310947,classical_wA.pkl
-a,C1,riem,sub13,auc,0.207829,classical_wA.pkl
-a,C1,riem,sub15,auc,0.126437,classical_wA.pkl
-a,C1,riem,sub16,auc,0.001026,classical_wA.pkl
-a,C1,riem,sub17,auc,0.387963,classical_wA.pkl
-a,C1,riem,sub18,auc,0.166476,classical_wA.pkl
-a,C1,riem,sub19,auc,0.679187,classical_wA.pkl
-a,C1,riem,sub20,auc,0.436643,classical_wA.pkl
-a,C1,riem,sub21,auc,0.519053,classical_wA.pkl
-a,C1,riem,sub24,auc,0.649452,classical_wA.pkl
-a,C1,riem,sub25,auc,0.965205,classical_wA.pkl
-a,C1,riem,sub26,auc,0.716587,classical_wA.pkl
-a,C1,riem,sub29,auc,0.551587,classical_wA.pkl
-a,C1,riem,sub31,auc,0.566217,classical_wA.pkl
-a,C1,riem,sub32,auc,0.958681,classical_wA.pkl
-a,C1,riem,sub34,auc,0.482960,classical_wA.pkl
-a,C1,riem,sub35,auc,0.989262,classical_wA.pkl
-a,C1,riem,sub37,auc,0.759077,classical_wA.pkl
-a,C1,riem,sub39,auc,0.418926,classical_wA.pkl
-a,C1,riem,sub40,auc,0.478438,classical_wA.pkl
-a,C1,riem,sub41,auc,0.072410,classical_wA.pkl
-a,C1,riem,sub42,auc,0.421758,classical_wA.pkl
-a,C1,riem,sub43,auc,0.182289,classical_wA.pkl
-a,C1,riem,sub44,auc,0.483019,classical_wA.pkl
-a,C1,riem,sub46,auc,0.435152,classical_wA.pkl
-a,C1,riem,sub47,auc,0.058780,classical_wA.pkl
-a,C1,riem,sub48,auc,0.023810,classical_wA.pkl
-a,C1,spectral,sub03,auc,0.850478,classical_wA.pkl
-a,C1,spectral,sub05,auc,0.857423,classical_wA.pkl
-a,C1,spectral,sub07,auc,0.863268,classical_wA.pkl
-a,C1,spectral,sub08,auc,0.827337,classical_wA.pkl
-a,C1,spectral,sub09,auc,0.881470,classical_wA.pkl
-a,C1,spectral,sub10,auc,0.412137,classical_wA.pkl
-a,C1,spectral,sub11,auc,0.750863,classical_wA.pkl
-a,C1,spectral,sub12,auc,0.888957,classical_wA.pkl
-a,C1,spectral,sub13,auc,0.853992,classical_wA.pkl
-a,C1,spectral,sub15,auc,0.533541,classical_wA.pkl
-a,C1,spectral,sub16,auc,0.654359,classical_wA.pkl
-a,C1,spectral,sub17,auc,0.834506,classical_wA.pkl
-a,C1,spectral,sub18,auc,0.764476,classical_wA.pkl
-a,C1,spectral,sub19,auc,0.942922,classical_wA.pkl
-a,C1,spectral,sub20,auc,0.960134,classical_wA.pkl
-a,C1,spectral,sub21,auc,0.929018,classical_wA.pkl
-a,C1,spectral,sub24,auc,0.898185,classical_wA.pkl
-a,C1,spectral,sub25,auc,0.831181,classical_wA.pkl
-a,C1,spectral,sub26,auc,0.789223,classical_wA.pkl
-a,C1,spectral,sub29,auc,0.806013,classical_wA.pkl
-a,C1,spectral,sub31,auc,0.517241,classical_wA.pkl
-a,C1,spectral,sub32,auc,0.635069,classical_wA.pkl
-a,C1,spectral,sub34,auc,0.847147,classical_wA.pkl
-a,C1,spectral,sub35,auc,0.690104,classical_wA.pkl
-a,C1,spectral,sub37,auc,0.958976,classical_wA.pkl
-a,C1,spectral,sub39,auc,0.782031,classical_wA.pkl
-a,C1,spectral,sub40,auc,0.800450,classical_wA.pkl
-a,C1,spectral,sub41,auc,0.911937,classical_wA.pkl
-a,C1,spectral,sub42,auc,0.815987,classical_wA.pkl
-a,C1,spectral,sub43,auc,0.917711,classical_wA.pkl
-a,C1,spectral,sub44,auc,0.724915,classical_wA.pkl
-a,C1,spectral,sub46,auc,0.892121,classical_wA.pkl
-a,C1,spectral,sub47,auc,0.594866,classical_wA.pkl
-a,C1,spectral,sub48,auc,0.937974,classical_wA.pkl
-c,C1,biot random-init frozen probe,,auc;bacc;gap,0.788;0.691;+0.097,SECONDARY_METRICS.md
-c,C1,classical spectral,,auc;bacc;gap,0.799;0.698;+0.101,SECONDARY_METRICS.md
-c,C1,EEGNet CORAL,,auc;bacc;gap,0.711;0.644;+0.067,SECONDARY_METRICS.md
-c,C1,EEGNet DANN,,auc;bacc;gap,0.726;0.665;+0.061,SECONDARY_METRICS.md
-c,C1,labram pretrained lora fine-tuned (F5),,auc;bacc;gap,0.730;0.665;+0.065,SECONDARY_METRICS.md
-c,C1,labram pretrained full fine-tuned (F5),,auc;bacc;gap,0.725;0.651;+0.073,SECONDARY_METRICS.md
-c,C1,labram random-init full fine-tuned (F5),,auc;bacc;gap,0.702;0.611;+0.091,SECONDARY_METRICS.md
-c,C1,cbramod pretrained lora fine-tuned (F5),,auc;bacc;gap,0.756;0.627;+0.129,SECONDARY_METRICS.md
-c,C1,cbramod pretrained full fine-tuned (F5),,auc;bacc;gap,0.757;0.657;+0.100,SECONDARY_METRICS.md
-c,C1,biot random-init lora fine-tuned (F5),,auc;bacc;gap,0.809;0.625;+0.184,SECONDARY_METRICS.md
-c,C1,biot random-init full fine-tuned (F5),,auc;bacc;gap,0.785;0.633;+0.152,SECONDARY_METRICS.md
-c,C1,reve pretrained lora fine-tuned (F5),,auc;bacc;gap,0.770;0.667;+0.103,SECONDARY_METRICS.md
-c,C1,reve pretrained full fine-tuned (F5),,auc;bacc;gap,0.784;0.675;+0.109,SECONDARY_METRICS.md
-c,C2,reve pretrained frozen probe,,auc;bacc;gap,0.734;0.637;+0.096,SECONDARY_METRICS.md
-c,C2,EEGNet ERM,,auc;bacc;gap,0.732;0.632;+0.101,SECONDARY_METRICS.md
-c,C2,EEGNet CORAL,,auc;bacc;gap,0.717;0.632;+0.084,SECONDARY_METRICS.md
-c,C2,EEGNet DANN,,auc;bacc;gap,0.724;0.635;+0.089,SECONDARY_METRICS.md
-c,C2,labram pretrained lora fine-tuned (F5),,auc;bacc;gap,0.708;0.637;+0.072,SECONDARY_METRICS.md
-c,C2,labram pretrained full fine-tuned (F5),,auc;bacc;gap,0.707;0.631;+0.076,SECONDARY_METRICS.md
-c,C2,cbramod pretrained lora fine-tuned (F5),,auc;bacc;gap,0.725;0.602;+0.123,SECONDARY_METRICS.md
-c,C2,cbramod pretrained full fine-tuned (F5),,auc;bacc;gap,0.752;0.582;+0.169,SECONDARY_METRICS.md
-c,C2,reve pretrained lora fine-tuned (F5),,auc;bacc;gap,0.744;0.648;+0.097,SECONDARY_METRICS.md
-c,C2,reve pretrained full fine-tuned (F5),,auc;bacc;gap,0.740;0.659;+0.081,SECONDARY_METRICS.md
-b,C1,labram pretrained frozen probe,,diff;mde;ci_lower;ci_upper,+0.018;0.041;-0.011;+0.047,CI_tables.md S-A units
-b,C1,cbramod pretrained frozen probe,,diff;mde;ci_lower;ci_upper,+0.011;0.033;-0.012;+0.034,CI_tables.md S-A units
-b,C1,biot pretrained frozen probe,,diff;mde;ci_lower;ci_upper,-0.002;0.052;-0.039;+0.034,CI_tables.md S-A units
-b,C1,reve pretrained frozen probe,,diff;mde;ci_lower;ci_upper,-0.052;0.093;-0.118;+0.013,CI_tables.md S-A units
-b,C1,classical spectral,,diff;mde;ci_lower;ci_upper,-0.072;0.061;-0.115;-0.029,CI_tables.md S-A units
-b,C1,classical riem,,diff;mde;ci_lower;ci_upper,+0.072;0.100;+0.002;+0.143,CI_tables.md S-A units
-b,C1,classical csp,,diff;mde;ci_lower;ci_upper,-0.124;0.096;-0.192;-0.056,CI_tables.md S-A units
-b,C1,EEGNet ERM,,diff;mde;ci_lower;ci_upper,-0.021;0.096;-0.089;+0.046,CI_tables.md S-A units
-b,C2,labram pretrained frozen probe,,diff;mde;ci_lower;ci_upper,+0.025;0.044;-0.006;+0.056,CI_tables.md S-A units
-b,C2,cbramod pretrained frozen probe,,diff;mde;ci_lower;ci_upper,+0.016;0.032;-0.007;+0.038,CI_tables.md S-A units
-b,C2,biot pretrained frozen probe,,diff;mde;ci_lower;ci_upper,-0.001;0.065;-0.047;+0.044,CI_tables.md S-A units
-b,C2,reve pretrained frozen probe,,diff;mde;ci_lower;ci_upper,-0.023;0.033;-0.046;+0.001,CI_tables.md S-A units
-b,C2,classical spectral,,diff;mde;ci_lower;ci_upper,-0.022;0.047;-0.055;+0.011,CI_tables.md S-A units
-b,C2,classical riem,,diff;mde;ci_lower;ci_upper,+0.005;0.083;-0.054;+0.064,CI_tables.md S-A units
-b,C2,classical csp,,diff;mde;ci_lower;ci_upper,+0.067;0.079;+0.012;+0.122,CI_tables.md S-A units
-b,C2,EEGNet ERM,,diff;mde;ci_lower;ci_upper,-0.008;0.032;-0.031;+0.014,CI_tables.md S-A units
+panel,cell,unit,subject,quantity,value,flag,source
+a,C1,riem,sub03,auc,0.069112,,classical_wA.pkl
+a,C1,riem,sub05,auc,0.625295,,classical_wA.pkl
+a,C1,riem,sub07,auc,0.655093,,classical_wA.pkl
+a,C1,riem,sub08,auc,0.210112,,classical_wA.pkl
+a,C1,riem,sub09,auc,0.448487,,classical_wA.pkl
+a,C1,riem,sub10,auc,0.058803,,classical_wA.pkl
+a,C1,riem,sub11,auc,0.088854,,classical_wA.pkl
+a,C1,riem,sub12,auc,0.310947,,classical_wA.pkl
+a,C1,riem,sub13,auc,0.207829,,classical_wA.pkl
+a,C1,riem,sub15,auc,0.126437,,classical_wA.pkl
+a,C1,riem,sub16,auc,0.001026,,classical_wA.pkl
+a,C1,riem,sub17,auc,0.387963,,classical_wA.pkl
+a,C1,riem,sub18,auc,0.166476,,classical_wA.pkl
+a,C1,riem,sub19,auc,0.679187,,classical_wA.pkl
+a,C1,riem,sub20,auc,0.436643,,classical_wA.pkl
+a,C1,riem,sub21,auc,0.519053,,classical_wA.pkl
+a,C1,riem,sub24,auc,0.649452,,classical_wA.pkl
+a,C1,riem,sub25,auc,0.965205,,classical_wA.pkl
+a,C1,riem,sub26,auc,0.716587,,classical_wA.pkl
+a,C1,riem,sub29,auc,0.551587,,classical_wA.pkl
+a,C1,riem,sub31,auc,0.566217,,classical_wA.pkl
+a,C1,riem,sub32,auc,0.958681,,classical_wA.pkl
+a,C1,riem,sub34,auc,0.482960,,classical_wA.pkl
+a,C1,riem,sub35,auc,0.989262,,classical_wA.pkl
+a,C1,riem,sub37,auc,0.759077,,classical_wA.pkl
+a,C1,riem,sub39,auc,0.418926,,classical_wA.pkl
+a,C1,riem,sub40,auc,0.478438,,classical_wA.pkl
+a,C1,riem,sub41,auc,0.072410,,classical_wA.pkl
+a,C1,riem,sub42,auc,0.421758,,classical_wA.pkl
+a,C1,riem,sub43,auc,0.182289,,classical_wA.pkl
+a,C1,riem,sub44,auc,0.483019,,classical_wA.pkl
+a,C1,riem,sub46,auc,0.435152,,classical_wA.pkl
+a,C1,riem,sub47,auc,0.058780,,classical_wA.pkl
+a,C1,riem,sub48,auc,0.023810,,classical_wA.pkl
+a,C1,spectral,sub03,auc,0.850478,,classical_wA.pkl
+a,C1,spectral,sub05,auc,0.857423,,classical_wA.pkl
+a,C1,spectral,sub07,auc,0.863268,,classical_wA.pkl
+a,C1,spectral,sub08,auc,0.827337,,classical_wA.pkl
+a,C1,spectral,sub09,auc,0.881470,,classical_wA.pkl
+a,C1,spectral,sub10,auc,0.412137,,classical_wA.pkl
+a,C1,spectral,sub11,auc,0.750863,,classical_wA.pkl
+a,C1,spectral,sub12,auc,0.888957,,classical_wA.pkl
+a,C1,spectral,sub13,auc,0.853992,,classical_wA.pkl
+a,C1,spectral,sub15,auc,0.533541,,classical_wA.pkl
+a,C1,spectral,sub16,auc,0.654359,,classical_wA.pkl
+a,C1,spectral,sub17,auc,0.834506,,classical_wA.pkl
+a,C1,spectral,sub18,auc,0.764476,,classical_wA.pkl
+a,C1,spectral,sub19,auc,0.942922,,classical_wA.pkl
+a,C1,spectral,sub20,auc,0.960134,,classical_wA.pkl
+a,C1,spectral,sub21,auc,0.929018,,classical_wA.pkl
+a,C1,spectral,sub24,auc,0.898185,,classical_wA.pkl
+a,C1,spectral,sub25,auc,0.831181,,classical_wA.pkl
+a,C1,spectral,sub26,auc,0.789223,,classical_wA.pkl
+a,C1,spectral,sub29,auc,0.806013,,classical_wA.pkl
+a,C1,spectral,sub31,auc,0.517241,,classical_wA.pkl
+a,C1,spectral,sub32,auc,0.635069,,classical_wA.pkl
+a,C1,spectral,sub34,auc,0.847147,,classical_wA.pkl
+a,C1,spectral,sub35,auc,0.690104,,classical_wA.pkl
+a,C1,spectral,sub37,auc,0.958976,,classical_wA.pkl
+a,C1,spectral,sub39,auc,0.782031,,classical_wA.pkl
+a,C1,spectral,sub40,auc,0.800450,,classical_wA.pkl
+a,C1,spectral,sub41,auc,0.911937,,classical_wA.pkl
+a,C1,spectral,sub42,auc,0.815987,,classical_wA.pkl
+a,C1,spectral,sub43,auc,0.917711,,classical_wA.pkl
+a,C1,spectral,sub44,auc,0.724915,,classical_wA.pkl
+a,C1,spectral,sub46,auc,0.892121,,classical_wA.pkl
+a,C1,spectral,sub47,auc,0.594866,,classical_wA.pkl
+a,C1,spectral,sub48,auc,0.937974,,classical_wA.pkl
+b,C1,biot random-init frozen probe,,auc;bacc;gap,0.788;0.691;+0.097,,SECONDARY_METRICS.md
+b,C1,classical spectral,,auc;bacc;gap,0.799;0.698;+0.101,,SECONDARY_METRICS.md
+b,C1,EEGNet CORAL,,auc;bacc;gap,0.711;0.644;+0.067,,SECONDARY_METRICS.md
+b,C1,EEGNet DANN,,auc;bacc;gap,0.726;0.665;+0.061,,SECONDARY_METRICS.md
+b,C1,labram pretrained lora fine-tuned (F5),,auc;bacc;gap,0.730;0.665;+0.065,,SECONDARY_METRICS.md
+b,C1,labram pretrained full fine-tuned (F5),,auc;bacc;gap,0.725;0.651;+0.073,,SECONDARY_METRICS.md
+b,C1,labram random-init full fine-tuned (F5),,auc;bacc;gap,0.702;0.611;+0.091,,SECONDARY_METRICS.md
+b,C1,cbramod pretrained lora fine-tuned (F5),,auc;bacc;gap,0.756;0.627;+0.129,,SECONDARY_METRICS.md
+b,C1,cbramod pretrained full fine-tuned (F5),,auc;bacc;gap,0.757;0.657;+0.100,,SECONDARY_METRICS.md
+b,C1,biot random-init lora fine-tuned (F5),,auc;bacc;gap,0.809;0.625;+0.184,,SECONDARY_METRICS.md
+b,C1,biot random-init full fine-tuned (F5),,auc;bacc;gap,0.785;0.633;+0.152,,SECONDARY_METRICS.md
+b,C1,reve pretrained lora fine-tuned (F5),,auc;bacc;gap,0.770;0.667;+0.103,,SECONDARY_METRICS.md
+b,C1,reve pretrained full fine-tuned (F5),,auc;bacc;gap,0.784;0.675;+0.109,,SECONDARY_METRICS.md
+b,C2,reve pretrained frozen probe,,auc;bacc;gap,0.734;0.637;+0.096,,SECONDARY_METRICS.md
+b,C2,EEGNet ERM,,auc;bacc;gap,0.732;0.632;+0.101,,SECONDARY_METRICS.md
+b,C2,EEGNet CORAL,,auc;bacc;gap,0.717;0.632;+0.084,,SECONDARY_METRICS.md
+b,C2,EEGNet DANN,,auc;bacc;gap,0.724;0.635;+0.089,,SECONDARY_METRICS.md
+b,C2,labram pretrained lora fine-tuned (F5),,auc;bacc;gap,0.708;0.637;+0.072,,SECONDARY_METRICS.md
+b,C2,labram pretrained full fine-tuned (F5),,auc;bacc;gap,0.707;0.631;+0.076,,SECONDARY_METRICS.md
+b,C2,cbramod pretrained lora fine-tuned (F5),,auc;bacc;gap,0.725;0.602;+0.123,,SECONDARY_METRICS.md
+b,C2,cbramod pretrained full fine-tuned (F5),,auc;bacc;gap,0.752;0.582;+0.169,,SECONDARY_METRICS.md
+b,C2,reve pretrained lora fine-tuned (F5),,auc;bacc;gap,0.744;0.648;+0.097,,SECONDARY_METRICS.md
+b,C2,reve pretrained full fine-tuned (F5),,auc;bacc;gap,0.740;0.659;+0.081,,SECONDARY_METRICS.md
+c,C1,labram pretrained frozen probe,,diff;mde;ci_lower;ci_upper,+0.018;0.041;-0.011;+0.047,,CI_tables.md S-A units
+c,C1,cbramod pretrained frozen probe,,diff;mde;ci_lower;ci_upper,+0.011;0.033;-0.012;+0.034,,CI_tables.md S-A units
+c,C1,biot pretrained frozen probe,,diff;mde;ci_lower;ci_upper,-0.002;0.052;-0.039;+0.034,,CI_tables.md S-A units
+c,C1,reve pretrained frozen probe,,diff;mde;ci_lower;ci_upper,-0.052;0.093;-0.118;+0.013,,CI_tables.md S-A units
+c,C1,classical spectral,,diff;mde;ci_lower;ci_upper,-0.072;0.061;-0.115;-0.029,marginal,CI_tables.md S-A units
+c,C1,classical riem,,diff;mde;ci_lower;ci_upper,+0.072;0.100;+0.002;+0.143,,CI_tables.md S-A units
+c,C1,classical csp,,diff;mde;ci_lower;ci_upper,-0.124;0.096;-0.192;-0.056,,CI_tables.md S-A units
+c,C1,EEGNet ERM,,diff;mde;ci_lower;ci_upper,-0.021;0.096;-0.089;+0.046,,CI_tables.md S-A units
+c,C2,labram pretrained frozen probe,,diff;mde;ci_lower;ci_upper,+0.025;0.044;-0.006;+0.056,,CI_tables.md S-A units
+c,C2,cbramod pretrained frozen probe,,diff;mde;ci_lower;ci_upper,+0.016;0.032;-0.007;+0.038,,CI_tables.md S-A units
+c,C2,biot pretrained frozen probe,,diff;mde;ci_lower;ci_upper,-0.001;0.065;-0.047;+0.044,,CI_tables.md S-A units
+c,C2,reve pretrained frozen probe,,diff;mde;ci_lower;ci_upper,-0.023;0.033;-0.046;+0.001,,CI_tables.md S-A units
+c,C2,classical spectral,,diff;mde;ci_lower;ci_upper,-0.022;0.047;-0.055;+0.011,,CI_tables.md S-A units
+c,C2,classical riem,,diff;mde;ci_lower;ci_upper,+0.005;0.083;-0.054;+0.064,,CI_tables.md S-A units
+c,C2,classical csp,,diff;mde;ci_lower;ci_upper,+0.067;0.079;+0.012;+0.122,,CI_tables.md S-A units
+c,C2,EEGNet ERM,,diff;mde;ci_lower;ci_upper,-0.008;0.032;-0.031;+0.014,,CI_tables.md S-A units

@@ -1,7 +1,7 @@
 # Checks every value in results/figures/data/*.csv against the source tables at the tag results-v1.2, at the precision shown there, plus the anchors of the finalized text.
 # Values that no table prints (per-subject AUCs; some calibration points) are recomputed from the stored pickles by a second code path and counted separately.
 # Parser and recomputation are written independently of results_figures.py. Exit code 1 on any mismatch or failed anchor.
-import csv, glob, os, pickle, statistics, subprocess, sys
+import csv, os, pickle, statistics, subprocess, sys, time
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); FIG = os.path.join(ROOT, "results", "figures"); TAG = "results-v1.2"; PE = "reports/phaseE/"
@@ -55,6 +55,9 @@ def same(value, shown):
 skipped = 0
 for fig in ("fig1_study_design", "figS2_progression"):
     for r in data(fig):
+        if r["source"] == "git tag results-v1":                   # no results file states this date: it is read from the tag object, in UTC
+            stamp, subject = git("for-each-ref", "refs/tags/results-v1", "--format=%(creatordate:unix)%09%(contents:subject)").decode().strip().split("\t")
+            note(fig, time.strftime("%Y-%m-%d", time.gmtime(int(stamp))) == r["value"] and r["quote"] == subject, f"{r['item']}: tag date or subject differs"); continue
         lines = text(r["source"]).splitlines(); hit = [i for i, l in enumerate(lines) if r["quote"] in l]
         ok = bool(hit)
         if ok and fig == "figS2_progression" and r["value"]:
@@ -72,7 +75,8 @@ cit = {s: {(r["cell"], r["model"], r["mode"]): r for r in find(ci, f"## {s} (") 
 t12 = {(r["cell"], r["model"], r["mode"]): r for r in find(PE + "E3_tables.md", "## T12.")}
 t10 = {(r["cell"], r["model"]): r for r in find(PE + "E3_tables.md", "## T10.")}
 f2 = data("fig2_forest")
-for r in f2:
+assert data("fig2_forest_paired") == f2 or sorted(map(str, data("fig2_forest_paired"))) == sorted(map(str, f2)), "the two forest layouts plot different values"
+for fig_, r in [(n, r) for n in ("fig2_forest", "fig2_forest_paired") for r in data(n)]:
     a = r["panel"] == "a"; key = (r["cell"], r["model"], r["mode"])
     if r["status"] == "registered":
         label = f"{r['cell']}: {r['model']} " + ("- EEGNet ERM" if a else "pretrained - random-init")
@@ -85,7 +89,7 @@ for r in f2:
             row = list(t10[key[:2]].values()); i = {"frozen": 2, "lora": 4, "full": 6}[r["mode"]]; d, m = row[i].split()[0], None
             line = next(l for l in text(PE + "E3_tables.md").split("## T10.")[1].splitlines() if l.startswith(f"| {r['cell']} | {r['model']} |")); m = line.strip("|").split("|")[i + 1].strip()
     ok = same(r["diff"], d) and same(r["mde"], m) and all(same(r[k], c[v]) for k, v in (("diff", "mean diff (A - B)"), ("mde", "MDE"), ("ci_lower", "95% CI lower"), ("ci_upper", "95% CI upper")))
-    note("fig2_forest", ok, f"{r['panel']} {key}")
+    note(fig_, ok, f"{r['panel']} {key}")
 assert len(f2) == 96 and sum(r["status"] == "registered" for r in f2) == 48
 
 # ---------------------------------------------------------------- figure 3 and its random-init version
@@ -107,6 +111,20 @@ for fig in ("fig3_calibration", "figS3_calibration_random_init"):
                 subs = {x[4] for x in f6 if x[:3] == key}; v = np.nanmean([sum(f6[(*key, s, h)][field][k] for s in range(5)) / 5 for h in subs])
             note(fig, abs(v - float(r["mean_auc"])) < 1e-6, f"{key} {r['protocol']} {r['series']} k={k}", table=False)
 
+# ---------------------------------------------------------------- calibration means table: exactly the plotted points of both calibration figures
+cm = list(csv.DictReader(open(os.path.join(ROOT, "results", "tables", "calibration_means.csv"))))
+names = {"labram": "LaBraM", "cbramod": "CBraMod", "biot": "BIOT", "reve": "REVE"}
+plotted = {(r["cell"], names[r["model"]], "pretrained" if r["init"] == "pre" else "randomly initialized", r["protocol"], r["series"], r["k"]): r["mean_auc"]
+           for n in ("fig3_calibration", "figS3_calibration_random_init") for r in data(n)}
+assert len(cm) == len(plotted) == 624
+for r in cm:
+    key = (r["cell"], r["model"], r["initialization"], r["mode"], r["adapter"], r["k"]); frozen = r["mode"] == "frozen probe"; k = int(r["k"])
+    model = next(m for m, n in names.items() if n == r["model"]); tkey = (r["cell"], model, "pre" if r["initialization"] == "pretrained" else "rand")
+    t = (t4 if frozen else t11)[tkey]; col = "k=0" if (not frozen and k == 0) else f"{r['adapter']} k={k}"
+    ok = plotted.get(key) == r["mean_auc"] and r["table_value"] == t.get(col, "") and (same(r["mean_auc"], t[col]) and r["source"].endswith("T4" if frozen else "T11") if col in t else r["source"].endswith(".pkl"))
+    if col not in t: ok = ok and any(x[:2] == tkey[:2] for x in pkl(r["source"].split("/")[-1])) if not frozen else ok
+    note("calibration_means.csv", ok, f"{key}", table=col in t)
+
 # ---------------------------------------------------------------- figure 4
 f4 = data("fig4_fragility"); cl = pkl("classical_wA.pkl"); pa = [r for r in f4 if r["panel"] == "a"]
 for r in pa:
@@ -117,16 +135,18 @@ means = {u: np.mean([float(r["value"]) for r in pa if r["unit"] == u]) for u in 
 for u, v in means.items(): note("fig4_fragility", same(v, t0[f"classical: {u}"]["C1"]), f"a mean {u} {v}")
 units = {(r["cell"], r["unit"]): r for r in find(PE + "SENSITIVITY_tables.md", "## S-A. Sensitivity", "sensitivity AUC")}
 ciu = {(r["cell"], r["unit"]): r for r in find(ci, "## S-A units (")}
-pb = [r for r in f4 if r["panel"] == "b"]; assert len(pb) == 16
+pb = [r for r in f4 if r["panel"] == "c"]; assert len(pb) == 16
+fam = {r["comparison"]: r for r in find(PE + "SENSITIVITY_tables.md", "### S-A (sensitivity family")}
 for r in pb:
     d, m, lo, hi = r["value"].split(";"); key = (r["cell"], r["unit"]); s, c = units[key], ciu[key]
-    note("fig4_fragility", same(d, s["diff (sens - primary)"]) and same(m, s["MDE"]) and same(lo, c["95% CI lower"]) and same(hi, c["95% CI upper"]), f"b {key}")
+    marg = fam[f"{key[0]}: {key[1]}"]["reading"] != "indistinguishable" and abs(float(d)) < 1.25 * float(m)
+    note("fig4_fragility", same(d, s["diff (sens - primary)"]) and same(m, s["MDE"]) and same(lo, c["95% CI lower"]) and same(hi, c["95% CI upper"]) and (r["flag"] == "marginal") == marg, f"c {key}")
 sec = {(c, r["unit"]): r for c in ("C1", "C2") for r in find(PE + "SECONDARY_METRICS.md", f"## {c}:")}
-pc = [r for r in f4 if r["panel"] == "c"]
+pc = [r for r in f4 if r["panel"] == "b"]
 for r in pc:
     s = sec[(r["cell"], r["unit"])]; a, b, g = r["value"].split(";")
-    note("fig4_fragility", same(a, s["mean AUC"]) and same(b, s["mean balanced accuracy"]) and same(g, s["AUC - bacc gap"]), f"c {r['cell']} {r['unit']}")
-note("fig4_fragility", {(r["cell"], r["unit"]) for r in pc} == {k for k, s in sec.items() if float(s["mean AUC"]) >= 0.70}, "c unit set is not exactly the units with AUC >= 0.70")
+    note("fig4_fragility", same(a, s["mean AUC"]) and same(b, s["mean balanced accuracy"]) and same(g, s["AUC - bacc gap"]), f"b {r['cell']} {r['unit']}")
+note("fig4_fragility", {(r["cell"], r["unit"]) for r in pc} == {k for k, s in sec.items() if float(s["mean AUC"]) >= 0.70}, "b unit set is not exactly the units with AUC >= 0.70")
 
 # ---------------------------------------------------------------- negative controls
 s1 = data("figS1_negative_controls")
@@ -159,6 +179,7 @@ anchor("frozen C2 LaBraM k=0, personal 50, exchanged 50", (pt("frozen probe", "l
 anchor("frozen C2 REVE k=50 target-only, personal", (pt("frozen probe", "reve", "target-only", 50), pt("frozen probe", "reve", "personal", 50)), ("0.808", "0.817"))
 anchor("LoRA C2 BIOT k=50 target-only, personal", (pt("LoRA", "biot", "target-only", 50), pt("LoRA", "biot", "personal", 50)), ("0.722", "0.722"))
 anchor("LoRA C2 REVE k=50 target-only, personal", (pt("LoRA", "reve", "target-only", 50), pt("LoRA", "reve", "personal", 50)), ("0.792", "0.790"))
+anchor("marginal readings in the matched-cleaning panel (cell, unit, diff, MDE)", [(r["cell"], r["unit"], *r["value"].split(";")[:2]) for r in pb if r["flag"] == "marginal"], [("C1", "classical spectral", "-0.072", "0.061")])
 r = one(pc, cell="C1", unit="biot random-init lora fine-tuned (F5)"); anchor("random-init BIOT LoRA C1 (AUC, bacc)", tuple(r["value"].split(";")[:2]), ("0.809", "0.625"))
 gaps = [float(r["value"].split(";")[2]) for r in pc]
 anchor("AUC >= 0.70 units: n, min, max, median gap", (len(gaps), f3(min(gaps)), f3(max(gaps)), f3(statistics.median(gaps))), (23, "0.061", "0.184", "0.097"))
@@ -166,9 +187,10 @@ anchor("negative-control units", sum(r["control_set"] == "registered" for r in s
 anchor("crossings", sorted((r["cell"], r["unit"], f3(r["mean_control_auc"])) for r in s1 if r["crossing"] == "yes"), [("D2", "cls:csp", "0.469"), ("D2", "cls:spectral", "0.467")])
 
 # ---------------------------------------------------------------- files, captions, read-only check
-bad_files = [f"{n}.{e}" for n in results for e in ("pdf", "png") if not os.path.exists(os.path.join(FIG, f"{n}.{e}"))]
+bad_files = [f"{n}.{e}" for n in results if not n.endswith(".csv") for e in ("pdf", "png") if not os.path.exists(os.path.join(FIG, f"{n}.{e}"))]
 caps = open(os.path.join(FIG, "CAPTIONS.md")).read() if os.path.exists(os.path.join(FIG, "CAPTIONS.md")) else None
 dashes = None if caps is None else sum(caps.count(c) for c in "–—")
+terms = [t for t in ("fine tuned", "fine tuning", "target only", "random weights", "random-init") if caps and t in caps.lower()]
 
 print("| figure | rows checked against a table | rows checked against stored pickles only | mismatches |\n|---|---|---|---|")
 for n, (a, b, m) in results.items(): print(f"| {n} | {a} | {b} | {len(m)} |")
@@ -176,5 +198,5 @@ for n, (a, b, m) in results.items():
     for x in m: print("MISMATCH", n, x)
 print("\nanchors:")
 for n, got, want, ok in anchors: print(f"  {'ok  ' if ok else 'FAIL'} {n}: {got}" + ("" if ok else f" (expected {want})"))
-print("\nmissing files:", bad_files or "none", "| en/em dashes in captions:", dashes)
-sys.exit(1 if bad_files or dashes or any(m for *_, m in results.values()) or not all(a[3] for a in anchors) else 0)
+print("\nmissing files:", bad_files or "none", "| en/em dashes in captions:", dashes, "| non-paper terms in captions:", terms or "none")
+sys.exit(1 if bad_files or dashes or terms or any(m for *_, m in results.values()) or not all(a[3] for a in anchors) else 0)

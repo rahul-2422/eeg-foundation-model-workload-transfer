@@ -19,3 +19,11 @@ random-init twins,each foundation model,reports/phaseE/PHASE_E_prereg.md,"**Rand
 fine-tuning modes,"LoRA, full",reports/phaseE/PHASE_E_prereg.md,"FM LoRA (rank 4, alpha 8) and full fine-tuning"
 comparators,"spectral, Riemannian, CSP, EEGNet",reports/phaseE/PHASE_E_prereg.md,"Spectral view (70-d relative log band-power, RBF-SVM)"
 reading rule,|difference| >= MDE and BH q < 0.05,reports/phase5/RESULTS_MASTER.md,'A > B' / 'A < B' needs both
+outside registered families,read by the MDE alone,reports/phaseE/E3_tables.md,'indistinguishable' where |diff| < MDE; no p-values; outside the registered families
+primary label,extreme label (rest vs demanding),reports/phaseE/PHASE_E_prereg.md,"harmonized ""extreme"" (rest vs demanding)"
+no target data,every cell (cross-dataset),reports/phaseE/PHASE_E_prereg.md,"**P2 cross-dataset, source only, A0**"
+no target data,every cell (within-dataset),reports/phaseE/PHASE_E_prereg.md,"**P1 within-dataset LOSO, A0.** Cells C3, C4, D1, D2."
+unlabeled target data cells,"C1, C2",reports/phaseE/PHASE_E_prereg.md,"**F3** (A1, cells C1 and C2)"
+labeled epoch cells,"C2, C3, D1",reports/phaseE/PHASE_E_prereg.md,"**P3 for frozen probes (E2, family F4)** on the COG-BCI targets C2, C3, D1"
+fine-tuning cells,"C1, C2, C3",reports/phaseE/PHASE_E_prereg.md,"**F5** (fine-tuned vs frozen, A0, only if E3 runs; cells C1, C2, C3)"
+LoRA calibration cells,"C2, C3, D1",reports/phaseE/PHASE_E_prereg.md,"**F6** (A2, fine-tuned label efficiency, only if E3 runs; cells C2, C3, D1)"

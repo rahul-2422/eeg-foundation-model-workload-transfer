@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 data/
 /data
+# plotted values and result tables are tracked (the data/ rule above would hide them)
+!results/figures/data/
+!results/tables/
 checkpoints/
 results/*.png
 results/*.csv
