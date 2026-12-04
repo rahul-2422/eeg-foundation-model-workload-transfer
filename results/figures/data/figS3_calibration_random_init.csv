@@ -1,0 +1,313 @@
+init,protocol,cell,model,series,k,mean_auc,source
+rand,frozen probe,C2,labram,personal,0,0.684546,p3_wB.pkl
+rand,frozen probe,C2,labram,personal,5,0.674162,p3_wB.pkl
+rand,frozen probe,C2,labram,personal,10,0.675184,p3_wB.pkl
+rand,frozen probe,C2,labram,personal,20,0.683653,p3_wB.pkl
+rand,frozen probe,C2,labram,personal,50,0.663986,p3_wB.pkl
+rand,frozen probe,C2,labram,exchanged,5,0.669594,p3_wB.pkl
+rand,frozen probe,C2,labram,exchanged,10,0.670937,p3_wB.pkl
+rand,frozen probe,C2,labram,exchanged,20,0.662292,p3_wB.pkl
+rand,frozen probe,C2,labram,exchanged,50,0.639822,p3_wB.pkl
+rand,frozen probe,C2,labram,target-only,5,0.604562,p3_wB.pkl
+rand,frozen probe,C2,labram,target-only,10,0.626317,p3_wB.pkl
+rand,frozen probe,C2,labram,target-only,20,0.649597,p3_wB.pkl
+rand,frozen probe,C2,labram,target-only,50,0.638775,p3_wB.pkl
+rand,LoRA,C2,labram,personal,0,0.680038,e3_f6_w*.pkl
+rand,LoRA,C2,labram,personal,5,0.677549,e3_f6_w*.pkl
+rand,LoRA,C2,labram,personal,10,0.677849,e3_f6_w*.pkl
+rand,LoRA,C2,labram,personal,20,0.684193,e3_f6_w*.pkl
+rand,LoRA,C2,labram,personal,50,0.679851,e3_f6_w*.pkl
+rand,LoRA,C2,labram,exchanged,5,0.669839,e3_f6_w*.pkl
+rand,LoRA,C2,labram,exchanged,10,0.672408,e3_f6_w*.pkl
+rand,LoRA,C2,labram,exchanged,20,0.676588,e3_f6_w*.pkl
+rand,LoRA,C2,labram,exchanged,50,0.672982,e3_f6_w*.pkl
+rand,LoRA,C2,labram,target-only,5,0.548582,e3_f6_w*.pkl
+rand,LoRA,C2,labram,target-only,10,0.561582,e3_f6_w*.pkl
+rand,LoRA,C2,labram,target-only,20,0.582330,e3_f6_w*.pkl
+rand,LoRA,C2,labram,target-only,50,0.618183,e3_f6_w*.pkl
+rand,frozen probe,C2,cbramod,personal,0,0.622104,p3_wB.pkl
+rand,frozen probe,C2,cbramod,personal,5,0.642410,p3_wB.pkl
+rand,frozen probe,C2,cbramod,personal,10,0.644726,p3_wB.pkl
+rand,frozen probe,C2,cbramod,personal,20,0.640443,p3_wB.pkl
+rand,frozen probe,C2,cbramod,personal,50,0.632074,p3_wB.pkl
+rand,frozen probe,C2,cbramod,exchanged,5,0.620777,p3_wB.pkl
+rand,frozen probe,C2,cbramod,exchanged,10,0.623230,p3_wB.pkl
+rand,frozen probe,C2,cbramod,exchanged,20,0.622659,p3_wB.pkl
+rand,frozen probe,C2,cbramod,exchanged,50,0.606990,p3_wB.pkl
+rand,frozen probe,C2,cbramod,target-only,5,0.610617,p3_wB.pkl
+rand,frozen probe,C2,cbramod,target-only,10,0.620257,p3_wB.pkl
+rand,frozen probe,C2,cbramod,target-only,20,0.625904,p3_wB.pkl
+rand,frozen probe,C2,cbramod,target-only,50,0.620008,p3_wB.pkl
+rand,LoRA,C2,cbramod,personal,0,0.633315,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,personal,5,0.641223,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,personal,10,0.656608,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,personal,20,0.662684,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,personal,50,0.663205,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,exchanged,5,0.613131,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,exchanged,10,0.632851,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,exchanged,20,0.638725,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,exchanged,50,0.623330,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,target-only,5,0.593908,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,target-only,10,0.603638,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,target-only,20,0.616513,e3_f6_w*.pkl
+rand,LoRA,C2,cbramod,target-only,50,0.628169,e3_f6_w*.pkl
+rand,frozen probe,C2,biot,personal,0,0.585356,p3_wB.pkl
+rand,frozen probe,C2,biot,personal,5,0.613649,p3_wB.pkl
+rand,frozen probe,C2,biot,personal,10,0.648677,p3_wB.pkl
+rand,frozen probe,C2,biot,personal,20,0.671427,p3_wB.pkl
+rand,frozen probe,C2,biot,personal,50,0.686338,p3_wB.pkl
+rand,frozen probe,C2,biot,exchanged,5,0.580468,p3_wB.pkl
+rand,frozen probe,C2,biot,exchanged,10,0.588334,p3_wB.pkl
+rand,frozen probe,C2,biot,exchanged,20,0.593911,p3_wB.pkl
+rand,frozen probe,C2,biot,exchanged,50,0.585010,p3_wB.pkl
+rand,frozen probe,C2,biot,target-only,5,0.633073,p3_wB.pkl
+rand,frozen probe,C2,biot,target-only,10,0.678209,p3_wB.pkl
+rand,frozen probe,C2,biot,target-only,20,0.694578,p3_wB.pkl
+rand,frozen probe,C2,biot,target-only,50,0.703911,p3_wB.pkl
+rand,LoRA,C2,biot,personal,0,0.639029,e3_f6_w*.pkl
+rand,LoRA,C2,biot,personal,5,0.648573,e3_f6_w*.pkl
+rand,LoRA,C2,biot,personal,10,0.640651,e3_f6_w*.pkl
+rand,LoRA,C2,biot,personal,20,0.651183,e3_f6_w*.pkl
+rand,LoRA,C2,biot,personal,50,0.676307,e3_f6_w*.pkl
+rand,LoRA,C2,biot,exchanged,5,0.601842,e3_f6_w*.pkl
+rand,LoRA,C2,biot,exchanged,10,0.597513,e3_f6_w*.pkl
+rand,LoRA,C2,biot,exchanged,20,0.607358,e3_f6_w*.pkl
+rand,LoRA,C2,biot,exchanged,50,0.563293,e3_f6_w*.pkl
+rand,LoRA,C2,biot,target-only,5,0.596463,e3_f6_w*.pkl
+rand,LoRA,C2,biot,target-only,10,0.607192,e3_f6_w*.pkl
+rand,LoRA,C2,biot,target-only,20,0.625447,e3_f6_w*.pkl
+rand,LoRA,C2,biot,target-only,50,0.649578,e3_f6_w*.pkl
+rand,frozen probe,C2,reve,personal,0,0.559038,p3_wB.pkl
+rand,frozen probe,C2,reve,personal,5,0.565862,p3_wB.pkl
+rand,frozen probe,C2,reve,personal,10,0.563104,p3_wB.pkl
+rand,frozen probe,C2,reve,personal,20,0.564271,p3_wB.pkl
+rand,frozen probe,C2,reve,personal,50,0.572877,p3_wB.pkl
+rand,frozen probe,C2,reve,exchanged,5,0.561241,p3_wB.pkl
+rand,frozen probe,C2,reve,exchanged,10,0.567253,p3_wB.pkl
+rand,frozen probe,C2,reve,exchanged,20,0.569901,p3_wB.pkl
+rand,frozen probe,C2,reve,exchanged,50,0.565706,p3_wB.pkl
+rand,frozen probe,C2,reve,target-only,5,0.541487,p3_wB.pkl
+rand,frozen probe,C2,reve,target-only,10,0.539172,p3_wB.pkl
+rand,frozen probe,C2,reve,target-only,20,0.548782,p3_wB.pkl
+rand,frozen probe,C2,reve,target-only,50,0.561005,p3_wB.pkl
+rand,LoRA,C2,reve,personal,0,0.609674,e3_f6_w*.pkl
+rand,LoRA,C2,reve,personal,5,0.598313,e3_f6_w*.pkl
+rand,LoRA,C2,reve,personal,10,0.607438,e3_f6_w*.pkl
+rand,LoRA,C2,reve,personal,20,0.608133,e3_f6_w*.pkl
+rand,LoRA,C2,reve,personal,50,0.611917,e3_f6_w*.pkl
+rand,LoRA,C2,reve,exchanged,5,0.595699,e3_f6_w*.pkl
+rand,LoRA,C2,reve,exchanged,10,0.605903,e3_f6_w*.pkl
+rand,LoRA,C2,reve,exchanged,20,0.606066,e3_f6_w*.pkl
+rand,LoRA,C2,reve,exchanged,50,0.605538,e3_f6_w*.pkl
+rand,LoRA,C2,reve,target-only,5,0.529774,e3_f6_w*.pkl
+rand,LoRA,C2,reve,target-only,10,0.526457,e3_f6_w*.pkl
+rand,LoRA,C2,reve,target-only,20,0.530358,e3_f6_w*.pkl
+rand,LoRA,C2,reve,target-only,50,0.542500,e3_f6_w*.pkl
+rand,frozen probe,C3,labram,personal,0,0.622963,p3_wB.pkl
+rand,frozen probe,C3,labram,personal,5,0.593896,p3_wB.pkl
+rand,frozen probe,C3,labram,personal,10,0.595033,p3_wB.pkl
+rand,frozen probe,C3,labram,personal,20,0.592180,p3_wB.pkl
+rand,frozen probe,C3,labram,personal,50,0.583925,p3_wB.pkl
+rand,frozen probe,C3,labram,exchanged,5,0.588978,p3_wB.pkl
+rand,frozen probe,C3,labram,exchanged,10,0.596324,p3_wB.pkl
+rand,frozen probe,C3,labram,exchanged,20,0.591181,p3_wB.pkl
+rand,frozen probe,C3,labram,exchanged,50,0.581674,p3_wB.pkl
+rand,frozen probe,C3,labram,target-only,5,0.542828,p3_wB.pkl
+rand,frozen probe,C3,labram,target-only,10,0.559715,p3_wB.pkl
+rand,frozen probe,C3,labram,target-only,20,0.570496,p3_wB.pkl
+rand,frozen probe,C3,labram,target-only,50,0.572025,p3_wB.pkl
+rand,LoRA,C3,labram,personal,0,0.636808,e3_f6_w*.pkl
+rand,LoRA,C3,labram,personal,5,0.621587,e3_f6_w*.pkl
+rand,LoRA,C3,labram,personal,10,0.628729,e3_f6_w*.pkl
+rand,LoRA,C3,labram,personal,20,0.634202,e3_f6_w*.pkl
+rand,LoRA,C3,labram,personal,50,0.618988,e3_f6_w*.pkl
+rand,LoRA,C3,labram,exchanged,5,0.612036,e3_f6_w*.pkl
+rand,LoRA,C3,labram,exchanged,10,0.618283,e3_f6_w*.pkl
+rand,LoRA,C3,labram,exchanged,20,0.621559,e3_f6_w*.pkl
+rand,LoRA,C3,labram,exchanged,50,0.607691,e3_f6_w*.pkl
+rand,LoRA,C3,labram,target-only,5,0.501720,e3_f6_w*.pkl
+rand,LoRA,C3,labram,target-only,10,0.510037,e3_f6_w*.pkl
+rand,LoRA,C3,labram,target-only,20,0.518746,e3_f6_w*.pkl
+rand,LoRA,C3,labram,target-only,50,0.554290,e3_f6_w*.pkl
+rand,frozen probe,C3,cbramod,personal,0,0.587870,p3_wB.pkl
+rand,frozen probe,C3,cbramod,personal,5,0.588063,p3_wB.pkl
+rand,frozen probe,C3,cbramod,personal,10,0.584501,p3_wB.pkl
+rand,frozen probe,C3,cbramod,personal,20,0.591071,p3_wB.pkl
+rand,frozen probe,C3,cbramod,personal,50,0.588877,p3_wB.pkl
+rand,frozen probe,C3,cbramod,exchanged,5,0.573337,p3_wB.pkl
+rand,frozen probe,C3,cbramod,exchanged,10,0.572077,p3_wB.pkl
+rand,frozen probe,C3,cbramod,exchanged,20,0.575390,p3_wB.pkl
+rand,frozen probe,C3,cbramod,exchanged,50,0.571205,p3_wB.pkl
+rand,frozen probe,C3,cbramod,target-only,5,0.545135,p3_wB.pkl
+rand,frozen probe,C3,cbramod,target-only,10,0.550000,p3_wB.pkl
+rand,frozen probe,C3,cbramod,target-only,20,0.567867,p3_wB.pkl
+rand,frozen probe,C3,cbramod,target-only,50,0.572670,p3_wB.pkl
+rand,LoRA,C3,cbramod,personal,0,0.665186,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,personal,5,0.607729,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,personal,10,0.614639,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,personal,20,0.624950,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,personal,50,0.611193,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,exchanged,5,0.557783,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,exchanged,10,0.565307,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,exchanged,20,0.574410,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,exchanged,50,0.562187,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,target-only,5,0.529915,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,target-only,10,0.543084,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,target-only,20,0.563042,e3_f6_w*.pkl
+rand,LoRA,C3,cbramod,target-only,50,0.573796,e3_f6_w*.pkl
+rand,frozen probe,C3,biot,personal,0,0.615062,p3_wB.pkl
+rand,frozen probe,C3,biot,personal,5,0.566022,p3_wB.pkl
+rand,frozen probe,C3,biot,personal,10,0.584811,p3_wB.pkl
+rand,frozen probe,C3,biot,personal,20,0.594497,p3_wB.pkl
+rand,frozen probe,C3,biot,personal,50,0.605275,p3_wB.pkl
+rand,frozen probe,C3,biot,exchanged,5,0.550425,p3_wB.pkl
+rand,frozen probe,C3,biot,exchanged,10,0.548373,p3_wB.pkl
+rand,frozen probe,C3,biot,exchanged,20,0.549485,p3_wB.pkl
+rand,frozen probe,C3,biot,exchanged,50,0.557104,p3_wB.pkl
+rand,frozen probe,C3,biot,target-only,5,0.536014,p3_wB.pkl
+rand,frozen probe,C3,biot,target-only,10,0.565168,p3_wB.pkl
+rand,frozen probe,C3,biot,target-only,20,0.584966,p3_wB.pkl
+rand,frozen probe,C3,biot,target-only,50,0.601413,p3_wB.pkl
+rand,LoRA,C3,biot,personal,0,0.631774,e3_f6_w*.pkl
+rand,LoRA,C3,biot,personal,5,0.619711,e3_f6_w*.pkl
+rand,LoRA,C3,biot,personal,10,0.635736,e3_f6_w*.pkl
+rand,LoRA,C3,biot,personal,20,0.636788,e3_f6_w*.pkl
+rand,LoRA,C3,biot,personal,50,0.616067,e3_f6_w*.pkl
+rand,LoRA,C3,biot,exchanged,5,0.606147,e3_f6_w*.pkl
+rand,LoRA,C3,biot,exchanged,10,0.612978,e3_f6_w*.pkl
+rand,LoRA,C3,biot,exchanged,20,0.613500,e3_f6_w*.pkl
+rand,LoRA,C3,biot,exchanged,50,0.589172,e3_f6_w*.pkl
+rand,LoRA,C3,biot,target-only,5,0.543491,e3_f6_w*.pkl
+rand,LoRA,C3,biot,target-only,10,0.570770,e3_f6_w*.pkl
+rand,LoRA,C3,biot,target-only,20,0.578741,e3_f6_w*.pkl
+rand,LoRA,C3,biot,target-only,50,0.583018,e3_f6_w*.pkl
+rand,frozen probe,C3,reve,personal,0,0.586867,p3_wB.pkl
+rand,frozen probe,C3,reve,personal,5,0.580317,p3_wB.pkl
+rand,frozen probe,C3,reve,personal,10,0.575021,p3_wB.pkl
+rand,frozen probe,C3,reve,personal,20,0.574782,p3_wB.pkl
+rand,frozen probe,C3,reve,personal,50,0.576140,p3_wB.pkl
+rand,frozen probe,C3,reve,exchanged,5,0.575212,p3_wB.pkl
+rand,frozen probe,C3,reve,exchanged,10,0.572843,p3_wB.pkl
+rand,frozen probe,C3,reve,exchanged,20,0.573181,p3_wB.pkl
+rand,frozen probe,C3,reve,exchanged,50,0.571534,p3_wB.pkl
+rand,frozen probe,C3,reve,target-only,5,0.529917,p3_wB.pkl
+rand,frozen probe,C3,reve,target-only,10,0.535530,p3_wB.pkl
+rand,frozen probe,C3,reve,target-only,20,0.542898,p3_wB.pkl
+rand,frozen probe,C3,reve,target-only,50,0.557235,p3_wB.pkl
+rand,LoRA,C3,reve,personal,0,0.638813,e3_f6_w*.pkl
+rand,LoRA,C3,reve,personal,5,0.625250,e3_f6_w*.pkl
+rand,LoRA,C3,reve,personal,10,0.627998,e3_f6_w*.pkl
+rand,LoRA,C3,reve,personal,20,0.630663,e3_f6_w*.pkl
+rand,LoRA,C3,reve,personal,50,0.626206,e3_f6_w*.pkl
+rand,LoRA,C3,reve,exchanged,5,0.618489,e3_f6_w*.pkl
+rand,LoRA,C3,reve,exchanged,10,0.624615,e3_f6_w*.pkl
+rand,LoRA,C3,reve,exchanged,20,0.628759,e3_f6_w*.pkl
+rand,LoRA,C3,reve,exchanged,50,0.623367,e3_f6_w*.pkl
+rand,LoRA,C3,reve,target-only,5,0.520919,e3_f6_w*.pkl
+rand,LoRA,C3,reve,target-only,10,0.523015,e3_f6_w*.pkl
+rand,LoRA,C3,reve,target-only,20,0.525116,e3_f6_w*.pkl
+rand,LoRA,C3,reve,target-only,50,0.538510,e3_f6_w*.pkl
+rand,frozen probe,D1,labram,personal,0,0.673395,p3_wB.pkl
+rand,frozen probe,D1,labram,personal,5,0.674614,p3_wB.pkl
+rand,frozen probe,D1,labram,personal,10,0.678579,p3_wB.pkl
+rand,frozen probe,D1,labram,personal,20,0.685537,p3_wB.pkl
+rand,frozen probe,D1,labram,personal,50,0.679017,p3_wB.pkl
+rand,frozen probe,D1,labram,exchanged,5,0.664107,p3_wB.pkl
+rand,frozen probe,D1,labram,exchanged,10,0.666415,p3_wB.pkl
+rand,frozen probe,D1,labram,exchanged,20,0.660433,p3_wB.pkl
+rand,frozen probe,D1,labram,exchanged,50,0.647637,p3_wB.pkl
+rand,frozen probe,D1,labram,target-only,5,0.612566,p3_wB.pkl
+rand,frozen probe,D1,labram,target-only,10,0.631666,p3_wB.pkl
+rand,frozen probe,D1,labram,target-only,20,0.654269,p3_wB.pkl
+rand,frozen probe,D1,labram,target-only,50,0.650880,p3_wB.pkl
+rand,LoRA,D1,labram,personal,0,0.664004,e3_f6_w*.pkl
+rand,LoRA,D1,labram,personal,5,0.658828,e3_f6_w*.pkl
+rand,LoRA,D1,labram,personal,10,0.663047,e3_f6_w*.pkl
+rand,LoRA,D1,labram,personal,20,0.669995,e3_f6_w*.pkl
+rand,LoRA,D1,labram,personal,50,0.664790,e3_f6_w*.pkl
+rand,LoRA,D1,labram,exchanged,5,0.653445,e3_f6_w*.pkl
+rand,LoRA,D1,labram,exchanged,10,0.659481,e3_f6_w*.pkl
+rand,LoRA,D1,labram,exchanged,20,0.660789,e3_f6_w*.pkl
+rand,LoRA,D1,labram,exchanged,50,0.659862,e3_f6_w*.pkl
+rand,LoRA,D1,labram,target-only,5,0.531015,e3_f6_w*.pkl
+rand,LoRA,D1,labram,target-only,10,0.541483,e3_f6_w*.pkl
+rand,LoRA,D1,labram,target-only,20,0.559003,e3_f6_w*.pkl
+rand,LoRA,D1,labram,target-only,50,0.588694,e3_f6_w*.pkl
+rand,frozen probe,D1,cbramod,personal,0,0.636395,p3_wB.pkl
+rand,frozen probe,D1,cbramod,personal,5,0.660216,p3_wB.pkl
+rand,frozen probe,D1,cbramod,personal,10,0.663552,p3_wB.pkl
+rand,frozen probe,D1,cbramod,personal,20,0.660094,p3_wB.pkl
+rand,frozen probe,D1,cbramod,personal,50,0.649903,p3_wB.pkl
+rand,frozen probe,D1,cbramod,exchanged,5,0.635321,p3_wB.pkl
+rand,frozen probe,D1,cbramod,exchanged,10,0.637306,p3_wB.pkl
+rand,frozen probe,D1,cbramod,exchanged,20,0.639188,p3_wB.pkl
+rand,frozen probe,D1,cbramod,exchanged,50,0.628118,p3_wB.pkl
+rand,frozen probe,D1,cbramod,target-only,5,0.609772,p3_wB.pkl
+rand,frozen probe,D1,cbramod,target-only,10,0.619767,p3_wB.pkl
+rand,frozen probe,D1,cbramod,target-only,20,0.626040,p3_wB.pkl
+rand,frozen probe,D1,cbramod,target-only,50,0.621149,p3_wB.pkl
+rand,LoRA,D1,cbramod,personal,0,0.715526,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,personal,5,0.691781,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,personal,10,0.702938,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,personal,20,0.698509,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,personal,50,0.685281,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,exchanged,5,0.652804,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,exchanged,10,0.666708,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,exchanged,20,0.669505,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,exchanged,50,0.648684,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,target-only,5,0.586574,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,target-only,10,0.596096,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,target-only,20,0.614481,e3_f6_w*.pkl
+rand,LoRA,D1,cbramod,target-only,50,0.624475,e3_f6_w*.pkl
+rand,frozen probe,D1,biot,personal,0,0.705854,p3_wB.pkl
+rand,frozen probe,D1,biot,personal,5,0.691847,p3_wB.pkl
+rand,frozen probe,D1,biot,personal,10,0.707615,p3_wB.pkl
+rand,frozen probe,D1,biot,personal,20,0.712994,p3_wB.pkl
+rand,frozen probe,D1,biot,personal,50,0.719871,p3_wB.pkl
+rand,frozen probe,D1,biot,exchanged,5,0.647328,p3_wB.pkl
+rand,frozen probe,D1,biot,exchanged,10,0.651566,p3_wB.pkl
+rand,frozen probe,D1,biot,exchanged,20,0.657467,p3_wB.pkl
+rand,frozen probe,D1,biot,exchanged,50,0.621638,p3_wB.pkl
+rand,frozen probe,D1,biot,target-only,5,0.625317,p3_wB.pkl
+rand,frozen probe,D1,biot,target-only,10,0.663523,p3_wB.pkl
+rand,frozen probe,D1,biot,target-only,20,0.690550,p3_wB.pkl
+rand,frozen probe,D1,biot,target-only,50,0.705941,p3_wB.pkl
+rand,LoRA,D1,biot,personal,0,0.706374,e3_f6_w*.pkl
+rand,LoRA,D1,biot,personal,5,0.713144,e3_f6_w*.pkl
+rand,LoRA,D1,biot,personal,10,0.719357,e3_f6_w*.pkl
+rand,LoRA,D1,biot,personal,20,0.720721,e3_f6_w*.pkl
+rand,LoRA,D1,biot,personal,50,0.724932,e3_f6_w*.pkl
+rand,LoRA,D1,biot,exchanged,5,0.676194,e3_f6_w*.pkl
+rand,LoRA,D1,biot,exchanged,10,0.686826,e3_f6_w*.pkl
+rand,LoRA,D1,biot,exchanged,20,0.684928,e3_f6_w*.pkl
+rand,LoRA,D1,biot,exchanged,50,0.659634,e3_f6_w*.pkl
+rand,LoRA,D1,biot,target-only,5,0.608744,e3_f6_w*.pkl
+rand,LoRA,D1,biot,target-only,10,0.620412,e3_f6_w*.pkl
+rand,LoRA,D1,biot,target-only,20,0.642519,e3_f6_w*.pkl
+rand,LoRA,D1,biot,target-only,50,0.674815,e3_f6_w*.pkl
+rand,frozen probe,D1,reve,personal,0,0.604347,p3_wB.pkl
+rand,frozen probe,D1,reve,personal,5,0.614366,p3_wB.pkl
+rand,frozen probe,D1,reve,personal,10,0.614362,p3_wB.pkl
+rand,frozen probe,D1,reve,personal,20,0.615789,p3_wB.pkl
+rand,frozen probe,D1,reve,personal,50,0.618866,p3_wB.pkl
+rand,frozen probe,D1,reve,exchanged,5,0.606678,p3_wB.pkl
+rand,frozen probe,D1,reve,exchanged,10,0.612718,p3_wB.pkl
+rand,frozen probe,D1,reve,exchanged,20,0.616222,p3_wB.pkl
+rand,frozen probe,D1,reve,exchanged,50,0.614521,p3_wB.pkl
+rand,frozen probe,D1,reve,target-only,5,0.564891,p3_wB.pkl
+rand,frozen probe,D1,reve,target-only,10,0.563034,p3_wB.pkl
+rand,frozen probe,D1,reve,target-only,20,0.581884,p3_wB.pkl
+rand,frozen probe,D1,reve,target-only,50,0.590909,p3_wB.pkl
+rand,LoRA,D1,reve,personal,0,0.669879,e3_f6_w*.pkl
+rand,LoRA,D1,reve,personal,5,0.669555,e3_f6_w*.pkl
+rand,LoRA,D1,reve,personal,10,0.676852,e3_f6_w*.pkl
+rand,LoRA,D1,reve,personal,20,0.676806,e3_f6_w*.pkl
+rand,LoRA,D1,reve,personal,50,0.674378,e3_f6_w*.pkl
+rand,LoRA,D1,reve,exchanged,5,0.662289,e3_f6_w*.pkl
+rand,LoRA,D1,reve,exchanged,10,0.666860,e3_f6_w*.pkl
+rand,LoRA,D1,reve,exchanged,20,0.674262,e3_f6_w*.pkl
+rand,LoRA,D1,reve,exchanged,50,0.668385,e3_f6_w*.pkl
+rand,LoRA,D1,reve,target-only,5,0.545700,e3_f6_w*.pkl
+rand,LoRA,D1,reve,target-only,10,0.546472,e3_f6_w*.pkl
+rand,LoRA,D1,reve,target-only,20,0.552082,e3_f6_w*.pkl
+rand,LoRA,D1,reve,target-only,50,0.568881,e3_f6_w*.pkl

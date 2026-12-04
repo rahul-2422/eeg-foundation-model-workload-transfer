@@ -1,0 +1,21 @@
+item,value,source,quote
+COG-BCI subjects,29,reports/phaseE/PHASE_E_prereg.md,| **C1 (primary)** | COG-BCI -> STEW
+COG-BCI sessions,3,reports/phaseE/PHASE_E_prereg.md,possible for COG-BCI targets only** (3 sessions)
+STEW subjects retained,34,reports/phaseE/PHASE_E_prereg.md,"train 29, test 34"
+ds003838 subjects,65,reports/phaseE/PHASE_E_prereg.md,both classes share one recording | 65 |
+C1,COG-BCI to STEW,reports/phaseE/PHASE_E_prereg.md,| **C1 (primary)** | COG-BCI -> STEW
+C2,STEW to COG-BCI,reports/phaseE/PHASE_E_prereg.md,| **C2 (primary)** | STEW -> COG-BCI
+C3,COG-BCI MATB 3-class,reports/phaseE/PHASE_E_prereg.md,"| C3 | COG-BCI MATB 3-class, within-dataset"
+C4,ds003838 memory vs listening,reports/phaseE/PHASE_E_prereg.md,(memory vs listening; Sec. 14 amendment)
+"D1, D2",rest vs demanding; rest vs SIMKAP,reports/phaseE/PHASE_E_prereg.md,COG-BCI extreme and STEW rest-vs-SIMKAP within-dataset
+S1-S4,"ds003838 cross-dataset, secondary",reports/phaseE/PHASE_E_prereg.md,ds003838 <-> COG-BCI and ds003838 <-> STEW cross-dataset
+channels,14,reports/phaseE/PHASE_E_prereg.md,"Epochs: 2 s, 14 Emotiv channels, 128 Hz"
+sampling rate Hz,128,reports/phaseE/PHASE_E_prereg.md,"14 Emotiv channels, 128 Hz"
+epoch length s,2,reports/phaseE/PHASE_E_prereg.md,Epochs: 2 s
+unlabeled-target methods,"Euclidean alignment, re-centering, CORAL, DANN",reports/phaseE/PHASE_E_prereg.md,"(re-centering, Euclidean alignment, CORAL/DANN target-domain batches)"
+k grid,"5, 10, 20, 50",reports/phaseE/PHASE_E_prereg.md,"k in {0, 5, 10, 20, 50}"
+foundation models,"LaBraM, CBraMod, BIOT, REVE",reports/phaseE/PHASE_E_prereg.md,"LaBraM, CBraMod, BIOT, REVE-Base"
+random-init twins,each foundation model,reports/phaseE/PHASE_E_prereg.md,"**Random-init control for every FM, in every cell**"
+fine-tuning modes,"LoRA, full",reports/phaseE/PHASE_E_prereg.md,"FM LoRA (rank 4, alpha 8) and full fine-tuning"
+comparators,"spectral, Riemannian, CSP, EEGNet",reports/phaseE/PHASE_E_prereg.md,"Spectral view (70-d relative log band-power, RBF-SVM)"
+reading rule,|difference| >= MDE and BH q < 0.05,reports/phase5/RESULTS_MASTER.md,'A > B' / 'A < B' needs both

@@ -1,0 +1,131 @@
+panel,control_set,cell,unit,mean_control_auc,crossing,source
+a,registered,C1,fm:labram,0.4973,no,PRE_E3_audit.md A1
+a,registered,C1,fm:cbramod,0.4996,no,PRE_E3_audit.md A1
+a,registered,C1,fm:biot,0.5031,no,PRE_E3_audit.md A1
+a,registered,C1,fm:reve,0.4923,no,PRE_E3_audit.md A1
+a,registered,C1,cls:ea_labram,0.4977,no,PRE_E3_audit.md A1
+a,registered,C1,cls:ea_cbramod,0.5054,no,PRE_E3_audit.md A1
+a,registered,C1,cls:ea_biot,0.5047,no,PRE_E3_audit.md A1
+a,registered,C1,cls:ea_reve,0.4931,no,PRE_E3_audit.md A1
+a,registered,C1,eegnet:erm,0.4974,no,PRE_E3_audit.md A1
+a,registered,C1,eegnet:coral,0.4950,no,PRE_E3_audit.md A1
+a,registered,C1,eegnet:dann,0.5048,no,PRE_E3_audit.md A1
+a,registered,C1,cls:spectral,0.4992,no,PRE_E3_audit.md A1
+a,registered,C1,cls:riem,0.4931,no,PRE_E3_audit.md A1
+a,registered,C1,cls:ea_riem,0.4980,no,PRE_E3_audit.md A1
+a,registered,C1,cls:recenter_riem,0.4911,no,PRE_E3_audit.md A1
+a,registered,C1,cls:csp,0.4806,no,PRE_E3_audit.md A1
+a,registered,C1,cls:ea_csp,0.4886,no,PRE_E3_audit.md A1
+a,registered,C2,fm:labram,0.4931,no,PRE_E3_audit.md A1
+a,registered,C2,fm:cbramod,0.4995,no,PRE_E3_audit.md A1
+a,registered,C2,fm:biot,0.5049,no,PRE_E3_audit.md A1
+a,registered,C2,fm:reve,0.5052,no,PRE_E3_audit.md A1
+a,registered,C2,cls:ea_labram,0.4960,no,PRE_E3_audit.md A1
+a,registered,C2,cls:ea_cbramod,0.5024,no,PRE_E3_audit.md A1
+a,registered,C2,cls:ea_biot,0.5017,no,PRE_E3_audit.md A1
+a,registered,C2,cls:ea_reve,0.4948,no,PRE_E3_audit.md A1
+a,registered,C2,eegnet:erm,0.5017,no,PRE_E3_audit.md A1
+a,registered,C2,eegnet:coral,0.5021,no,PRE_E3_audit.md A1
+a,registered,C2,eegnet:dann,0.5046,no,PRE_E3_audit.md A1
+a,registered,C2,cls:spectral,0.5018,no,PRE_E3_audit.md A1
+a,registered,C2,cls:riem,0.4895,no,PRE_E3_audit.md A1
+a,registered,C2,cls:ea_riem,0.4935,no,PRE_E3_audit.md A1
+a,registered,C2,cls:recenter_riem,0.4915,no,PRE_E3_audit.md A1
+a,registered,C2,cls:csp,0.5016,no,PRE_E3_audit.md A1
+a,registered,C2,cls:ea_csp,0.4915,no,PRE_E3_audit.md A1
+a,registered,C3,fm:labram,0.5002,no,PRE_E3_audit.md A1
+a,registered,C3,fm:cbramod,0.4992,no,PRE_E3_audit.md A1
+a,registered,C3,fm:biot,0.5003,no,PRE_E3_audit.md A1
+a,registered,C3,fm:reve,0.4995,no,PRE_E3_audit.md A1
+a,registered,C3,eegnet:erm,0.5030,no,PRE_E3_audit.md A1
+a,registered,C3,cls:spectral,0.4967,no,PRE_E3_audit.md A1
+a,registered,C3,cls:riem,0.4920,no,PRE_E3_audit.md A1
+a,registered,C3,cls:csp,0.4946,no,PRE_E3_audit.md A1
+a,registered,C4,fm:labram,0.4985,no,PRE_E3_audit.md A1
+a,registered,C4,fm:cbramod,0.4994,no,PRE_E3_audit.md A1
+a,registered,C4,fm:biot,0.5016,no,PRE_E3_audit.md A1
+a,registered,C4,fm:reve,0.4994,no,PRE_E3_audit.md A1
+a,registered,C4,eegnet:erm,0.5005,no,PRE_E3_audit.md A1
+a,registered,C4,cls:spectral,0.5005,no,PRE_E3_audit.md A1
+a,registered,C4,cls:riem,0.4986,no,PRE_E3_audit.md A1
+a,registered,C4,cls:csp,0.4984,no,PRE_E3_audit.md A1
+a,registered,D1,fm:labram,0.4909,no,PRE_E3_audit.md A1
+a,registered,D1,fm:cbramod,0.4968,no,PRE_E3_audit.md A1
+a,registered,D1,fm:biot,0.4870,no,PRE_E3_audit.md A1
+a,registered,D1,fm:reve,0.4901,no,PRE_E3_audit.md A1
+a,registered,D1,eegnet:erm,0.4840,no,PRE_E3_audit.md A1
+a,registered,D1,cls:spectral,0.4973,no,PRE_E3_audit.md A1
+a,registered,D1,cls:riem,0.4891,no,PRE_E3_audit.md A1
+a,registered,D1,cls:csp,0.4909,no,PRE_E3_audit.md A1
+a,registered,D2,fm:labram,0.4742,no,PRE_E3_audit.md A1
+a,registered,D2,fm:cbramod,0.4995,no,PRE_E3_audit.md A1
+a,registered,D2,fm:biot,0.4809,no,PRE_E3_audit.md A1
+a,registered,D2,fm:reve,0.4896,no,PRE_E3_audit.md A1
+a,registered,D2,eegnet:erm,0.4906,no,PRE_E3_audit.md A1
+a,registered,D2,cls:spectral,0.4666,yes,PRE_E3_audit.md A1
+a,registered,D2,cls:riem,0.4966,no,PRE_E3_audit.md A1
+a,registered,D2,cls:csp,0.4685,yes,PRE_E3_audit.md A1
+a,registered,S1,fm:labram,0.5048,no,PRE_E3_audit.md A1
+a,registered,S1,fm:cbramod,0.5008,no,PRE_E3_audit.md A1
+a,registered,S1,fm:biot,0.5004,no,PRE_E3_audit.md A1
+a,registered,S1,fm:reve,0.4989,no,PRE_E3_audit.md A1
+a,registered,S1,eegnet:erm,0.4985,no,PRE_E3_audit.md A1
+a,registered,S1,cls:spectral,0.5123,no,PRE_E3_audit.md A1
+a,registered,S1,cls:riem,0.4960,no,PRE_E3_audit.md A1
+a,registered,S1,cls:csp,0.4958,no,PRE_E3_audit.md A1
+a,registered,S2,fm:labram,0.5009,no,PRE_E3_audit.md A1
+a,registered,S2,fm:cbramod,0.5005,no,PRE_E3_audit.md A1
+a,registered,S2,fm:biot,0.5018,no,PRE_E3_audit.md A1
+a,registered,S2,fm:reve,0.5002,no,PRE_E3_audit.md A1
+a,registered,S2,eegnet:erm,0.4987,no,PRE_E3_audit.md A1
+a,registered,S2,cls:spectral,0.5039,no,PRE_E3_audit.md A1
+a,registered,S2,cls:riem,0.5002,no,PRE_E3_audit.md A1
+a,registered,S2,cls:csp,0.5005,no,PRE_E3_audit.md A1
+a,registered,S3,fm:labram,0.4990,no,PRE_E3_audit.md A1
+a,registered,S3,fm:cbramod,0.4985,no,PRE_E3_audit.md A1
+a,registered,S3,fm:biot,0.5084,no,PRE_E3_audit.md A1
+a,registered,S3,fm:reve,0.4982,no,PRE_E3_audit.md A1
+a,registered,S3,eegnet:erm,0.4989,no,PRE_E3_audit.md A1
+a,registered,S3,cls:spectral,0.4928,no,PRE_E3_audit.md A1
+a,registered,S3,cls:riem,0.5014,no,PRE_E3_audit.md A1
+a,registered,S3,cls:csp,0.5197,no,PRE_E3_audit.md A1
+a,registered,S4,fm:labram,0.4996,no,PRE_E3_audit.md A1
+a,registered,S4,fm:cbramod,0.5000,no,PRE_E3_audit.md A1
+a,registered,S4,fm:biot,0.5004,no,PRE_E3_audit.md A1
+a,registered,S4,fm:reve,0.5000,no,PRE_E3_audit.md A1
+a,registered,S4,eegnet:erm,0.5007,no,PRE_E3_audit.md A1
+a,registered,S4,cls:spectral,0.5032,no,PRE_E3_audit.md A1
+a,registered,S4,cls:riem,0.5009,no,PRE_E3_audit.md A1
+a,registered,S4,cls:csp,0.4992,no,PRE_E3_audit.md A1
+b,rebalanced,D1,fm:labram,0.5039,no,REBALANCED_control_results.md
+b,rebalanced,D1,fm:cbramod,0.5005,no,REBALANCED_control_results.md
+b,rebalanced,D1,fm:biot,0.5006,no,REBALANCED_control_results.md
+b,rebalanced,D1,fm:reve,0.5007,no,REBALANCED_control_results.md
+b,rebalanced,D1,eegnet:erm,0.4964,no,REBALANCED_control_results.md
+b,rebalanced,D1,cls:spectral,0.5090,no,REBALANCED_control_results.md
+b,rebalanced,D1,cls:riem,0.5012,no,REBALANCED_control_results.md
+b,rebalanced,D1,cls:csp,0.4994,no,REBALANCED_control_results.md
+b,rebalanced,D2,fm:labram,0.4929,no,REBALANCED_control_results.md
+b,rebalanced,D2,fm:cbramod,0.5051,no,REBALANCED_control_results.md
+b,rebalanced,D2,fm:biot,0.4980,no,REBALANCED_control_results.md
+b,rebalanced,D2,fm:reve,0.5060,no,REBALANCED_control_results.md
+b,rebalanced,D2,eegnet:erm,0.5037,no,REBALANCED_control_results.md
+b,rebalanced,D2,cls:spectral,0.4934,no,REBALANCED_control_results.md
+b,rebalanced,D2,cls:riem,0.5072,no,REBALANCED_control_results.md
+b,rebalanced,D2,cls:csp,0.4801,no,REBALANCED_control_results.md
+c,matched cleaning,C1,fm:labram,0.4960,no,SENSITIVITY_tables.md
+c,matched cleaning,C1,fm:cbramod,0.5004,no,SENSITIVITY_tables.md
+c,matched cleaning,C1,fm:biot,0.5011,no,SENSITIVITY_tables.md
+c,matched cleaning,C1,fm:reve,0.4800,no,SENSITIVITY_tables.md
+c,matched cleaning,C1,eegnet:erm,0.5025,no,SENSITIVITY_tables.md
+c,matched cleaning,C1,cls:spectral,0.4925,no,SENSITIVITY_tables.md
+c,matched cleaning,C1,cls:riem,0.4840,no,SENSITIVITY_tables.md
+c,matched cleaning,C1,cls:csp,0.5055,no,SENSITIVITY_tables.md
+c,matched cleaning,C2,fm:labram,0.4932,no,SENSITIVITY_tables.md
+c,matched cleaning,C2,fm:cbramod,0.4993,no,SENSITIVITY_tables.md
+c,matched cleaning,C2,fm:biot,0.4967,no,SENSITIVITY_tables.md
+c,matched cleaning,C2,fm:reve,0.4985,no,SENSITIVITY_tables.md
+c,matched cleaning,C2,eegnet:erm,0.4951,no,SENSITIVITY_tables.md
+c,matched cleaning,C2,cls:spectral,0.4979,no,SENSITIVITY_tables.md
+c,matched cleaning,C2,cls:riem,0.4971,no,SENSITIVITY_tables.md
+c,matched cleaning,C2,cls:csp,0.5076,no,SENSITIVITY_tables.md
