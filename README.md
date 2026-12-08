@@ -2,6 +2,8 @@
 
 > Curated from a private working repository. Commit dates are original. Files were edited for publication (wording, paths, and references to the private working logs, which are summarized in PLAN.md and PROGRESS.md, added in the final commit); the frozen pre-registration's content is otherwise as committed. AI coding assistance was used.
 
+License: MIT for the code, documents and result files (see LICENSE); datasets and model weights are not included and keep their own licenses.
+
 Research repository (gap-year portfolio project). This README contains only the repository map and the reproducibility instructions; the project description, protocol and results are in the documents listed below. **No dataset or model weight is redistributed here.**
 
 ## Where things are
