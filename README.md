@@ -1,12 +1,14 @@
 # EEG foundation models vs task-specific methods for cross-dataset mental-workload decoding
 
+> Curated from a private working repository. Commit dates are original. Files were edited for publication (wording, paths, and references to the private working logs, which are summarized in PLAN.md and PROGRESS.md, added in the final commit); the frozen pre-registration's content is otherwise as committed. AI coding assistance was used.
+
 Research repository (gap-year portfolio project). This README contains only the repository map and the reproducibility instructions; the project description, protocol and results are in the documents listed below. **No dataset or model weight is redistributed here.**
 
 ## Where things are
 | What | Where |
 |---|---|
 | Project rules, research question | `PLAN.md`, `PROTOCOL.md` |
-| Frozen Phase E pre-registration (commit `d79e33a`) and every later decision | `reports/phaseE/PHASE_E_prereg.md`, `reports/phaseE/PHASE_E_implementation_notes.md` (items 1 to 20) |
+| Frozen Phase E pre-registration (commit `d79e33a`) and every later decision | `reports/phaseE/PHASE_E_prereg.md`, `reports/phaseE/PHASE_E_implementation_notes.md` (items 1 to 21) |
 | Results reports | `reports/phaseE/PRE_E3_REPORT.md` (frozen probes), `reports/phaseE/E3_REPORT.md` (F5, F6), `reports/phaseE/SECONDARY_METRICS.md`, `reports/phaseE/SENSITIVITY_tables.md` |
 | Phase 5 analysis outputs | `reports/phase5/` (`RESULTS_MASTER.md`, `DEVIATIONS.md`, `figures/`) |
 | Progress log and blockers | `PROGRESS.md` |
@@ -45,6 +47,7 @@ Run from the repository root. Each command reads the stored result pickles in `r
 | `$PY scripts/phase5_figures.py` | `reports/phase5/figures/*.png` |
 | `$PY scripts/phase5_results_master.py` | `reports/phase5/RESULTS_MASTER.md` |
 The B14 diagnostic (`$PY scripts/pe_b14_diag.py`) additionally needs the epoch store.
+Audit sections A2 to A4 of `pe_preE3_audit.py` read run logs that are not published; the stored `reports/phaseE/PRE_E3_audit.md` is the reference.
 
 ## Re-run the experiments (needs the data, the weights and a GPU)
 Stages in the registered order; each runner is resumable (finished keys are skipped) and writes to `reports/phaseE/`. Thread settings used in the project: `OMP_NUM_THREADS=10 MKL_NUM_THREADS=10 OPENBLAS_NUM_THREADS=10 THREADS=6` for the CPU stages (`scripts/run_pipeline.sh`).
