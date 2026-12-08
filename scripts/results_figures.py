@@ -148,13 +148,13 @@ def figS2_progression():
     pr, dv, fz, oq = "PROGRESS.md", "reports/phase5/DEVIATIONS.md", PE + "FROZEN_VERSION.md", "PROGRESS.md"
     # (phase, date label, box lines, [(ISO date or "", source, quoted source text)])
     steps = [
-        ("Original plan", "25 Sep; 5 Oct 2026", ["*Plan: reproduce the published SCDA results", "did not reproduce"],
+        ("Original plan", "25 Sep; 5 Oct 2026", ["*Plan: reproduce the published results of Wang et al. [29]", "did not reproduce"],
          [("2026-09-25", pr, "## 2026-09-25: B1 answered after literature survey"), ("2026-10-05", oq, "## 2026-10-05: B7 answered after literature survey")]),
         ("Phase A", "6 Oct 2026", ["*Gate 1: physiology check", "pass"], [("2026-10-06", pr, "Gate 1 passed (eyes-closed alpha control")]),
         ("Phase A", "7 Oct 2026", ["*Gate 2: reproduce the dataset authors' result", "fail"], [("2026-10-07", pr, "## 2026-10-07: Gate 2 fails on n-back")]),
         ("Phase A", "9 Oct 2026", ["*Gate 2 failure traced to a", "recording-identity confound"], [("2026-10-09", pr, "## 2026-10-09: recording-identity diagnostics and Phase A closeout")]),
         ("Phase B", "10 Oct 2026", ["*Evaluation protocol frozen"], [("2026-10-10", pr, "## 2026-10-10: Option 1, pre-checks and frozen protocol")]),
-        ("Phase C", "15 Oct 2026", ["*Dataset decisions: Neuro2021 dropped", "as a duplicate of COG-BCI; ds003838 added"],
+        ("Phase C", "15 Oct 2026", ["*Dataset decisions: 2021 Neuroergonomics competition data", "dropped as a duplicate of COG-BCI; ds003838 added"],
          [("2026-10-15", pr, "Resulting change: Neuro2021 dropped."), ("2026-10-15", pr, "ds003838 added (65 subjects)")]),
         ("Phases C, D", "", ["*Model decision: REVE added;", "foundation models integrated"], [("", dv, "REVE-Base added (Phase C/D)")]),
         ("Phase E", "18 Oct 2026", ["*Phase E plan frozen"], [("2026-10-18", fz, "(d79e33a), 2026-10-18")]),
@@ -168,8 +168,8 @@ def figS2_progression():
          [("2026-10-29", pr, "EOG-proxy cleaning arm:"), ("2026-10-29", pr, "learning-rate grid changes mean AUC")]),
         ("Phase 5", "29 Oct 2026", ["*Write-up inputs written: results master file,", "methods draft, deviations log, reporting checklist"],
          [("2026-10-29", pr, "Results and deviations written to")]),
-        ("Phase 5", "7 Nov 2026", ["*Comparison with the published SCDA", "numbers dropped"], [("2026-11-07", dv, "## D. Changed premise: the SCDA comparison is dropped (decision 2026-11-07")]),
-        ("Phase 5", "25 to 29 Nov 2026", ["*Results tagged for the paper", "results-v1 (25 Nov)", "results-v1.1: corrected summary line (27 Nov)", "results-v1.2: confidence intervals, not yet pushed (29 Nov)"],
+        ("Phase 5", "7 Nov 2026", ["*Comparison with the published numbers", "of Wang et al. dropped"], [("2026-11-07", dv, "## D. Changed premise: the SCDA comparison is dropped (decision 2026-11-07")]),
+        ("Phase 5", "25 to 29 Nov 2026", ["*Results tagged for the paper", "results-v1 (25 Nov)", "results-v1.1: corrected summary line (27 Nov)", "results-v1.2: confidence intervals (29 Nov)"],
          [("2026-11-25", "git tag results-v1", "Frozen results for the paper (RESULTS_MASTER.md)"), ("2026-11-27", "git tag results-v1.1", "Results v1 with corrected 1.5 summary; numbers unchanged"),
           ("2026-11-29", "git tag results-v1.2", "Results v1.2: CI tables from stored scores added; numbers and readings unchanged")]),
     ]

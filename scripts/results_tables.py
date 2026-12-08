@@ -80,7 +80,9 @@ def tex(s):
     rep = {"†": r"$^{\dagger}$", "‡": r"$^{\ddagger}$", "§": r"$^{\S}$", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}", "{": r"\{", "}": r"\}",
            "$": r"\$", "->": r"$\to$", ">=": r"$\geq$", "<=": r"$\leq$", "+/-": r"$\pm$", "±": r"$\pm$", "<": r"$<$", ">": r"$>$", "|": r"\textbar{}", "×": r"$\times$"}
     pat = "|".join(re.escape(k) for k in sorted(rep, key=len, reverse=True)) + r"|(?<![A-Za-z0-9.])-(?=\.?\d)"
-    return re.sub(pat, lambda m: rep.get(m[0], "$-$"), s)
+    out = re.sub(pat, lambda m: rep.get(m[0], "$-$"), s)
+    if re.fullmatch(r"reports/\S+\.md", s): out = re.sub(r"(/|\\_)", lambda m: m[0] + r"\allowbreak{}", out)     # a repository path may break in a narrow column
+    return out
 
 
 def cite(s):
@@ -219,7 +221,7 @@ def table_fine_tuning():
     write("table_fine_tuning", "Fine-tuning in C1 to C3: mean per-subject ROC-AUC without target data.",
           [("model", "Model", "l"), ("init", "Initialization", "l")] + [(f"{c}_{k}", h, "r") for c in cells for k, h in (("frozen", "Frozen"), ("lora", "LoRA"), ("full", "Full"))], rows,
           ["Frozen: frozen probe (3 seeds). LoRA and Full: fine-tuned (5 seeds). No target data in any row.",
-           "EEGNet and the spectral pipeline have one value per cell (no fine-tuning), printed across the three columns; in the CSV it stands in the frozen column.",
+           "EEGNet and the spectral pipeline have one value per cell (no fine-tuning), printed across the three columns.",
            "C1: COG-BCI to STEW; C2: STEW to COG-BCI; C3: COG-BCI MATB, 3-class (macro-averaged one-versus-rest AUC)."],
           size="footnotesize", sep=4, group="block", top=[("", 2), (cells[0], 3), (cells[1], 3), (cells[2], 3)])
 
@@ -246,8 +248,8 @@ def shown(quote):
 
 def supp_process_events():
     rows = [dict(date=d, kind="exploratory midline-electrode check (ds003838)" if "montage" in src else "implementation choice" if "choices" in what else "implementation defect" if "bug" in what else "solver choice" if "solver" in what else "process event",
-                 happened=shown(what), effect=shown(eff), source=os.path.basename(src)) for d, src, what, eff in sorted(EVENTS, key=lambda e: e[0])]
-    write("supp_process_events", "Implementation choices and process events.", [("date", "Date", 1.5), ("kind", "Kind", 1.9), ("happened", "What happened (quoted)", 6.4), ("effect", "Effect on results (quoted)", 4.3), ("source", "Source file", 2.0)], rows,
+                 happened=shown(what), effect=shown(eff), source=src) for d, src, what, eff in sorted(EVENTS, key=lambda e: e[0])]
+    write("supp_process_events", "Implementation choices and process events.", [("date", "Date", 1.5), ("kind", "Kind", 1.9), ("happened", "What happened (quoted)", 5.9), ("effect", "Effect on results (quoted)", 4.3), ("source", "Source file", 2.5)], rows,
           ["Quoted from the source files, shortened where [...] appears. Other words in square brackets replace internal stage names of the original; formatting marks are dropped."], sep=2.5)
 
 
@@ -263,7 +265,7 @@ def supp_epoch_counts():
         rows.append(dict(task=name, cls="all", epochs=f"{len(y):,}", subjects=str(n_subj)))
     write("supp_epoch_counts", "Epochs per dataset and class after cleaning.", [("task", "Dataset and task", "l"), ("cls", "Class", "l"), ("epochs", "Epochs", "r"), ("subjects", "Subjects", "r")], rows,
           ["Epochs are 2 s, 14 channels, 128 Hz. Counts are those of the epoch store used by every model. The two COG-BCI tasks share recordings (MATB difficult is in both), so their epochs are not to be added.",
-           "Source of the per-class counts: data/epoch_store/<task>/meta.npz, outside the tagged repository.",
+           "Counts are in results/tables/supp_epoch_counts.csv; regenerating them requires the epoch store built from the raw data with the released preprocessing scripts.",
            "COG-BCI's extreme label is imbalanced because the rest recording is short."],
           size="footnotesize", sep=6, group="task")
 

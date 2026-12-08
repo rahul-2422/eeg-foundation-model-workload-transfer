@@ -127,10 +127,11 @@ def plain(s): return s.replace("**", "").replace("`", "").replace("*", "")
 d = data("supp_process_events")
 SUBS = {"[fine-tuning] pilot bug": "E3/F6 pilot bug", "[pilot study]": "Gate 3P", "[frozen-probe stage] launch": "E1 launch", "[fine-tuning stage] implementation": "E3 implementation", "[fine-tuning] workers": "E3 workers",
         "and [the fine-tuning stage] ran": "and E3 ran", "[LoRA calibration] results": "F6 results", "[LoRA calibration] record": "F6 record", "[LoRA calibration] cost": "F6 cost", "[main-study]": "Phase E", "[the author's] request": "my request", "ds003838 [memory vs listening]": "ds003838 T4"}
-files = {"DEVIATIONS.md": "reports/phase5/DEVIATIONS.md", "DS003838_EXPLORATORY_montage.md": "reports/phaseC/DS003838_EXPLORATORY_montage.md"}
+files = {"reports/phase5/DEVIATIONS.md", "reports/phaseC/DS003838_EXPLORATORY_montage.md"}     # the only accepted sources
 for r in d:
-    lines = src(files[r["source"]]).splitlines()
-    if r["source"] == "DEVIATIONS.md": units = [plain(l) for l in lines if re.match(rf"\| A\d+ \| {re.escape(r['date'])} \|", l)]
+    assert r["source"] in files, r["source"]
+    lines = src(r["source"]).splitlines()
+    if r["source"] == "reports/phase5/DEVIATIONS.md": units = [plain(l) for l in lines if re.match(rf"\| A\d+ \| {re.escape(r['date'])} \|", l)]
     else: i = next(i for i, l in enumerate(lines) if l.startswith(f"## Addendum ({r['date']})")); units = [plain(" ".join(lines[i:]))]
     frags = []
     for col in ("happened", "effect"):
