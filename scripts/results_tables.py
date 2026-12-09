@@ -296,7 +296,7 @@ def supp_families():
     rows = [dict(family=f, cells=FAMILY_CELLS[f][0], access=FAMILY_CELLS[f][1], **{k: quoted(v) for k, v in q[f].items()}) for f in FAMILIES]
     write("supp_families", "Registered comparison families, predictions and the conditions for and against.",
           [("family", "Family", 0.8), ("cells", "Cells", 0.9), ("access", "Target data", 1.4), ("kinds", "Comparisons and counts (quoted)", 3.9), ("prediction", "Prediction (quoted)", 4.3), ("support", "Support (quoted)", 2.5), ("against", "Against (quoted)", 2.4)], rows,
-          ["Quoted from the frozen preregistration: comparisons and counts from its Section 7, predictions and conditions from its Section 8. Words in square brackets replace internal names of the original.",
+          ["Quoted from the frozen analysis plan: comparisons and counts from its Section 7, predictions and conditions from its Section 8. Words in square brackets replace internal names of the original.",
            "Abbreviations kept in the quoted text: FM = foundation model; EA = Euclidean alignment; ERM = empirical risk minimization; MDE = minimum detectable effect.",
            "A family holds one access level and one construct; Benjamini-Hochberg correction is applied within it. Support and against refer to the question whether pretrained models match or exceed task-specific methods with less target supervision."], long=True, sep=2)
 
