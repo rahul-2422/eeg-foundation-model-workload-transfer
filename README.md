@@ -37,25 +37,31 @@ The scripts expect `data/` (git-ignored) with:
 - **Foundation-model weights** (`data/fm_weights/`): LaBraM, CBraMod, BIOT (`six-datasets-18chs` checkpoint) and REVE-Base with the REVE electrode positions, as named in `scripts/fm_adapter.py` and checked in `reports/phaseD/FM_SPEC_CHECK.md`. The CBraMod checkpoint's sha256 is recorded in `PROTOCOL.md` Sec. 17 (correction). Download them from the model authors' releases (the directory names follow the `braindecode` / `brain-bzh` Hugging Face repositories); respect each model's license.
 Preprocessing to the epoch store (`data/epoch_store/`, float32, memory-mapped; built on first use by `scripts/epoch_store.py`) uses `scripts/stage1b_preprocess_faithful.py` (COG-BCI), `scripts/stew_anchor_preprocess.py` (STEW) and `scripts/ds003838_preprocess.py` (ds003838); see `PROTOCOL.md`.
 
-## Regenerate every table, report and figure from the stored results (no data or GPU needed)
-Run from the repository root. Each command reads the stored result pickles in `reports/phaseE/` and writes the file named in the second column. (`pe_preE3_audit.py` also reads earlier run logs from git history, so run it inside a clone with full history.)
+## Regenerate the reports, tables and figures from the stored results (no data or GPU needed)
+Run from the repository root. Each command reads the stored result pickles in `reports/phaseE/` and writes the file named in the second column.
 | Command | Output |
 |---|---|
 | `$PY scripts/pe_preE3_tables.py` | `reports/phaseE/PRE_E3_tables.md` (T0, F1, F2a, F2b, F2c, F3, T4, F4, T6, T7, T8) |
-| `$PY scripts/pe_preE3_audit.py` | `reports/phaseE/PRE_E3_audit.md` (A1 negative controls, A2 retries, A3 CSP fallbacks, A4 compute, A5 pilot) |
 | `cat reports/phaseE/pre_e3_head.md reports/phaseE/PRE_E3_tables.md reports/phaseE/PRE_E3_audit.md reports/phaseE/pre_e3_tail.md > reports/phaseE/PRE_E3_REPORT.md` | pre-E3 report |
 | `$PY scripts/pe_rebal_report.py` | `reports/phaseE/REBALANCED_control_results.md` |
 | `$PY scripts/pe_e3_report.py` | `reports/phaseE/E3_tables.md` (T9, F5, T10, T11, F6, T12, compute) |
 | `cat reports/phaseE/e3_head.md reports/phaseE/E3_tables.md reports/phaseE/e3_tail.md > reports/phaseE/E3_REPORT.md` | E3 report |
-| `$PY scripts/pe_e3_monitor.py --once` | `reports/phaseE/E3_projection.md` |
 | `$PY scripts/pe_secondary_metrics.py` | `reports/phaseE/SECONDARY_METRICS.md` |
-| `$PY scripts/pe_sensitivity_report.py` | `reports/phaseE/SENSITIVITY_tables.md` (EOG-proxy and learning-rate sensitivity) |
 | `$PY scripts/phase5_figures.py` | `reports/phase5/figures/*.png` |
 | `$PY scripts/phase5_results_master.py` | `reports/phase5/RESULTS_MASTER.md` |
 | `$PY scripts/results_figures.py` | `results/figures/*.pdf`, `*.png` and `results/figures/data/` (paper figures) |
-| `$PY scripts/results_tables_check.py`, `$PY scripts/results_figures_check.py` | checks every value in the paper tables and figures against its source |
-The B14 diagnostic (`$PY scripts/pe_b14_diag.py`) additionally needs the epoch store.
-Audit sections A2 to A4 of `pe_preE3_audit.py` read run logs that are not published; the stored `reports/phaseE/PRE_E3_audit.md` is the reference.
+| `$PY scripts/results_tables.py table_cells table_auc_no_target_data table_fine_tuning supp_process_events supp_families supp_calibration_split2 supp_input_variants supp_secondary_cells supp_negative_controls supp_registered_readings supp_descriptive_comparisons supp_matched_cleaning supp_lr_grid_extension supp_secondary_metrics supp_calibration_means` | those tables in `results/tables/` (`results/supplementary_data/` is rewritten only by the full run, see below) |
+| `$PY scripts/results_tables_check.py`, `$PY scripts/results_figures_check.py` | checks every value in the paper tables and figures against its source; values that need data/ (model weight facts, epoch counts) are skipped without it |
+
+### Need the raw data or unpublished run logs
+The stored files are the reference for these; running them without the inputs stops with an error and changes nothing.
+| Command | Needs | Stored reference |
+|---|---|---|
+| `$PY scripts/pe_preE3_audit.py` | the run logs of the frozen-probe, classical and control stages (not published) | `reports/phaseE/PRE_E3_audit.md` |
+| `$PY scripts/pe_sensitivity_report.py` | `data/cogbci/stage1b_eogproxy_2s/` and the EOG-proxy run log (not published) | `reports/phaseE/SENSITIVITY_tables.md` |
+| `$PY scripts/pe_ci_tables.py` | the same as `pe_sensitivity_report.py`, which it runs | `reports/phaseE/CI_tables.md` |
+| `$PY scripts/results_tables.py table_models supp_epoch_counts` (and the full run with no arguments) | the model weights and the epoch store in `data/` | `results/tables/table_models.*`, `results/tables/supp_epoch_counts.*` |
+| `$PY scripts/pe_b14_diag.py` | the epoch store (or the preprocessed COG-BCI and STEW epochs it is built from) in `data/`. Without them it still leaves empty folders under `data/`; delete `data/` afterwards, or `results_tables_check.py` stops with an error | `reports/phaseE/B14_diagnostic.md` |
 
 ## Re-run the experiments (needs the data, the weights and a GPU)
 Stages in the registered order; each runner is resumable (finished keys are skipped) and writes to `reports/phaseE/`. Thread settings used in the project: `OMP_NUM_THREADS=10 MKL_NUM_THREADS=10 OPENBLAS_NUM_THREADS=10 THREADS=6` for the CPU stages (`scripts/run_pipeline.sh`).
@@ -65,6 +71,7 @@ bash scripts/launch_stage3.sh        # classical views, A1 methods, EEGNet ERM/C
 bash scripts/run_pipeline.sh         # E1b controls, E2 (P3), classical/A1/EEGNet controls, pilot; fails closed on any incomplete stage
 bash scripts/launch_rebal.sh         # supplementary rebalanced control (D1, D2)
 bash scripts/launch_e3.sh start      # E3: F5 and F6 (GPU), cost monitor, heartbeat; stops at reports/phaseE/E3_STOP
+# $PY scripts/pe_e3_monitor.py --once   # cost monitor used during E3; rewrites E3_projection.md with the current projection
 ```
 Sensitivity analyses (item 20): the EOG-proxy arm `bash scripts/run_eog_proxy_arm.sh` (first `SHARD=0/1 $PY scripts/cogbci_eogproxy_preprocess.py`; writes to `reports/phaseE/eog_proxy/`), the learning-rate grid extension `$PY scripts/pe_e3.py lrsens w reve:pre,reve:rand,cbramod:pre,cbramod:rand,labram:pre,labram:rand,biot:pre,biot:rand` plus `ERM_LRS=1e-4,3e-4,1e-3,3e-3,1e-2,3e-2 PE_OUT=reports/phaseE/lr_sens $PY scripts/pe_eegnet.py wB erm C1,C2`.
 Tests: `$PY scripts/fm_adapter_test.py` (adapter and GPU-vs-CPU equivalence), `$PY scripts/pe_ft_test.py` (LoRA wrappers, forward and backward for all four models), `$PY scripts/pe_e0.py` (E0 checks).
