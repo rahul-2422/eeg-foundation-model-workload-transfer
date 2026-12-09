@@ -163,7 +163,7 @@ Answer: label mapping and scoring bias ruled out; the pattern fits a shift beyon
 
 ## 2026-10-23: fine-tuning started
 
-Fine-tuning and LoRA runs (E3) launched after the day-of GPU checks passed.
+Fine-tuning and LoRA runs (E3) launched after the day-of GPU checks passed (implementation notes item 17 e): `test_gpu_matches_cpu` gave an fp32 maximum relative difference from the CPU embeddings of 2.7e-5 for LaBraM, 4.1e-6 for CBraMod, 2.7e-7 for BIOT and 4.3e-7 for REVE, and `scripts/pe_ft_test.py` passed for all four models in LoRA and full mode.
 
 ## 2026-10-28: fine-tuning complete
 

@@ -1,6 +1,8 @@
 # EEG foundation models vs task-specific methods for cross-dataset mental-workload decoding
 
-> Curated from a private working repository. Commit dates are original. Files were edited for publication (wording, paths, and references to the private working logs, which are summarized in PLAN.md and PROGRESS.md, added in the final commit); the frozen Phase E analysis plan's content is otherwise as committed. AI coding assistance was used.
+Code, stored results and analysis records for the paper "Do EEG Foundation Models Transfer Mental Workload Decoding Across Datasets? A Pre-Specified Evaluation".
+
+> Curated from a private working repository. Commit dates are original. Files were edited for publication (wording, paths, and references to the private working logs, which are summarized in PLAN.md and PROGRESS.md, added in commit d5fdfd0); the frozen Phase E analysis plan's content is otherwise as committed. AI coding assistance was used.
 
 License: MIT for the code, documents and result files (see LICENSE); datasets and model weights are not included and keep their own licenses.
 
