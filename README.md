@@ -54,7 +54,7 @@ Run from the repository root. Each command reads the stored result pickles in `r
 | `$PY scripts/results_tables_check.py`, `$PY scripts/results_figures_check.py` | checks every value in the paper tables and figures against its source; values that need data/ (model weight facts, epoch counts) are skipped without it |
 
 ### Need the raw data or unpublished run logs
-The stored files are the reference for these; running them without the inputs stops with an error and changes nothing.
+The stored files are the reference for these; running them without the inputs stops with an error and leaves the stored files unchanged. `pe_b14_diag.py` also leaves empty folders under `data/` (see its row).
 | Command | Needs | Stored reference |
 |---|---|---|
 | `$PY scripts/pe_preE3_audit.py` | the run logs of the frozen-probe, classical and control stages (not published) | `reports/phaseE/PRE_E3_audit.md` |
